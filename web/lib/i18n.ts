@@ -33,6 +33,36 @@ export type Dict = {
     embedNotConnectedBody: string;
     fleetHeading: string;
   };
+  vesselDetail: {
+    back: string;
+    flag: string;
+    operator: string;
+    imo: string;
+    mmsi: string;
+    windowLabel: string;
+    window24h: string;
+    window7d: string;
+    window30d: string;
+    window90d: string;
+    mapTitle: string;
+    mapEmpty: string;
+    mapNotConnectedTitle: string;
+    mapNotConnectedBody: string;
+    eventLogHeading: string;
+    eventLogEmpty: string;
+    decimatedNote: string;
+    rawPointCount: string;
+    eventTypes: {
+      enter_mpa: string;
+      leave_mpa: string;
+      enter_buffer: string;
+      enter_subarea: string;
+      ais_gap: string;
+      severity_change: string;
+      encounter: string;
+      generic: string;
+    };
+  };
   footer: {
     tagline: string;
     quickLinks: string;
@@ -73,6 +103,37 @@ const FR: Dict = {
       "Pour afficher la carte live, lance krill-watch (`docker run` ou `python main.py`) et configure `NEXT_PUBLIC_KRILL_WATCH_API` côté web.",
     fleetHeading: "Navires suivis",
   },
+  vesselDetail: {
+    back: "← Retour à la flotte",
+    flag: "Pavillon",
+    operator: "Opérateur",
+    imo: "IMO",
+    mmsi: "MMSI",
+    windowLabel: "Fenêtre temporelle",
+    window24h: "24 h",
+    window7d: "7 j",
+    window30d: "30 j",
+    window90d: "90 j",
+    mapTitle: "Trace AIS",
+    mapEmpty: "Aucune position AIS dans cette fenêtre.",
+    mapNotConnectedTitle: "krill-watch non connecté",
+    mapNotConnectedBody:
+      "Pour afficher la trace AIS, démarre krill-watch et définis `NEXT_PUBLIC_KRILL_WATCH_API`.",
+    eventLogHeading: "Événements dans la fenêtre",
+    eventLogEmpty: "Aucun événement enregistré pour ce navire dans cette fenêtre.",
+    decimatedNote: "Trace décimée pour le rendu.",
+    rawPointCount: "points bruts",
+    eventTypes: {
+      enter_mpa: "Entrée en MPA",
+      leave_mpa: "Sortie de MPA",
+      enter_buffer: "Entrée zone tampon",
+      enter_subarea: "Transition de subarea CCAMLR",
+      ais_gap: "Gap AIS",
+      severity_change: "Changement de sévérité",
+      encounter: "Encounter",
+      generic: "Événement",
+    },
+  },
   footer: {
     tagline: "Observation OSINT en soutien à la Captain Paul Watson Foundation.",
     quickLinks: "Liens rapides",
@@ -112,6 +173,37 @@ const EN: Dict = {
     embedNotConnectedBody:
       "To display the live map, run krill-watch (`docker run` or `python main.py`) and set `NEXT_PUBLIC_KRILL_WATCH_API` on the web side.",
     fleetHeading: "Tracked vessels",
+  },
+  vesselDetail: {
+    back: "← Back to the fleet",
+    flag: "Flag",
+    operator: "Operator",
+    imo: "IMO",
+    mmsi: "MMSI",
+    windowLabel: "Time window",
+    window24h: "24h",
+    window7d: "7d",
+    window30d: "30d",
+    window90d: "90d",
+    mapTitle: "AIS track",
+    mapEmpty: "No AIS positions in this window.",
+    mapNotConnectedTitle: "krill-watch not connected",
+    mapNotConnectedBody:
+      "To display the AIS track, run krill-watch and set `NEXT_PUBLIC_KRILL_WATCH_API`.",
+    eventLogHeading: "Events in this window",
+    eventLogEmpty: "No events logged for this vessel in this window.",
+    decimatedNote: "Track decimated for display.",
+    rawPointCount: "raw points",
+    eventTypes: {
+      enter_mpa: "Entered MPA",
+      leave_mpa: "Left MPA",
+      enter_buffer: "Entered buffer zone",
+      enter_subarea: "CCAMLR subarea transition",
+      ais_gap: "AIS gap",
+      severity_change: "Severity change",
+      encounter: "Encounter",
+      generic: "Event",
+    },
   },
   footer: {
     tagline: "OSINT observation in support of the Captain Paul Watson Foundation.",
