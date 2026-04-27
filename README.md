@@ -35,6 +35,42 @@ In March 2026, CPWF's vessel *Bandero* confronted the Norwegian super-trawler *A
 
 ---
 
+## Transhipment Review (livrable principal CPWF)
+
+Weekly multi-signal review of suspect transhipments in the CCAMLR Convention Area. Designed for the Captain Paul Watson Foundation analyst pipeline — produces a self-contained HTML report that can be forwarded as an email attachment, printed on A4, or published as evidence alongside an investigation.
+
+> **⚠ This report produces investigative leads, not judicial evidence.** Every flagged encounter requires further investigation before any public action. Scoring follows CCAMLR Conservation Measures 10-04 / 10-06 / 10-07 / 10-09 — see [`calibration.md`](calibration.md) for weight justifications.
+
+```bash
+python main.py --mode transhipment-review --since 7d --out output/transhipments_2026-W17.html
+```
+
+**What the scorer does** — for every GFW encounter event in the window:
+1. Filters to encounters inside the CCAMLR Convention Area lasting ≥ 2 h
+2. Evaluates six aggravating signals (reefer not on CM 10-09 list, AIS gap, IUU/sanctions hit, outside authorised zone, FOC flag, > 6 h duration)
+3. Sums weighted hits into a 0.00–0.90 score → tier (NORMAL / FLAGGED ≥ 0.50 / CRITICAL ≥ 0.75)
+4. Renders a three-section HTML report: §1 krill operators (priority), §2 broader CCAMLR Area, §3 below-threshold transparency table
+
+**Sources used and refresh cadence**:
+- [`config/ccamlr_iuu_vessels.json`](config/ccamlr_iuu_vessels.json) — CCAMLR NCP-IUU 2025/26 list, 18 vessels (refresh annually after CCAMLR meeting, typically November)
+- [`config/krill_operators.json`](config/krill_operators.json) — ARK members + key affiliated reefers (refresh annually)
+- [`config/foc_flags.json`](config/foc_flags.json) — ITF Flags of Convenience (refresh annually)
+- [`config/ofac_fishing_sanctions.json`](config/ofac_fishing_sanctions.json) — OFAC Dec 2022 PRC fishing-IUU designation (vessel IMOs pending — see file metadata)
+- [`config/ccamlr_transhipment_authorized.json`](config/ccamlr_transhipment_authorized.json) — CM 10-09 authorised reefer list (stub — to be populated; report displays a warning banner until then)
+- GFW encounter events API v3 (refreshed daily, ~7-day publication delay)
+
+**Honest limitations**:
+- GFW encounter events arrive with ~7 days of delay — this is a weekly *review*, not a live alerting system.
+- A score 0.78 is not legally admissible; it's an investigative signal. Admissible evidence requires additional artefacts (photos, manifests, testimony) collected separately.
+- The Aker BioMarine fleet operates routinely as catcher × reefer pairs; intra-Aker encounters are common and legitimate. The detector flags them at low scores and annotates them as intra-fleet.
+- Some datasets are stubbed (CM 10-09 authorised reefer list; full 157-vessel OFAC scope) — scores are upper bounds until they are populated. See [`calibration.md`](calibration.md) for the re-calibration procedure.
+
+**Reference papers**:
+- ASOC 2022 — *Closing the gaps in CCAMLR's oversight of at-sea transhipments in the Convention Area* — <https://www.asoc.org/wp-content/uploads/2022/02/Closing-the-gaps-in-CCAMLRs-oversight-of-at-sea-transhipments-in-the-Convention-Area.pdf>
+- ASOC 2022 — *Enhancing CCAMLR's compliance regime* — <https://www.asoc.org/wp-content/uploads/2022/05/Enhancing-CCAMLRs-compliance-regime.pdf>
+
+---
+
 ## Setup
 
 ### Requirements

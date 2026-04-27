@@ -23,6 +23,8 @@ output/dashboard.html
 output/krill_fleet.geojson
 output/reports/*
 !output/reports/.gitkeep
+output/transhipments_*.html
+output/test_*.html
 *.duckdb
 *.duckdb.wal
 
