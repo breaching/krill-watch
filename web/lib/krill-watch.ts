@@ -50,6 +50,32 @@ export type VesselTimeline = {
   generated_at: string;
 };
 
+export type Severity = "CRITICAL" | "SUSPICIOUS" | "WATCH" | "NORMAL" | "UNKNOWN" | "CPWF";
+
+export type FleetVesselSummary = {
+  slug: string;
+  name: string;
+  imo: string | null;
+  mmsi: string | null;
+  flag: string;
+  operator: string;
+  registered_owner: string | null;
+  ownership_pending: boolean;
+  vessel_type: string | null;
+  friendly: boolean;
+  severity: Severity;
+  current_zones: string[];
+  last_position: { lat: number; lon: number; ts: string | null } | null;
+  last_seen: string | null;
+  updated_at: string | null;
+};
+
+export type FleetSummary = {
+  generated_at: string | null;
+  count: number;
+  vessels: FleetVesselSummary[];
+};
+
 const REVALIDATE_SECONDS = 300; // 5 min — keep load on the OSINT box low.
 const REVALIDATE_TIMELINE_SECONDS = 60; // shorter — vessel UI is investigator-grade and benefits from fresher data.
 
@@ -99,6 +125,23 @@ export async function fetchVesselTimeline(
     if (!res.ok) return null;
     const json = (await res.json()) as VesselTimeline;
     if (typeof json.slug !== "string") return null;
+    return json;
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchFleetSummary(): Promise<FleetSummary | null> {
+  const base = baseUrl();
+  if (!base) return null;
+  try {
+    const res = await fetch(`${base}/api/vessels`, {
+      next: { revalidate: 60, tags: ["krill-watch-fleet"] },
+      headers: { accept: "application/json" },
+    });
+    if (!res.ok) return null;
+    const json = (await res.json()) as FleetSummary;
+    if (!Array.isArray(json.vessels)) return null;
     return json;
   } catch {
     return null;
