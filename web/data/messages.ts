@@ -78,8 +78,8 @@ Cordialement,
     audience: "supplement-buyer",
     channel: "tweet",
     body: {
-      en: `Hey @{handle}, your krill oil is mined from the same Antarctic waters where penguin colonies have collapsed by up to 75%. Drop it. Algae and anchovy Omega-3 work just as well. #KrillWars #SaveTheKrill`,
-      fr: `Hé @{handle}, votre krill oil est extrait des eaux antarctiques où les colonies de manchots ont chuté jusqu'à -75 %. Retirez-le. Les Omega-3 à base d'algues et d'anchois marchent aussi bien. #KrillWars #SaveTheKrill`,
+      en: `Hey @{handle}, your krill oil is mined from the same Antarctic waters where penguin colonies have collapsed by up to 77%. Drop it. Algae and anchovy Omega-3 work just as well. #KrillWars #SaveTheKrill`,
+      fr: `Hé @{handle}, votre krill oil est extrait des eaux antarctiques où les colonies de manchots ont chuté jusqu'à 77 %. Retirez-le. Les Omega-3 à base d'algues et d'anchois marchent aussi bien. #KrillWars #SaveTheKrill`,
     },
   },
   {

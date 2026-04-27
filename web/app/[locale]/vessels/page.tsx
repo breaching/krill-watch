@@ -3,7 +3,7 @@ import { VESSELS } from "@/data/vessels";
 import { isLocale, getDict, localized, type Locale } from "@/lib/i18n";
 import { flagEmoji } from "@/lib/utils";
 import { LiveStatusBanner } from "@/components/LiveStatusBanner";
-import { watchUrl } from "@/lib/krill-watch";
+import { LiveMapEmbed } from "@/components/LiveMapEmbed";
 
 export default async function VesselsPage({
   params,
@@ -22,20 +22,7 @@ export default async function VesselsPage({
 
       <LiveStatusBanner locale={typed} />
 
-      <div className="card p-6 mt-10 bg-gradient-to-br from-[color:var(--color-info)]/10 to-transparent border-[color:var(--color-info)]/30">
-        <p className="text-xs uppercase tracking-wider text-[color:var(--color-info)] mb-2">
-          {t.embedTitle}
-        </p>
-        <p className="text-base text-[color:var(--color-text-muted)] max-w-3xl">{t.embedBody}</p>
-        <a
-          href={watchUrl()}
-          target="_blank"
-          rel="noreferrer"
-          className="btn btn-primary mt-5"
-        >
-          {t.embedCta}
-        </a>
-      </div>
+      <LiveMapEmbed locale={typed} />
 
       <h2 className="text-xs uppercase tracking-wider text-[color:var(--color-text-muted)] mt-12 mb-4">
         {t.fleetHeading}

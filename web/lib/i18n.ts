@@ -102,6 +102,9 @@ export type Dict = {
     embedTitle: string;
     embedBody: string;
     embedCta: string;
+    embedFullscreen: string;
+    embedNotConnectedTitle: string;
+    embedNotConnectedBody: string;
     fleetHeading: string;
   };
   about: {
@@ -219,10 +222,10 @@ const FR: Dict = {
       "Une crevette de 6 cm. Un milliard de tonnes de biomasse. Le pivot de l'océan Austral. Et une industrie qui le broie pour l'aquaculture et les compléments.",
     section1Title: "Une espèce clé",
     section1Body:
-      "Euphausia superba est la principale source de protéines de l'océan Austral. Les manchots, baleines bleues, phoques crabiers, otaries, calmars, poissons et oiseaux marins en dépendent — directement ou via leur chaîne alimentaire. Une baleine bleue adulte mange entre 1 et 4 tonnes de krill par jour pendant la saison de nourrissage.",
+      "Euphausia superba est la principale source de protéines de l'océan Austral. Les manchots, baleines bleues, phoques crabiers, otaries, calmars, poissons et oiseaux marins en dépendent — directement ou via leur chaîne alimentaire. Une baleine bleue adulte peut ingérer jusqu'à 16 tonnes de krill par jour pendant la saison de nourrissage antarctique (estimation Stanford / Natural History Museum, 2021).",
     section2Title: "Concentration localisée — où ça fait mal",
     section2Body:
-      "L'industrie ne pêche pas partout : elle concentre ses efforts dans la péninsule antarctique, exactement là où les manchots à jugulaire et papous nourrissent leurs poussins, et où les baleines à bosse remontent. Les colonies de manchots à jugulaire d'Elephant Island ont chuté de 75 % depuis les années 1970.",
+      "L'industrie ne pêche pas partout : elle concentre ses efforts dans la péninsule antarctique, exactement là où les manchots à jugulaire et papous nourrissent leurs poussins, et où les baleines à bosse remontent. Les colonies de manchots à jugulaire de la péninsule et d'Elephant Island ont chuté jusqu'à 77 % en cinquante ans (Greenpeace / Stony Brook).",
     section3Title: "L'échec institutionnel",
     section3Body:
       "La CCAMLR (Commission pour la conservation de la faune et de la flore marines de l'Antarctique) gère le krill par consensus — autant dire que la Russie et la Chine bloquent toute extension de zones protégées depuis dix ans. La mesure de répartition spatiale CM 51-07, qui interdisait de concentrer toutes les prises au même endroit, a expiré en 2024 sans être remplacée.",
@@ -234,11 +237,15 @@ const FR: Dict = {
   vessels: {
     title: "La flotte krill — qui pêche, qui s'oppose",
     lead:
-      "Le tracking AIS en direct est assuré par krill-watch — outil OSINT compagnon. Cette page liste les navires actifs et leur opérateur.",
-    embedTitle: "Suivi en direct via krill-watch",
+      "Le tracking AIS en direct est assuré par krill-watch — outil OSINT compagnon intégré ci-dessous.",
+    embedTitle: "Carte live · krill-watch",
     embedBody:
-      "krill-watch est un dashboard OSINT complémentaire : il agrège les données AIS publiques, les événements de pêche Global Fishing Watch et les zones CCAMLR pour produire des cartes et rapports d'enquête.",
+      "Positions AIS temps réel, événements de pêche Global Fishing Watch, zones CCAMLR et alertes de gap. Données refraîchies par le dashboard OSINT compagnon.",
     embedCta: "Ouvrir krill-watch →",
+    embedFullscreen: "Plein écran ↗",
+    embedNotConnectedTitle: "Map non connectée",
+    embedNotConnectedBody:
+      "Pour afficher la carte live, lance krill-watch (`docker run` ou `python main.py`) et configure la variable d'environnement `NEXT_PUBLIC_KRILL_WATCH_API` côté web.",
     fleetHeading: "Navires industriels du krill",
   },
   about: {
@@ -359,10 +366,10 @@ const EN: Dict = {
       "A six-centimetre shrimp. A billion tonnes of biomass. The keystone of the Southern Ocean. And an industry grinding it into salmon feed and softgels.",
     section1Title: "A keystone species",
     section1Body:
-      "Euphausia superba is the main protein source of the Southern Ocean. Penguins, blue whales, crabeater seals, fur seals, squid, fish and seabirds depend on it — directly or through their food chain. An adult blue whale eats one to four tonnes of krill a day during the feeding season.",
+      "Euphausia superba is the main protein source of the Southern Ocean. Penguins, blue whales, crabeater seals, fur seals, squid, fish and seabirds depend on it — directly or through their food chain. An adult blue whale can eat up to 16 tonnes of krill in a single day during the Antarctic feeding season (Stanford / Natural History Museum estimate, 2021).",
     section2Title: "Concentrated catch — where it hurts",
     section2Body:
-      "The industry doesn't fish everywhere: it concentrates on the Antarctic Peninsula, exactly where chinstrap and gentoo penguins feed their chicks, and where humpback whales return to feed. Chinstrap colonies on Elephant Island have collapsed by 75% since the 1970s.",
+      "The industry doesn't fish everywhere: it concentrates on the Antarctic Peninsula, exactly where chinstrap and gentoo penguins feed their chicks, and where humpback whales return to feed. Chinstrap colonies on the Peninsula and Elephant Island have dropped by up to 77% over the last 50 years (Greenpeace / Stony Brook).",
     section3Title: "Institutional failure",
     section3Body:
       "CCAMLR (the Commission for the Conservation of Antarctic Marine Living Resources) governs krill by consensus — meaning Russia and China have blocked every Marine Protected Area extension for ten years. The spatial-distribution measure CM 51-07, which prevented all catch concentrating in one place, expired in 2024 with no replacement.",
@@ -374,11 +381,15 @@ const EN: Dict = {
   vessels: {
     title: "The krill fleet — who fishes, who pushes back",
     lead:
-      "Live AIS tracking is handled by krill-watch — the companion OSINT tool. This page lists the active vessels and their operators.",
-    embedTitle: "Live tracking via krill-watch",
+      "Live AIS tracking comes from krill-watch — the companion OSINT tool, embedded below.",
+    embedTitle: "Live map · krill-watch",
     embedBody:
-      "krill-watch is a complementary OSINT dashboard: it aggregates public AIS data, Global Fishing Watch fishing events, and CCAMLR zones to produce maps and investigative reports.",
+      "Real-time AIS positions, Global Fishing Watch fishing events, CCAMLR zones and AIS-gap alerts. Data refreshed by the companion OSINT dashboard.",
     embedCta: "Open krill-watch →",
+    embedFullscreen: "Fullscreen ↗",
+    embedNotConnectedTitle: "Map not connected",
+    embedNotConnectedBody:
+      "To show the live map here, run krill-watch (`docker run` or `python main.py`) and set the `NEXT_PUBLIC_KRILL_WATCH_API` environment variable on the web side.",
     fleetHeading: "Industrial krill vessels",
   },
   about: {
