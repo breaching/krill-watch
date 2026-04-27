@@ -1,0 +1,23 @@
+{
+  "metadata": {
+    "source": "https://home.treasury.gov/news/press-releases/jy1154",
+    "designation_date": "2022-12-09",
+    "designating_entity": "OFAC (US Treasury)",
+    "program": "Global Magnitsky (human rights / forced labour via IUU fishing)",
+    "fetched": "2026-04-28",
+    "todo": "Extract the 157 PRC-flagged vessel IMOs from the live OFAC SDN XML dump (https://www.treasury.gov/ofac/downloads/sdn.xml) filtered on tags 'Vessel' + designation date 2022-12-09. See scripts/refresh_watchlists.py.",
+    "completeness": "named-entities-only",
+    "vessel_count_pending": 157,
+    "notes": [
+      "These designations sanction Pingtan Marine Enterprise (PME, Nasdaq), Dalian Ocean Fishing Co. Ltd., Li Zhenyu, Xinrong Zhuo, and 8 affiliated entities for human rights abuses tied to IUU fishing.",
+      "Until vessel IMO list is populated, the iuu_or_sanctioned signal in transhipment_detector.py only triggers via vessel name fallback or via the existing watchlists.json operator pattern 'fuzhou honglong'."
+    ]
+  },
+  "entities": [
+    {"name": "Pingtan Marine Enterprise", "type": "company", "ticker": "PME (Nasdaq)", "country": "CN"},
+    {"name": "Dalian Ocean Fishing Co. Ltd.", "type": "company", "country": "CN"},
+    {"name": "Li Zhenyu", "type": "individual", "role": "principal of PME"},
+    {"name": "Xinrong Zhuo", "type": "individual", "role": "principal of PME"}
+  ],
+  "vessels": []
+}

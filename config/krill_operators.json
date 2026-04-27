@@ -1,0 +1,140 @@
+{
+  "metadata": {
+    "source_primary": "https://www.ark-krill.org/about-us",
+    "source_fleet": "config/krill_fleet.json (CCAMLR Authorised Vessels - Season 2025/26)",
+    "fetched": "2026-04-28",
+    "next_review": "2027-04-28",
+    "purpose": "Drives the priority partition (Section 1 vs Section 2) in the weekly transhipment review. Any encounter touching an IMO in this file is routed to the krill-priority section. ARK members + key affiliated reefers. Update annually after CCAMLR meeting (typically November).",
+    "notes": [
+      "Trawler IMOs taken from config/krill_fleet.json (verified against GFW public-global-vessel-identity dataset 2026-04-27).",
+      "Reefer IMOs are partial — many entries marked todo:'verify IMO via Equasis' to be cross-checked manually before locking the dataset.",
+      "Aker BioMarine reefer Tukuma Arctica (IMO 9822867) is verified via reefer_watchlist.json.",
+      "China National Fisheries Corp (CNFC) operates filiale fleet with variable identifiers; only Shen Lan (purpose-built) is currently verified."
+    ]
+  },
+  "operators": [
+    {
+      "id": "aker-biomarine",
+      "name": "Aker BioMarine ASA (Aker QRILL)",
+      "country": "NO",
+      "is_ark_member": true,
+      "vessels": [
+        {"name": "Antarctic Endurance", "imo": "9827891", "role": "trawler", "verified": true},
+        {"name": "Antarctic Sea", "imo": "9160358", "role": "trawler", "verified": true},
+        {"name": "Saga Sea", "imo": "7390416", "role": "trawler", "verified": true},
+        {"name": "Tukuma Arctica", "imo": "9822867", "role": "reefer", "verified": true},
+        {"name": "Antarctic Provider", "imo": null, "role": "support_vessel", "verified": false, "todo": "Resolve IMO via Equasis (Aker BioMarine resupply vessel)."}
+      ]
+    },
+    {
+      "id": "rimfrost",
+      "name": "Rimfrost AS",
+      "country": "NO",
+      "is_ark_member": true,
+      "vessels": [
+        {"name": "Juvel", "imo": "8201881", "role": "trawler", "verified": false, "todo": "Verify IMO via Equasis — sourced from concept doc, not yet GFW-cross-checked."}
+      ]
+    },
+    {
+      "id": "cnfc",
+      "name": "China National Fisheries Corporation (CNFC)",
+      "country": "CN",
+      "is_ark_member": true,
+      "vessels": [
+        {"name": "Shen Lan", "imo": "9849332", "role": "trawler", "verified": true}
+      ]
+    },
+    {
+      "id": "dongwon",
+      "name": "Dongwon Industries",
+      "country": "KR",
+      "is_ark_member": true,
+      "vessels": [
+        {"name": "Sejong", "imo": "8607385", "role": "trawler", "verified": true}
+      ]
+    },
+    {
+      "id": "fujian-zhengguan",
+      "name": "Fujian Zhengguan Fishery Development Co.",
+      "country": "CN",
+      "is_ark_member": false,
+      "ark_status_note": "Not on the public ARK roster as of 2026-04 but operates the newest Chinese krill supertrawler cluster (Hua Xiang 9, Fu Xing Hai). Treated as a krill priority operator regardless.",
+      "vessels": [
+        {"name": "Hua Xiang 9", "imo": "9975313", "role": "trawler", "verified": true},
+        {"name": "Fu Xing Hai", "imo": "9751298", "role": "trawler", "verified": true}
+      ]
+    },
+    {
+      "id": "pingtan-fuzhou-honglong",
+      "name": "Pingtan Marine Enterprise / Fuzhou Honglong",
+      "country": "CN",
+      "is_ark_member": false,
+      "ark_status_note": "Operator under OFAC SDN sanctions (Dec 2022, jy1154 designation). Krill priority + sanctioned status — encounters with their vessels should always reach FLAGGED minimum via iuu_or_sanctioned signal.",
+      "vessels": [
+        {"name": "Fu Yuan Yu 9199", "imo": "1014515", "role": "trawler", "verified": true}
+      ]
+    },
+    {
+      "id": "sajo",
+      "name": "Sajo Industries",
+      "country": "KR",
+      "is_ark_member": false,
+      "vessels": [
+        {"name": "Sae In Leader", "imo": "8505977", "role": "trawler", "verified": true}
+      ]
+    },
+    {
+      "id": "jeong-il",
+      "name": "Jeong-Il Corp",
+      "country": "KR",
+      "is_ark_member": true,
+      "vessels": [],
+      "todo": "Identify and verify Jeong-Il krill trawler IMOs via CCAMLR authorised vessel registry."
+    },
+    {
+      "id": "liaoning-pelagic",
+      "name": "Liaoning Pelagic Fisheries",
+      "country": "CN",
+      "is_ark_member": true,
+      "vessels": [],
+      "todo": "Identify and verify Liaoning Pelagic krill trawler IMOs."
+    },
+    {
+      "id": "pesca-chile",
+      "name": "Pesca Chile S.A.",
+      "country": "CL",
+      "is_ark_member": true,
+      "vessels": [
+        {"name": "Antarctic Endeavour", "imo": "8717453", "role": "trawler", "verified": true}
+      ]
+    },
+    {
+      "id": "insung",
+      "name": "Insung Corporation",
+      "country": "KR",
+      "is_ark_member": true,
+      "vessels": [],
+      "todo": "Identify and verify Insung krill trawler IMOs (concept doc references but no fleet.json entry)."
+    },
+    {
+      "id": "tbd-cn-cluster",
+      "name": "TBD — Chinese cluster (Long Fa, Yong Li)",
+      "country": "CN",
+      "is_ark_member": false,
+      "ark_status_note": "Authorised by CCAMLR for 2025/26 krill fishery but operator chain not yet resolved. Treat as krill priority based on CCAMLR authorisation alone.",
+      "vessels": [
+        {"name": "Long Fa", "imo": "8607115", "role": "trawler", "verified": true},
+        {"name": "Yong Li", "imo": "9962665", "role": "trawler", "verified": true}
+      ]
+    },
+    {
+      "id": "tbd-nam",
+      "name": "TBD — Namibia-flagged (More Sodruzhestva)",
+      "country": "NAM",
+      "is_ark_member": false,
+      "vessels": [
+        {"name": "More Sodruzhestva", "imo": "8724315", "role": "trawler", "verified": true}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "metadata": {
+    "source": "https://www.ccamlr.org/en/compliance/transhipment-notifications",
+    "ccamlr_measure": "CM 10-09 (Notification System for Transhipment in the Convention Area, version 2022)",
+    "ccamlr_measure_url": "https://cm.ccamlr.org/en/measure-10-09-2022",
+    "fetched": null,
+    "todo": "Compile authorised reefer / carrier list from CCAMLR transhipment notifications portal. Some details may require Member-state portal access. Cross-check IMO via Equasis Public before adding each entry. Until populated, ALL reefers in encounter events trigger 'reefer_not_authorized' (weight 0.25) by default — the report displays a yellow warning banner indicating scores are upper bounds.",
+    "completeness": "stub",
+    "asoc_gap_reference": "ASOC 2022 — 'Closing the gaps in CCAMLR's oversight of at-sea transhipments in the Convention Area' documents that CCAMLR Secretariat is not directly notified (notifications pass through flag states) and operational details are not publicly available. This stub reflects the access barrier.",
+    "notes": [
+      "Schema for each reefer entry (when populated): {imo, name, aliases, flag, operator, registered_owner, authorised_for_seasons: [...], authorised_zones: [...], notification_reference, source_url}.",
+      "When this list is populated, the transhipment_detector should reverse the default: reefers IN the list do NOT trigger reefer_not_authorized; reefers absent DO trigger.",
+      "Maintenance cadence: refresh annually after CCAMLR meeting (typically November) to capture new notifications for the upcoming season."
+    ]
+  },
+  "reefers": []
+}
