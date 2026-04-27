@@ -1,0 +1,36 @@
+# Secrets
+.env
+.env.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+venv/
+.venv/
+env/
+
+# Cache & generated data (keep structure, ignore content)
+data/cache/*
+!data/cache/.gitkeep
+data/profiles/*
+!data/profiles/.gitkeep
+output/dashboard.html
+output/krill_fleet.geojson
+output/reports/*
+!output/reports/.gitkeep
+*.duckdb
+*.duckdb.wal
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local agent / tooling state
+.claude/

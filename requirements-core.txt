@@ -1,0 +1,21 @@
+# Core deps (no WeasyPrint — install separately if PDF rendering is needed,
+# requires GTK runtime on Windows: https://weasyprint.readthedocs.io/)
+httpx==0.27.2
+tenacity==9.0.0
+websockets==13.1
+duckdb==1.1.3
+polars==1.18.0
+pydantic==2.10.4
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+python-dateutil==2.9.0
+shapely==2.0.6
+geojson==3.1.0
+jinja2==3.1.4
+markdown==3.7
+python-dotenv==1.0.1
+typer==0.15.1
+rich==13.9.4
+pytest==8.3.4
+pytest-asyncio==0.25.0
+respx==0.21.1

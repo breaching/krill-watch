@@ -1,0 +1,65 @@
+{
+  "metadata": {
+    "source": "ASOC CCAMLR-44 D1MPA paper + MAPPPD database. Coordinates approximate (rookery centroid).",
+    "last_updated": "2026-04-27",
+    "campaign_radius_km": 30,
+    "outer_radius_km": 40,
+    "notes": "These are the priority colonies cited in the D1MPA proposal blocked annually since 2018. The 30 km ring matches the precautionary heightened-monitoring distance; the 40 km ring matches the proposed legal MPA buffer. Both are surfaced for narrative parity with the campaign."
+  },
+  "colonies": [
+    {
+      "id": "cap-shirreff",
+      "name": "Cap Shirreff (Livingston Island)",
+      "lat": -62.467,
+      "lon": -60.783,
+      "species": ["chinstrap", "gentoo"],
+      "subarea": "48.1",
+      "notes": "Long-term ecosystem study site (US AMLR). One of the most-monitored colonies."
+    },
+    {
+      "id": "anvers-palmer",
+      "name": "Anvers Island / Palmer Station",
+      "lat": -64.774,
+      "lon": -64.054,
+      "species": ["adelie", "gentoo"],
+      "subarea": "48.1",
+      "notes": "Adélie population in steep decline since 1990s; LTER reference site."
+    },
+    {
+      "id": "hope-bay",
+      "name": "Hope Bay (Esperanza)",
+      "lat": -63.398,
+      "lon": -56.997,
+      "species": ["adelie"],
+      "subarea": "48.1",
+      "notes": "One of the largest Adélie rookeries on the Antarctic Peninsula (>120 000 breeding pairs)."
+    },
+    {
+      "id": "paulet",
+      "name": "Paulet Island",
+      "lat": -63.583,
+      "lon": -55.783,
+      "species": ["adelie"],
+      "subarea": "48.1",
+      "notes": "Major Adélie colony; entrance to the Erebus and Terror Gulf foraging grounds."
+    },
+    {
+      "id": "stranger-point",
+      "name": "Stranger Point (King George Island)",
+      "lat": -62.267,
+      "lon": -58.617,
+      "species": ["gentoo", "adelie"],
+      "subarea": "48.1",
+      "notes": "Long-term Argentine monitoring site; adjacent to the Bransfield krill grounds."
+    },
+    {
+      "id": "petermann",
+      "name": "Petermann Island",
+      "lat": -65.169,
+      "lon": -64.142,
+      "species": ["adelie", "gentoo"],
+      "subarea": "48.1",
+      "notes": "Southernmost gentoo population. Range-shift indicator."
+    }
+  ]
+}

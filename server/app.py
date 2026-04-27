@@ -1,0 +1,445 @@
+"""FastAPI app exposing the live krill-watch dashboard.
+
+Endpoints
+---------
+``GET  /api/health``                       — liveness probe.
+``GET  /api/zones``                        — CCAMLR polygons (GeoJSON FC).
+``GET  /api/vessels``                      — fleet roster + last status.
+``GET  /api/vessels/{slug}``               — full OSINT profile.
+``GET  /api/vessels/{slug}/track``         — recent AIS track points.
+``GET  /api/positions/live``               — latest position per MMSI.
+``GET  /api/events``                       — vessel status-change log.
+``GET  /``                                 — serves the SPA (index.html).
+``GET  /assets/*``                         — static frontend assets.
+
+The app spawns two background tasks on startup:
+    * AISStream WebSocket subscriber  (live positions)
+    * GFW profile refresher           (every ``GFW_REFRESH_HOURS`` hours)
+
+Both are best-effort — if the corresponding API key is missing, the task
+logs a warning and exits cleanly.
+"""
+from __future__ import annotations
+
+import asyncio
+import json
+import logging
+import os
+from contextlib import asynccontextmanager
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from typing import Any
+
+from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
+
+try:  # python-dotenv is optional in production but very nice in dev.
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
+
+from src.ccamlr_scraper import CcamlrClosureFile, load_closures
+from src.gfw_client import cache_status as gfw_cache_status
+from src.incidents import IncidentTimeline, load_incidents
+from src.vessel_db import Fleet, load_fleet
+
+from .bus import EventBus
+from .store import Store
+from .workers import run_aisstream_worker, run_gfw_refresher, seed_profiles_from_disk
+from .zones import ZoneIndex
+
+logger = logging.getLogger(__name__)
+logging.basicConfig(
+    level=os.getenv("LOG_LEVEL", "INFO"),
+    format="%(asctime)s %(levelname)s %(name)s %(message)s",
+)
+
+ROOT = Path(__file__).resolve().parent.parent
+FRONTEND_DIR = ROOT / "frontend"
+ZONES_PATH = ROOT / "config" / "ccamlr_areas.geojson"
+FLEET_PATH = ROOT / "config" / "krill_fleet.json"
+INCIDENTS_PATH = ROOT / "config" / "incidents.json"
+CLOSURES_PATH = ROOT / "config" / "ccamlr_closures.json"
+
+
+def _slug(name: str) -> str:
+    return name.lower().replace(" ", "_")
+
+
+def _vessel_summary(vessel, status: dict[str, Any] | None) -> dict[str, Any]:
+    """Merge static identity with the live status row from the store."""
+    last_pos = None
+    if status and status.get("last_lat") is not None:
+        last_pos = {
+            "lat": status["last_lat"],
+            "lon": status["last_lon"],
+            "ts": status.get("last_ts"),
+        }
+    return {
+        "slug": _slug(vessel.name),
+        "name": vessel.name,
+        "imo": vessel.imo,
+        "mmsi": vessel.mmsi,
+        "flag": vessel.flag,
+        "operator": vessel.operator,
+        "registered_owner": vessel.registered_owner,
+        "ownership_pending": vessel.ownership_pending,
+        "vessel_type": vessel.vessel_type,
+        "friendly": bool(vessel.friendly),
+        "severity": (status or {}).get("severity") or ("CPWF" if vessel.friendly else "UNKNOWN"),
+        "current_zones": (status or {}).get("current_zones") or [],
+        "last_position": last_pos,
+        "last_seen": (status or {}).get("last_ts"),
+        "updated_at": (status or {}).get("updated_at"),
+    }
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Spin up background workers; tear down on shutdown."""
+    fleet: Fleet = load_fleet(FLEET_PATH)
+    db_path = os.getenv("KRILL_DB_PATH")
+    store = Store(db_path) if db_path else Store()
+    zones = ZoneIndex(ZONES_PATH)
+    bus = EventBus()
+    incidents: IncidentTimeline = load_incidents(INCIDENTS_PATH)
+    closures: CcamlrClosureFile = load_closures(CLOSURES_PATH)
+
+    app.state.fleet = fleet
+    app.state.store = store
+    app.state.zones = zones
+    app.state.bus = bus
+    app.state.incidents = incidents
+    app.state.closures = closures
+
+    seeded = seed_profiles_from_disk(fleet=fleet, store=store)
+    if seeded:
+        logger.info("startup: seeded %d profiles from disk", seeded)
+
+    tasks: list[asyncio.Task[Any]] = []
+
+    if os.getenv("DISABLE_WORKERS") != "1":
+        tasks.append(asyncio.create_task(
+            run_aisstream_worker(fleet=fleet, store=store, zones=zones, bus=bus),
+            name="aisstream-worker",
+        ))
+        tasks.append(asyncio.create_task(
+            run_gfw_refresher(fleet=fleet, store=store),
+            name="gfw-refresher",
+        ))
+    else:
+        logger.info("DISABLE_WORKERS=1 — running API only")
+
+    try:
+        yield
+    finally:
+        for t in tasks:
+            t.cancel()
+        for t in tasks:
+            try:
+                await t
+            except (asyncio.CancelledError, Exception):
+                pass
+        store.close()
+
+
+app = FastAPI(
+    title="krill-watch",
+    description="Maritime OSINT dashboard for the Antarctic krill fleet.",
+    version="0.2.0",
+    lifespan=lifespan,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["GET"],
+    allow_headers=["*"],
+)
+
+
+# ---------- API routes ---------------------------------------------------
+
+
+@app.get("/api/health")
+async def health() -> dict[str, Any]:
+    """Liveness + data-freshness probe.
+
+    Surfaces the *real* state of upstream evidence so the frontend can render
+    cause-aware empty states ("waiting for first GFW poll", "running on stale
+    cache, no key configured") instead of a silent zero.
+    """
+    store: Store = app.state.store
+    gen_at, _profiles = store.load_profiles()
+
+    interval_h = float(os.getenv("GFW_REFRESH_HOURS", "6"))
+    next_refresh_at = (
+        gen_at + timedelta(hours=interval_h) if gen_at else None
+    )
+
+    return {
+        "status": "ok",
+        "ts": datetime.now(UTC).isoformat(),
+        "version": app.version,
+        "schema_version": store.schema_version(),
+        "ais_stream": {
+            "configured": bool(os.getenv("AISSTREAM_API_KEY")),
+        },
+        "gfw": {
+            "snapshot_at": gen_at.isoformat() if gen_at else None,
+            "next_refresh_at": (
+                next_refresh_at.isoformat() if next_refresh_at else None
+            ),
+            "cache": gfw_cache_status(),
+        },
+        "workers_disabled": os.getenv("DISABLE_WORKERS") == "1",
+    }
+
+
+@app.get("/api/zones")
+async def get_zones() -> JSONResponse:
+    """CCAMLR polygons as a GeoJSON FeatureCollection."""
+    with ZONES_PATH.open("r", encoding="utf-8") as fh:
+        return JSONResponse(json.load(fh))
+
+
+@app.get("/api/vessels")
+async def list_vessels() -> dict[str, Any]:
+    """Roster + latest status for every vessel."""
+    fleet: Fleet = app.state.fleet
+    store: Store = app.state.store
+    statuses = {s["vessel_slug"]: s for s in store.all_status()}
+    vessels = [
+        _vessel_summary(v, statuses.get(_slug(v.name)))
+        for v in fleet.vessels
+    ]
+    gen_at, _ = store.load_profiles()
+    return {
+        "generated_at": gen_at.isoformat() if gen_at else None,
+        "count": len(vessels),
+        "vessels": vessels,
+    }
+
+
+@app.get("/api/vessels/{slug}")
+async def get_vessel(slug: str) -> dict[str, Any]:
+    fleet: Fleet = app.state.fleet
+    store: Store = app.state.store
+
+    vessel = next((v for v in fleet.vessels if _slug(v.name) == slug), None)
+    if not vessel:
+        raise HTTPException(404, f"Unknown vessel slug: {slug}")
+
+    status = store.get_status(slug)
+    summary = _vessel_summary(vessel, status)
+
+    _, profiles = store.load_profiles()
+    profile = next((p for p in profiles if _slug(p.get("identity", {}).get("name", "")) == slug), None)
+
+    incidents: IncidentTimeline = app.state.incidents
+    return {
+        "summary": summary,
+        "profile": profile,
+        "events": store.recent_events(vessel_slug=slug, limit=200),
+        "incidents": [i.model_dump() for i in incidents.for_slug(slug)],
+    }
+
+
+@app.get("/api/vessels/{slug}/track")
+async def get_track(slug: str, hours: int = Query(24, ge=1, le=720)) -> dict[str, Any]:
+    fleet: Fleet = app.state.fleet
+    store: Store = app.state.store
+    vessel = next((v for v in fleet.vessels if _slug(v.name) == slug), None)
+    if not vessel:
+        raise HTTPException(404, f"Unknown vessel slug: {slug}")
+    if not vessel.mmsi:
+        return {"slug": slug, "points": []}
+    since = datetime.now(UTC) - timedelta(hours=hours)
+    return {"slug": slug, "points": store.track(vessel.mmsi, since)}
+
+
+@app.get("/api/positions/live")
+async def live_positions(hours: int = Query(24, ge=1, le=168)) -> dict[str, Any]:
+    """Last position per MMSI within the requested window."""
+    store: Store = app.state.store
+    fleet: Fleet = app.state.fleet
+    by_mmsi = {v.mmsi: v for v in fleet.vessels if v.mmsi}
+    since = datetime.now(UTC) - timedelta(hours=hours)
+
+    positions = store.latest_positions(since=since)
+    enriched = []
+    for p in positions:
+        v = by_mmsi.get(p["mmsi"])
+        if v:
+            p["name"] = v.name
+            p["slug"] = _slug(v.name)
+            p["flag"] = v.flag
+            p["friendly"] = bool(v.friendly)
+        enriched.append(p)
+    return {
+        "generated_at": datetime.now(UTC).isoformat(),
+        "count": len(enriched),
+        "positions": enriched,
+    }
+
+
+@app.get("/api/events")
+async def events(
+    vessel: str | None = None,
+    type: str | None = None,
+    limit: int = Query(200, ge=1, le=1000),
+) -> dict[str, Any]:
+    store: Store = app.state.store
+    rows = store.recent_events(vessel_slug=vessel, event_type=type, limit=limit)
+    return {"count": len(rows), "events": rows}
+
+
+@app.get("/api/incidents")
+async def list_incidents(
+    vessel: str | None = Query(None, description="Filter to a specific vessel slug"),
+    confidence: str | None = Query(None, description="HIGH/MEDIUM/LOW"),
+) -> dict[str, Any]:
+    """Curated, source-cited incident timeline.
+
+    Includes fleet-wide entries (vessel_slug=None) regardless of vessel filter,
+    because they describe the operational context every vessel sits inside.
+    """
+    incidents: IncidentTimeline = app.state.incidents
+    items = incidents.for_slug(vessel) if vessel else list(incidents.incidents)
+    if confidence:
+        items = [i for i in items if i.confidence == confidence.upper()]
+    items = sorted(items, key=lambda i: i.date, reverse=True)
+    return {
+        "metadata": incidents.metadata.model_dump(),
+        "count": len(items),
+        "incidents": [i.model_dump() for i in items],
+    }
+
+
+@app.get("/api/closures")
+async def list_closures(
+    subarea: str | None = Query(None, description="Filter by CCAMLR subarea (e.g. 48.1)"),
+    active_only: bool = Query(False, description="Only return closures active today"),
+) -> dict[str, Any]:
+    """Curated CCAMLR fishery notifications & seasonal closures.
+
+    Source-cited; the curated file is the canonical structured store. The
+    optional live-fetch helper in :mod:`src.ccamlr_scraper` is best-effort
+    and is not invoked in this endpoint to keep responses fast and offline.
+    """
+    closures: CcamlrClosureFile = app.state.closures
+    items = closures.for_subarea(subarea) if subarea else list(closures.closures)
+    if active_only:
+        items = [c for c in items if c.is_active_on()]
+    items = sorted(items, key=lambda c: c.start_date, reverse=True)
+    return {
+        "metadata": closures.metadata.model_dump(),
+        "count": len(items),
+        "closures": [c.model_dump() for c in items],
+    }
+
+
+@app.get("/api/stats")
+async def stats() -> dict[str, Any]:
+    """Headline numbers for the dashboard footer / shareable summary."""
+    fleet: Fleet = app.state.fleet
+    store: Store = app.state.store
+    statuses = store.all_status()
+    by_sev: dict[str, int] = {}
+    in_mpa = 0
+    in_buffer = 0
+    fishing_zones = 0
+    last_seen: str | None = None
+    for s in statuses:
+        sev = s.get("severity") or "UNKNOWN"
+        by_sev[sev] = by_sev.get(sev, 0) + 1
+        zones = s.get("current_zones") or []
+        if any(z.startswith("MPA-") for z in zones):
+            in_mpa += 1
+        if any(z.startswith("BUFFER-") or z.startswith("D1MPA-") for z in zones):
+            in_buffer += 1
+        if any(z in ("48.1", "48.2", "48.3", "48.4") for z in zones):
+            fishing_zones += 1
+        ts = s.get("last_ts")
+        if ts and (last_seen is None or str(ts) > str(last_seen)):
+            last_seen = str(ts)
+    gen_at, _ = store.load_profiles()
+    ownership_pending = sum(1 for v in fleet.vessels if v.ownership_pending)
+    return {
+        "fleet_size": len(fleet.vessels),
+        "tracked": sum(1 for s in statuses if s.get("last_lat") is not None),
+        "by_severity": by_sev,
+        "in_mpa": in_mpa,
+        "in_penguin_buffer": in_buffer,
+        "in_ccamlr_subarea": fishing_zones,
+        "ownership_pending": ownership_pending,
+        "last_position_seen_at": last_seen,
+        "gfw_snapshot_at": gen_at.isoformat() if gen_at else None,
+        "generated_at": datetime.now(UTC).isoformat(),
+    }
+
+
+@app.get("/api/stream")
+async def stream(request: Request) -> StreamingResponse:
+    """Server-Sent Events: one stream of position/event/vessel updates.
+
+    Heartbeat every 15s keeps proxies and Fly.io edge from tearing down idle
+    connections; the client treats `:keepalive\\n\\n` as a no-op.
+    """
+    bus: EventBus = app.state.bus
+
+    async def gen():
+        q = await bus.subscribe()
+        try:
+            yield f"event: hello\ndata: {{\"ts\":\"{datetime.now(UTC).isoformat()}\"}}\n\n"
+            while True:
+                if await request.is_disconnected():
+                    break
+                try:
+                    msg = await asyncio.wait_for(q.get(), timeout=15.0)
+                except TimeoutError:
+                    yield ": keepalive\n\n"
+                    continue
+                kind = msg.get("kind", "message")
+                payload = json.dumps(msg.get("payload") or {}, default=str)
+                yield f"event: {kind}\ndata: {payload}\n\n"
+        finally:
+            await bus.unsubscribe(q)
+
+    return StreamingResponse(
+        gen(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache, no-transform",
+            "X-Accel-Buffering": "no",
+            "Connection": "keep-alive",
+        },
+    )
+
+
+# ---------- Static frontend ---------------------------------------------
+
+
+if (FRONTEND_DIR / "assets").exists():
+    app.mount("/assets", StaticFiles(directory=FRONTEND_DIR / "assets"), name="assets")
+
+
+@app.get("/")
+async def index() -> FileResponse:
+    index_html = FRONTEND_DIR / "index.html"
+    if not index_html.exists():
+        raise HTTPException(503, "Frontend not built — see frontend/index.html")
+    return FileResponse(index_html)
+
+
+@app.get("/style.css")
+async def style() -> FileResponse:
+    return FileResponse(FRONTEND_DIR / "style.css")
+
+
+@app.get("/app.js")
+async def appjs() -> FileResponse:
+    return FileResponse(FRONTEND_DIR / "app.js")

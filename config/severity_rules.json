@@ -1,0 +1,87 @@
+{
+  "metadata": {
+    "version": "1",
+    "last_updated": "2026-04-27",
+    "notes": "Severity scoring is intentionally external so a journalist or CCAMLR commissioner can audit *why* a vessel was flagged. Each rule contributes either a hard CRITICAL flag or points toward the suspicious/watch tier. The total points are mapped to a tier via the thresholds block."
+  },
+  "tiers": [
+    { "name": "SUSPICIOUS", "min_score": 3 },
+    { "name": "WATCH", "min_score": 1 },
+    { "name": "NORMAL", "min_score": 0 }
+  ],
+  "rules": [
+    {
+      "id": "iuu_or_sanctions",
+      "kind": "watchlist",
+      "lists": ["IUU", "SDN", "SANCTIONS"],
+      "hard_critical": true,
+      "reason": "Vessel on IUU or sanctions list"
+    },
+    {
+      "id": "ais_gap_in_mpa",
+      "kind": "threshold",
+      "field": "risk.ais_gaps_critical",
+      "min": 1,
+      "hard_critical": true,
+      "reason": "AIS gap inside an MPA"
+    },
+    {
+      "id": "operator_watchlist",
+      "kind": "watchlist",
+      "lists": ["OPERATOR-WATCH"],
+      "score": 2,
+      "floor_score": 2,
+      "reason": "Operator on watchlist"
+    },
+    {
+      "id": "encounters_high",
+      "kind": "threshold",
+      "field": "activity.encounter_count",
+      "min": 5,
+      "score": 2,
+      "reason": "5 or more at-sea encounters"
+    },
+    {
+      "id": "encounters_any",
+      "kind": "threshold",
+      "field": "activity.encounter_count",
+      "min": 1,
+      "max": 4,
+      "score": 1,
+      "reason": "1-4 at-sea encounters"
+    },
+    {
+      "id": "loitering_high",
+      "kind": "threshold",
+      "field": "activity.loitering_count",
+      "min": 20,
+      "score": 2,
+      "reason": "20 or more loitering events"
+    },
+    {
+      "id": "loitering_med",
+      "kind": "threshold",
+      "field": "activity.loitering_count",
+      "min": 5,
+      "max": 19,
+      "score": 1,
+      "reason": "5-19 loitering events"
+    },
+    {
+      "id": "ais_gaps_suspicious",
+      "kind": "passthrough",
+      "field": "risk.ais_gaps_suspicious",
+      "score_per_unit": 1,
+      "cap": 5,
+      "reason": "Suspicious AIS gaps outside MPAs"
+    },
+    {
+      "id": "reefer_encounter",
+      "kind": "threshold",
+      "field": "activity.reefer_encounter_count",
+      "min": 1,
+      "score": 3,
+      "reason": "Encounter with a watchlisted reefer (likely transshipment)"
+    }
+  ]
+}

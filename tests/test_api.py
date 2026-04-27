@@ -1,0 +1,141 @@
+"""End-to-end FastAPI smoke tests.
+
+Run the app with workers disabled and a fresh DuckDB pointed at a tmp path —
+that way the API responds against an empty cache and we can assert shape
+without depending on previously-generated profiles.
+"""
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+
+@pytest.fixture(scope="module")
+def client(tmp_path_factory) -> TestClient:
+    db_path = tmp_path_factory.mktemp("krill") / "test.duckdb"
+    os.environ["DISABLE_WORKERS"] = "1"
+    os.environ["KRILL_DB_PATH"] = str(db_path)
+
+    # Import after env vars are set so the lifespan reads them.
+    from server.app import app
+
+    with TestClient(app) as c:
+        yield c
+
+
+def test_health(client: TestClient) -> None:
+    r = client.get("/api/health")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["status"] == "ok"
+    assert "ts" in body
+    assert body["version"]
+    assert "schema_version" in body
+    assert "gfw" in body and "cache" in body["gfw"]
+    cache = body["gfw"]["cache"]
+    assert "cache_only_mode" in cache
+    assert "ceiling_seconds" in cache
+    assert "ais_stream" in body
+
+
+def test_zones_returns_geojson(client: TestClient) -> None:
+    r = client.get("/api/zones")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["type"] == "FeatureCollection"
+    cats = {f["properties"].get("category") for f in body["features"]}
+    assert "mpa" in cats
+    assert "fishery_subarea" in cats
+
+
+def test_vessels_lists_full_fleet(client: TestClient) -> None:
+    r = client.get("/api/vessels")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["count"] >= 14  # 14 licensed vessels + at least Bandero
+    slugs = {v["slug"] for v in body["vessels"]}
+    assert "antarctic_endurance" in slugs
+    # Each entry has the merged shape we expect.
+    for v in body["vessels"]:
+        assert "name" in v and "slug" in v
+        assert "severity" in v
+        assert "current_zones" in v
+
+
+def test_vessel_detail_has_summary_and_events(client: TestClient) -> None:
+    r = client.get("/api/vessels/antarctic_endurance")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["summary"]["name"] == "Antarctic Endurance"
+    assert "events" in body  # may be empty on a fresh DB
+    assert isinstance(body["events"], list)
+
+
+def test_vessel_detail_404(client: TestClient) -> None:
+    r = client.get("/api/vessels/does_not_exist")
+    assert r.status_code == 404
+
+
+def test_track_returns_points_array(client: TestClient) -> None:
+    r = client.get("/api/vessels/antarctic_endurance/track?hours=24")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["slug"] == "antarctic_endurance"
+    assert isinstance(body["points"], list)
+
+
+def test_positions_live(client: TestClient) -> None:
+    r = client.get("/api/positions/live")
+    assert r.status_code == 200
+    body = r.json()
+    assert "positions" in body
+    assert isinstance(body["positions"], list)
+
+
+def test_stats_shape(client: TestClient) -> None:
+    r = client.get("/api/stats")
+    assert r.status_code == 200
+    body = r.json()
+    for key in ("fleet_size", "by_severity", "in_mpa", "in_penguin_buffer", "generated_at"):
+        assert key in body, f"missing key {key}"
+    assert body["fleet_size"] >= 14
+
+
+def test_events_endpoint(client: TestClient) -> None:
+    r = client.get("/api/events?limit=10")
+    assert r.status_code == 200
+    body = r.json()
+    assert "events" in body
+    assert isinstance(body["count"], int)
+
+
+def test_index_html_serves(client: TestClient) -> None:
+    r = client.get("/")
+    assert r.status_code == 200
+    assert "krill-watch" in r.text
+    assert 'id="map"' in r.text
+
+
+def test_static_files(client: TestClient) -> None:
+    for path in ("/style.css", "/app.js"):
+        r = client.get(path)
+        assert r.status_code == 200, path
+        assert len(r.text) > 100
+
+
+def test_stream_route_is_registered() -> None:
+    """The SSE endpoint must be in the OpenAPI route table.
+
+    We don't run a TestClient against ``/api/stream`` — Starlette's TestClient
+    uses anyio.from_thread.BlockingPortal under the hood, which deadlocks on
+    indefinite SSE responses (the loop never returns from receiving headers
+    until the body is closed). The endpoint is exercised in-band via
+    ``curl -sN /api/stream`` instead.
+    """
+    from server.app import app  # imported here so module env vars are stable
+    paths = {r.path for r in app.routes if hasattr(r, "path")}
+    assert "/api/stream" in paths
+    assert "/api/stats" in paths

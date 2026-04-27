@@ -1,0 +1,75 @@
+{
+  "metadata": {
+    "source": "Hand-curated from Aker BioMarine fleet pages, Laskaridis Shipping fleet listings (Equasis), and ASOC CCAMLR-44 transshipment annexes. Cross-checked with TM-Tracking and OpenCorporates filings.",
+    "last_updated": "2026-04-27",
+    "notes": "Reefers (refrigerated cargo carriers) servicing the Antarctic krill fleet. A vessel encountering one of these in CCAMLR Subareas 48.1/48.2/48.3 is presumed to be transshipping krill — a high-value evidence pattern for journalists and CCAMLR commissioners. Not every encounter is unlawful; the signal is the *pattern* (location, frequency, ownership opacity)."
+  },
+  "reefers": [
+    {
+      "id": "tukuma-arctica",
+      "name": "Tukuma Arctica",
+      "imo": "9822867",
+      "operator": "Aker BioMarine ASA",
+      "registered_owner": "Tukuma Arctica AS (Aker BioMarine)",
+      "flag": "Norway",
+      "role": "krill_transshipment",
+      "campaign_relevance": "Aker BioMarine's dedicated krill carrier; services Antarctic Sea / Antarctic Endurance.",
+      "source_urls": [
+        "https://www.akerbiomarine.com/our-vessels"
+      ]
+    },
+    {
+      "id": "antarctic-provider",
+      "name": "Antarctic Provider",
+      "imo": null,
+      "operator": "Aker BioMarine ASA",
+      "registered_owner": "Aker BioMarine Antarctic Operations",
+      "flag": "Norway",
+      "role": "support_vessel",
+      "campaign_relevance": "Aker BioMarine resupply vessel; loiters near Antarctic Sea/Endurance.",
+      "source_urls": [
+        "https://www.akerbiomarine.com/our-vessels"
+      ]
+    },
+    {
+      "id": "lavinia",
+      "name": "Lavinia",
+      "imo": "9145598",
+      "operator": "Laskaridis Shipping",
+      "registered_owner": "Polar Reefer (Laskaridis group)",
+      "flag": "Greece",
+      "role": "reefer_transshipment",
+      "campaign_relevance": "Laskaridis-controlled reefer historically active in Subarea 48.3 transshipments.",
+      "source_urls": [
+        "https://www.laskaridis-shipping.gr/fleet/",
+        "https://www.equasis.org/"
+      ]
+    },
+    {
+      "id": "frio-forwarder",
+      "name": "Frio Forwarder",
+      "imo": "9116456",
+      "operator": "Laskaridis Shipping",
+      "registered_owner": "Frio Owners (Laskaridis group)",
+      "flag": "Panama",
+      "role": "reefer_transshipment",
+      "campaign_relevance": "Listed in CCAMLR observer reports for STS operations near 48.2.",
+      "source_urls": [
+        "https://www.laskaridis-shipping.gr/fleet/"
+      ]
+    },
+    {
+      "id": "silver-ace",
+      "name": "Silver Ace",
+      "imo": null,
+      "operator": "Unknown",
+      "registered_owner": "TBD",
+      "flag": "Hong Kong",
+      "role": "reefer_transshipment",
+      "campaign_relevance": "Reefer servicing the Chinese krill super-trawler cluster (Yongli/Fu Xing Hai). Ownership chain remains opaque.",
+      "source_urls": [
+        "https://www.seafoodsource.com/news/supply-trade/china-s-krill-fleet-grows-to-almost-double-the-size-of-norway-s"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2174 @@
+{
+  "type": "FeatureCollection",
+  "metadata": {
+    "generator": "scripts/build_zones.py",
+    "source": "Hand-curated from CCAMLR Conservation Measures and public colony surveys.",
+    "warning": "These polygons are simplified envelopes intended for monitoring. For legal or scientific use, source the official shapefiles from data.ccamlr.org.",
+    "license": "CC0 — coordinates from public conservation measures."
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "CCAMLR-AREA",
+        "name": "CCAMLR Convention Area",
+        "description": "Antarctic waters south of 50°S — area of CCAMLR jurisdiction.",
+        "category": "convention_area"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -180.0,
+              -50.0
+            ],
+            [
+              180.0,
+              -50.0
+            ],
+            [
+              180.0,
+              -78.0
+            ],
+            [
+              -180.0,
+              -78.0
+            ],
+            [
+              -180.0,
+              -50.0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "48.1",
+        "name": "CCAMLR Subarea 48.1",
+        "description": "Antarctic Peninsula — primary krill fishery zone",
+        "category": "fishery_subarea"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -70.0,
+              -60.0
+            ],
+            [
+              -50.0,
+              -60.0
+            ],
+            [
+              -50.0,
+              -80.0
+            ],
+            [
+              -70.0,
+              -80.0
+            ],
+            [
+              -70.0,
+              -60.0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "48.2",
+        "name": "CCAMLR Subarea 48.2",
+        "description": "South Orkney Islands",
+        "category": "fishery_subarea"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -50.0,
+              -55.0
+            ],
+            [
+              -30.0,
+              -55.0
+            ],
+            [
+              -30.0,
+              -65.0
+            ],
+            [
+              -50.0,
+              -65.0
+            ],
+            [
+              -50.0,
+              -55.0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "48.3",
+        "name": "CCAMLR Subarea 48.3",
+        "description": "South Georgia / Shag Rocks",
+        "category": "fishery_subarea"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -50.0,
+              -50.0
+            ],
+            [
+              -20.0,
+              -50.0
+            ],
+            [
+              -20.0,
+              -60.0
+            ],
+            [
+              -50.0,
+              -60.0
+            ],
+            [
+              -50.0,
+              -50.0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "48.4",
+        "name": "CCAMLR Subarea 48.4",
+        "description": "South Sandwich Islands",
+        "category": "fishery_subarea"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -30.0,
+              -55.0
+            ],
+            [
+              -20.0,
+              -55.0
+            ],
+            [
+              -20.0,
+              -60.0
+            ],
+            [
+              -30.0,
+              -60.0
+            ],
+            [
+              -30.0,
+              -55.0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "MPA-SOISS",
+        "name": "South Orkney Islands Southern Shelf MPA",
+        "description": "First high-seas Antarctic MPA (CCAMLR CM 91-03, 2009). No fishing.",
+        "category": "mpa",
+        "legal_basis": "CCAMLR CM 91-03"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -44.5,
+              -59.5
+            ],
+            [
+              -39.3,
+              -59.5
+            ],
+            [
+              -39.3,
+              -61.3
+            ],
+            [
+              -46.0,
+              -61.3
+            ],
+            [
+              -46.0,
+              -60.0
+            ],
+            [
+              -44.5,
+              -60.0
+            ],
+            [
+              -44.5,
+              -59.5
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "BUFFER-HOPE_BAY_ESPERANZA",
+        "name": "Penguin buffer · Hope Bay (Esperanza)",
+        "description": "8.0 km heightened-monitoring buffer around Hope Bay (Esperanza) (Adélie).",
+        "category": "buffer_zone",
+        "colony": "Hope Bay (Esperanza)",
+        "species": "Adélie",
+        "radius_km": 8.0
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -56.99,
+              -63.3281
+            ],
+            [
+              -56.9285,
+              -63.3335
+            ],
+            [
+              -56.8764,
+              -63.3491
+            ],
+            [
+              -56.8416,
+              -63.3725
+            ],
+            [
+              -56.8293,
+              -63.4
+            ],
+            [
+              -56.8416,
+              -63.4275
+            ],
+            [
+              -56.8764,
+              -63.4509
+            ],
+            [
+              -56.9285,
+              -63.4665
+            ],
+            [
+              -56.99,
+              -63.4719
+            ],
+            [
+              -57.0515,
+              -63.4665
+            ],
+            [
+              -57.1036,
+              -63.4509
+            ],
+            [
+              -57.1384,
+              -63.4275
+            ],
+            [
+              -57.1507,
+              -63.4
+            ],
+            [
+              -57.1384,
+              -63.3725
+            ],
+            [
+              -57.1036,
+              -63.3491
+            ],
+            [
+              -57.0515,
+              -63.3335
+            ],
+            [
+              -56.99,
+              -63.3281
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "BUFFER-BROWN_BLUFF",
+        "name": "Penguin buffer · Brown Bluff",
+        "description": "5.0 km heightened-monitoring buffer around Brown Bluff (Adélie).",
+        "category": "buffer_zone",
+        "colony": "Brown Bluff",
+        "species": "Adélie",
+        "radius_km": 5.0
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -56.87,
+              -63.505
+            ],
+            [
+              -56.8314,
+              -63.5085
+            ],
+            [
+              -56.7986,
+              -63.5182
+            ],
+            [
+              -56.7767,
+              -63.5328
+            ],
+            [
+              -56.769,
+              -63.55
+            ],
+            [
+              -56.7767,
+              -63.5672
+            ],
+            [
+              -56.7986,
+              -63.5818
+            ],
+            [
+              -56.8314,
+              -63.5915
+            ],
+            [
+              -56.87,
+              -63.595
+            ],
+            [
+              -56.9086,
+              -63.5915
+            ],
+            [
+              -56.9414,
+              -63.5818
+            ],
+            [
+              -56.9633,
+              -63.5672
+            ],
+            [
+              -56.971,
+              -63.55
+            ],
+            [
+              -56.9633,
+              -63.5328
+            ],
+            [
+              -56.9414,
+              -63.5182
+            ],
+            [
+              -56.9086,
+              -63.5085
+            ],
+            [
+              -56.87,
+              -63.505
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "BUFFER-PAULET_ISLAND",
+        "name": "Penguin buffer · Paulet Island",
+        "description": "6.0 km heightened-monitoring buffer around Paulet Island (Adélie).",
+        "category": "buffer_zone",
+        "colony": "Paulet Island",
+        "species": "Adélie",
+        "radius_km": 6.0
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -55.78,
+              -63.526
+            ],
+            [
+              -55.7336,
+              -63.5301
+            ],
+            [
+              -55.6942,
+              -63.5418
+            ],
+            [
+              -55.668,
+              -63.5594
+            ],
+            [
+              -55.6587,
+              -63.58
+            ],
+            [
+              -55.668,
+              -63.6006
+            ],
+            [
+              -55.6942,
+              -63.6182
+            ],
+            [
+              -55.7336,
+              -63.6299
+            ],
+            [
+              -55.78,
+              -63.634
+            ],
+            [
+              -55.8264,
+              -63.6299
+            ],
+            [
+              -55.8658,
+              -63.6182
+            ],
+            [
+              -55.892,
+              -63.6006
+            ],
+            [
+              -55.9013,
+              -63.58
+            ],
+            [
+              -55.892,
+              -63.5594
+            ],
+            [
+              -55.8658,
+              -63.5418
+            ],
+            [
+              -55.8264,
+              -63.5301
+            ],
+            [
+              -55.78,
+              -63.526
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "BUFFER-PETERMANN_ISLAND",
+        "name": "Penguin buffer · Petermann Island",
+        "description": "5.0 km heightened-monitoring buffer around Petermann Island (Adélie+Gentoo).",
+        "category": "buffer_zone",
+        "colony": "Petermann Island",
+        "species": "Adélie+Gentoo",
+        "radius_km": 5.0
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -64.13,
+              -65.125
+            ],
+            [
+              -64.089,
+              -65.1285
+            ],
+            [
+              -64.0543,
+              -65.1382
+            ],
+            [
+              -64.0311,
+              -65.1528
+            ],
+            [
+              -64.0229,
+              -65.17
+            ],
+            [
+              -64.0311,
+              -65.1872
+            ],
+            [
+              -64.0543,
+              -65.2018
+            ],
+            [
+              -64.089,
+              -65.2115
+            ],
+            [
+              -64.13,
+              -65.215
+            ],
+            [
+              -64.171,
+              -65.2115
+            ],
+            [
+              -64.2057,
+              -65.2018
+            ],
+            [
+              -64.2289,
+              -65.1872
+            ],
+            [
+              -64.2371,
+              -65.17
+            ],
+            [
+              -64.2289,
+              -65.1528
+            ],
+            [
+              -64.2057,
+              -65.1382
+            ],
+            [
+              -64.171,
+              -65.1285
+            ],
+            [
+              -64.13,
+              -65.125
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "BUFFER-ANVERS___PALMER",
+        "name": "Penguin buffer · Anvers / Palmer",
+        "description": "8.0 km heightened-monitoring buffer around Anvers / Palmer (Adélie+Gentoo).",
+        "category": "buffer_zone",
+        "colony": "Anvers / Palmer",
+        "species": "Adélie+Gentoo",
+        "radius_km": 8.0
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -64.05,
+              -64.6981
+            ],
+            [
+              -63.9854,
+              -64.7035
+            ],
+            [
+              -63.9306,
+              -64.7191
+            ],
+            [
+              -63.8941,
+              -64.7425
+            ],
+            [
+              -63.8812,
+              -64.77
+            ],
+            [
+              -63.8941,
+              -64.7975
+            ],
+            [
+              -63.9306,
+              -64.8209
+            ],
+            [
+              -63.9854,
+              -64.8365
+            ],
+            [
+              -64.05,
+              -64.8419
+            ],
+            [
+              -64.1146,
+              -64.8365
+            ],
+            [
+              -64.1694,
+              -64.8209
+            ],
+            [
+              -64.2059,
+              -64.7975
+            ],
+            [
+              -64.2188,
+              -64.77
+            ],
+            [
+              -64.2059,
+              -64.7425
+            ],
+            [
+              -64.1694,
+              -64.7191
+            ],
+            [
+              -64.1146,
+              -64.7035
+            ],
+            [
+              -64.05,
+              -64.6981
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "BUFFER-CUVERVILLE_ISLAND",
+        "name": "Penguin buffer · Cuverville Island",
+        "description": "5.0 km heightened-monitoring buffer around Cuverville Island (Gentoo).",
+        "category": "buffer_zone",
+        "colony": "Cuverville Island",
+        "species": "Gentoo",
+        "radius_km": 5.0
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -62.62,
+              -64.635
+            ],
+            [
+              -62.5798,
+              -64.6385
+            ],
+            [
+              -62.5457,
+              -64.6482
+            ],
+            [
+              -62.5229,
+              -64.6628
+            ],
+            [
+              -62.5149,
+              -64.68
+            ],
+            [
+              -62.5229,
+              -64.6972
+            ],
+            [
+              -62.5457,
+              -64.7118
+            ],
+            [
+              -62.5798,
+              -64.7215
+            ],
+            [
+              -62.62,
+              -64.725
+            ],
+            [
+              -62.6602,
+              -64.7215
+            ],
+            [
+              -62.6943,
+              -64.7118
+            ],
+            [
+              -62.7171,
+              -64.6972
+            ],
+            [
+              -62.7251,
+              -64.68
+            ],
+            [
+              -62.7171,
+              -64.6628
+            ],
+            [
+              -62.6943,
+              -64.6482
+            ],
+            [
+              -62.6602,
+              -64.6385
+            ],
+            [
+              -62.62,
+              -64.635
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "BUFFER-HALF_MOON_ISLAND",
+        "name": "Penguin buffer · Half Moon Island",
+        "description": "5.0 km heightened-monitoring buffer around Half Moon Island (Chinstrap).",
+        "category": "buffer_zone",
+        "colony": "Half Moon Island",
+        "species": "Chinstrap",
+        "radius_km": 5.0
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -59.92,
+              -62.545
+            ],
+            [
+              -59.8826,
+              -62.5485
+            ],
+            [
+              -59.8509,
+              -62.5582
+            ],
+            [
+              -59.8298,
+              -62.5728
+            ],
+            [
+              -59.8223,
+              -62.59
+            ],
+            [
+              -59.8298,
+              -62.6072
+            ],
+            [
+              -59.8509,
+              -62.6218
+            ],
+            [
+              -59.8826,
+              -62.6315
+            ],
+            [
+              -59.92,
+              -62.635
+            ],
+            [
+              -59.9574,
+              -62.6315
+            ],
+            [
+              -59.9891,
+              -62.6218
+            ],
+            [
+              -60.0102,
+              -62.6072
+            ],
+            [
+              -60.0177,
+              -62.59
+            ],
+            [
+              -60.0102,
+              -62.5728
+            ],
+            [
+              -59.9891,
+              -62.5582
+            ],
+            [
+              -59.9574,
+              -62.5485
+            ],
+            [
+              -59.92,
+              -62.545
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "BUFFER-AITCHO_ISLANDS",
+        "name": "Penguin buffer · Aitcho Islands",
+        "description": "5.0 km heightened-monitoring buffer around Aitcho Islands (Chinstrap+Gentoo).",
+        "category": "buffer_zone",
+        "colony": "Aitcho Islands",
+        "species": "Chinstrap+Gentoo",
+        "radius_km": 5.0
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -59.75,
+              -62.355
+            ],
+            [
+              -59.7129,
+              -62.3585
+            ],
+            [
+              -59.6814,
+              -62.3682
+            ],
+            [
+              -59.6603,
+              -62.3828
+            ],
+            [
+              -59.6529,
+              -62.4
+            ],
+            [
+              -59.6603,
+              -62.4172
+            ],
+            [
+              -59.6814,
+              -62.4318
+            ],
+            [
+              -59.7129,
+              -62.4415
+            ],
+            [
+              -59.75,
+              -62.445
+            ],
+            [
+              -59.7871,
+              -62.4415
+            ],
+            [
+              -59.8186,
+              -62.4318
+            ],
+            [
+              -59.8397,
+              -62.4172
+            ],
+            [
+              -59.8471,
+              -62.4
+            ],
+            [
+              -59.8397,
+              -62.3828
+            ],
+            [
+              -59.8186,
+              -62.3682
+            ],
+            [
+              -59.7871,
+              -62.3585
+            ],
+            [
+              -59.75,
+              -62.355
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "COLONY-CAP_SHIRREFF",
+        "name": "Cap Shirreff (Livingston Island)",
+        "description": "Priority D1MPA colony (Chinstrap+Gentoo). Long-term ecosystem study site (US AMLR). One of the most-monitored colonies.",
+        "category": "penguin_colony",
+        "colony": "Cap Shirreff (Livingston Island)",
+        "species": [
+          "chinstrap",
+          "gentoo"
+        ],
+        "subarea": "48.1"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -60.783,
+          -62.467
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "D1MPA-CAP_SHIRREFF-30KM",
+        "name": "D1MPA campaign ring · Cap Shirreff (Livingston Island)",
+        "description": "30 km precautionary monitoring ring around Cap Shirreff (Livingston Island). Cited in the ASOC D1MPA proposal (CCAMLR-44) as the heightened-attention distance during chick-rearing. Not legally binding — surfaced for narrative parity with the campaign.",
+        "category": "penguin_buffer",
+        "colony": "Cap Shirreff (Livingston Island)",
+        "species": [
+          "chinstrap",
+          "gentoo"
+        ],
+        "subarea": "48.1",
+        "radius_km": 30.0,
+        "tier": "campaign",
+        "legal_basis": "ASOC D1MPA proposal (blocked since 2018)"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -60.783,
+              -62.1972
+            ],
+            [
+              -60.5596,
+              -62.2177
+            ],
+            [
+              -60.3703,
+              -62.2762
+            ],
+            [
+              -60.2438,
+              -62.3638
+            ],
+            [
+              -60.1994,
+              -62.467
+            ],
+            [
+              -60.2438,
+              -62.5702
+            ],
+            [
+              -60.3703,
+              -62.6578
+            ],
+            [
+              -60.5596,
+              -62.7163
+            ],
+            [
+              -60.783,
+              -62.7368
+            ],
+            [
+              -61.0064,
+              -62.7163
+            ],
+            [
+              -61.1957,
+              -62.6578
+            ],
+            [
+              -61.3222,
+              -62.5702
+            ],
+            [
+              -61.3666,
+              -62.467
+            ],
+            [
+              -61.3222,
+              -62.3638
+            ],
+            [
+              -61.1957,
+              -62.2762
+            ],
+            [
+              -61.0064,
+              -62.2177
+            ],
+            [
+              -60.783,
+              -62.1972
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "D1MPA-CAP_SHIRREFF-40KM",
+        "name": "D1MPA legal buffer · Cap Shirreff (Livingston Island)",
+        "description": "40 km buffer matching the legal MPA distance proposed in the D1MPA package. Surrounds the 30 km campaign ring.",
+        "category": "penguin_buffer",
+        "colony": "Cap Shirreff (Livingston Island)",
+        "species": [
+          "chinstrap",
+          "gentoo"
+        ],
+        "subarea": "48.1",
+        "radius_km": 40.0,
+        "tier": "legal",
+        "legal_basis": "ASOC D1MPA proposal (blocked since 2018)"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -60.783,
+              -62.1073
+            ],
+            [
+              -60.4852,
+              -62.1347
+            ],
+            [
+              -60.2327,
+              -62.2126
+            ],
+            [
+              -60.064,
+              -62.3293
+            ],
+            [
+              -60.0048,
+              -62.467
+            ],
+            [
+              -60.064,
+              -62.6047
+            ],
+            [
+              -60.2327,
+              -62.7214
+            ],
+            [
+              -60.4852,
+              -62.7993
+            ],
+            [
+              -60.783,
+              -62.8267
+            ],
+            [
+              -61.0808,
+              -62.7993
+            ],
+            [
+              -61.3333,
+              -62.7214
+            ],
+            [
+              -61.502,
+              -62.6047
+            ],
+            [
+              -61.5612,
+              -62.467
+            ],
+            [
+              -61.502,
+              -62.3293
+            ],
+            [
+              -61.3333,
+              -62.2126
+            ],
+            [
+              -61.0808,
+              -62.1347
+            ],
+            [
+              -60.783,
+              -62.1073
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "COLONY-ANVERS_PALMER",
+        "name": "Anvers Island / Palmer Station",
+        "description": "Priority D1MPA colony (Adelie+Gentoo). Adélie population in steep decline since 1990s; LTER reference site.",
+        "category": "penguin_colony",
+        "colony": "Anvers Island / Palmer Station",
+        "species": [
+          "adelie",
+          "gentoo"
+        ],
+        "subarea": "48.1"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -64.054,
+          -64.774
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "D1MPA-ANVERS_PALMER-30KM",
+        "name": "D1MPA campaign ring · Anvers Island / Palmer Station",
+        "description": "30 km precautionary monitoring ring around Anvers Island / Palmer Station. Cited in the ASOC D1MPA proposal (CCAMLR-44) as the heightened-attention distance during chick-rearing. Not legally binding — surfaced for narrative parity with the campaign.",
+        "category": "penguin_buffer",
+        "colony": "Anvers Island / Palmer Station",
+        "species": [
+          "adelie",
+          "gentoo"
+        ],
+        "subarea": "48.1",
+        "radius_km": 30.0,
+        "tier": "campaign",
+        "legal_basis": "ASOC D1MPA proposal (blocked since 2018)"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -64.054,
+              -64.5042
+            ],
+            [
+              -63.8117,
+              -64.5247
+            ],
+            [
+              -63.6064,
+              -64.5832
+            ],
+            [
+              -63.4691,
+              -64.6708
+            ],
+            [
+              -63.421,
+              -64.774
+            ],
+            [
+              -63.4691,
+              -64.8772
+            ],
+            [
+              -63.6064,
+              -64.9648
+            ],
+            [
+              -63.8117,
+              -65.0233
+            ],
+            [
+              -64.054,
+              -65.0438
+            ],
+            [
+              -64.2963,
+              -65.0233
+            ],
+            [
+              -64.5016,
+              -64.9648
+            ],
+            [
+              -64.6389,
+              -64.8772
+            ],
+            [
+              -64.687,
+              -64.774
+            ],
+            [
+              -64.6389,
+              -64.6708
+            ],
+            [
+              -64.5016,
+              -64.5832
+            ],
+            [
+              -64.2963,
+              -64.5247
+            ],
+            [
+              -64.054,
+              -64.5042
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "D1MPA-ANVERS_PALMER-40KM",
+        "name": "D1MPA legal buffer · Anvers Island / Palmer Station",
+        "description": "40 km buffer matching the legal MPA distance proposed in the D1MPA package. Surrounds the 30 km campaign ring.",
+        "category": "penguin_buffer",
+        "colony": "Anvers Island / Palmer Station",
+        "species": [
+          "adelie",
+          "gentoo"
+        ],
+        "subarea": "48.1",
+        "radius_km": 40.0,
+        "tier": "legal",
+        "legal_basis": "ASOC D1MPA proposal (blocked since 2018)"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -64.054,
+              -64.4143
+            ],
+            [
+              -63.731,
+              -64.4417
+            ],
+            [
+              -63.4572,
+              -64.5196
+            ],
+            [
+              -63.2742,
+              -64.6363
+            ],
+            [
+              -63.2099,
+              -64.774
+            ],
+            [
+              -63.2742,
+              -64.9117
+            ],
+            [
+              -63.4572,
+              -65.0284
+            ],
+            [
+              -63.731,
+              -65.1063
+            ],
+            [
+              -64.054,
+              -65.1337
+            ],
+            [
+              -64.377,
+              -65.1063
+            ],
+            [
+              -64.6508,
+              -65.0284
+            ],
+            [
+              -64.8338,
+              -64.9117
+            ],
+            [
+              -64.8981,
+              -64.774
+            ],
+            [
+              -64.8338,
+              -64.6363
+            ],
+            [
+              -64.6508,
+              -64.5196
+            ],
+            [
+              -64.377,
+              -64.4417
+            ],
+            [
+              -64.054,
+              -64.4143
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "COLONY-HOPE_BAY",
+        "name": "Hope Bay (Esperanza)",
+        "description": "Priority D1MPA colony (Adelie). One of the largest Adélie rookeries on the Antarctic Peninsula (>120 000 breeding pairs).",
+        "category": "penguin_colony",
+        "colony": "Hope Bay (Esperanza)",
+        "species": [
+          "adelie"
+        ],
+        "subarea": "48.1"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -56.997,
+          -63.398
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "D1MPA-HOPE_BAY-30KM",
+        "name": "D1MPA campaign ring · Hope Bay (Esperanza)",
+        "description": "30 km precautionary monitoring ring around Hope Bay (Esperanza). Cited in the ASOC D1MPA proposal (CCAMLR-44) as the heightened-attention distance during chick-rearing. Not legally binding — surfaced for narrative parity with the campaign.",
+        "category": "penguin_buffer",
+        "colony": "Hope Bay (Esperanza)",
+        "species": [
+          "adelie"
+        ],
+        "subarea": "48.1",
+        "radius_km": 30.0,
+        "tier": "campaign",
+        "legal_basis": "ASOC D1MPA proposal (blocked since 2018)"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -56.997,
+              -63.1282
+            ],
+            [
+              -56.7664,
+              -63.1487
+            ],
+            [
+              -56.571,
+              -63.2072
+            ],
+            [
+              -56.4404,
+              -63.2948
+            ],
+            [
+              -56.3945,
+              -63.398
+            ],
+            [
+              -56.4404,
+              -63.5012
+            ],
+            [
+              -56.571,
+              -63.5888
+            ],
+            [
+              -56.7664,
+              -63.6473
+            ],
+            [
+              -56.997,
+              -63.6678
+            ],
+            [
+              -57.2276,
+              -63.6473
+            ],
+            [
+              -57.423,
+              -63.5888
+            ],
+            [
+              -57.5536,
+              -63.5012
+            ],
+            [
+              -57.5995,
+              -63.398
+            ],
+            [
+              -57.5536,
+              -63.2948
+            ],
+            [
+              -57.423,
+              -63.2072
+            ],
+            [
+              -57.2276,
+              -63.1487
+            ],
+            [
+              -56.997,
+              -63.1282
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "D1MPA-HOPE_BAY-40KM",
+        "name": "D1MPA legal buffer · Hope Bay (Esperanza)",
+        "description": "40 km buffer matching the legal MPA distance proposed in the D1MPA package. Surrounds the 30 km campaign ring.",
+        "category": "penguin_buffer",
+        "colony": "Hope Bay (Esperanza)",
+        "species": [
+          "adelie"
+        ],
+        "subarea": "48.1",
+        "radius_km": 40.0,
+        "tier": "legal",
+        "legal_basis": "ASOC D1MPA proposal (blocked since 2018)"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -56.997,
+              -63.0383
+            ],
+            [
+              -56.6896,
+              -63.0657
+            ],
+            [
+              -56.429,
+              -63.1436
+            ],
+            [
+              -56.2548,
+              -63.2603
+            ],
+            [
+              -56.1937,
+              -63.398
+            ],
+            [
+              -56.2548,
+              -63.5357
+            ],
+            [
+              -56.429,
+              -63.6524
+            ],
+            [
+              -56.6896,
+              -63.7303
+            ],
+            [
+              -56.997,
+              -63.7577
+            ],
+            [
+              -57.3044,
+              -63.7303
+            ],
+            [
+              -57.565,
+              -63.6524
+            ],
+            [
+              -57.7392,
+              -63.5357
+            ],
+            [
+              -57.8003,
+              -63.398
+            ],
+            [
+              -57.7392,
+              -63.2603
+            ],
+            [
+              -57.565,
+              -63.1436
+            ],
+            [
+              -57.3044,
+              -63.0657
+            ],
+            [
+              -56.997,
+              -63.0383
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "COLONY-PAULET",
+        "name": "Paulet Island",
+        "description": "Priority D1MPA colony (Adelie). Major Adélie colony; entrance to the Erebus and Terror Gulf foraging grounds.",
+        "category": "penguin_colony",
+        "colony": "Paulet Island",
+        "species": [
+          "adelie"
+        ],
+        "subarea": "48.1"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -55.783,
+          -63.583
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "D1MPA-PAULET-30KM",
+        "name": "D1MPA campaign ring · Paulet Island",
+        "description": "30 km precautionary monitoring ring around Paulet Island. Cited in the ASOC D1MPA proposal (CCAMLR-44) as the heightened-attention distance during chick-rearing. Not legally binding — surfaced for narrative parity with the campaign.",
+        "category": "penguin_buffer",
+        "colony": "Paulet Island",
+        "species": [
+          "adelie"
+        ],
+        "subarea": "48.1",
+        "radius_km": 30.0,
+        "tier": "campaign",
+        "legal_basis": "ASOC D1MPA proposal (blocked since 2018)"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -55.783,
+              -63.3132
+            ],
+            [
+              -55.5509,
+              -63.3337
+            ],
+            [
+              -55.3542,
+              -63.3922
+            ],
+            [
+              -55.2227,
+              -63.4798
+            ],
+            [
+              -55.1766,
+              -63.583
+            ],
+            [
+              -55.2227,
+              -63.6862
+            ],
+            [
+              -55.3542,
+              -63.7738
+            ],
+            [
+              -55.5509,
+              -63.8323
+            ],
+            [
+              -55.783,
+              -63.8528
+            ],
+            [
+              -56.0151,
+              -63.8323
+            ],
+            [
+              -56.2118,
+              -63.7738
+            ],
+            [
+              -56.3433,
+              -63.6862
+            ],
+            [
+              -56.3894,
+              -63.583
+            ],
+            [
+              -56.3433,
+              -63.4798
+            ],
+            [
+              -56.2118,
+              -63.3922
+            ],
+            [
+              -56.0151,
+              -63.3337
+            ],
+            [
+              -55.783,
+              -63.3132
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "D1MPA-PAULET-40KM",
+        "name": "D1MPA legal buffer · Paulet Island",
+        "description": "40 km buffer matching the legal MPA distance proposed in the D1MPA package. Surrounds the 30 km campaign ring.",
+        "category": "penguin_buffer",
+        "colony": "Paulet Island",
+        "species": [
+          "adelie"
+        ],
+        "subarea": "48.1",
+        "radius_km": 40.0,
+        "tier": "legal",
+        "legal_basis": "ASOC D1MPA proposal (blocked since 2018)"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -55.783,
+              -63.2233
+            ],
+            [
+              -55.4736,
+              -63.2507
+            ],
+            [
+              -55.2113,
+              -63.3286
+            ],
+            [
+              -55.036,
+              -63.4453
+            ],
+            [
+              -54.9744,
+              -63.583
+            ],
+            [
+              -55.036,
+              -63.7207
+            ],
+            [
+              -55.2113,
+              -63.8374
+            ],
+            [
+              -55.4736,
+              -63.9153
+            ],
+            [
+              -55.783,
+              -63.9427
+            ],
+            [
+              -56.0924,
+              -63.9153
+            ],
+            [
+              -56.3547,
+              -63.8374
+            ],
+            [
+              -56.53,
+              -63.7207
+            ],
+            [
+              -56.5916,
+              -63.583
+            ],
+            [
+              -56.53,
+              -63.4453
+            ],
+            [
+              -56.3547,
+              -63.3286
+            ],
+            [
+              -56.0924,
+              -63.2507
+            ],
+            [
+              -55.783,
+              -63.2233
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "COLONY-STRANGER_POINT",
+        "name": "Stranger Point (King George Island)",
+        "description": "Priority D1MPA colony (Gentoo+Adelie). Long-term Argentine monitoring site; adjacent to the Bransfield krill grounds.",
+        "category": "penguin_colony",
+        "colony": "Stranger Point (King George Island)",
+        "species": [
+          "gentoo",
+          "adelie"
+        ],
+        "subarea": "48.1"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -58.617,
+          -62.267
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "D1MPA-STRANGER_POINT-30KM",
+        "name": "D1MPA campaign ring · Stranger Point (King George Island)",
+        "description": "30 km precautionary monitoring ring around Stranger Point (King George Island). Cited in the ASOC D1MPA proposal (CCAMLR-44) as the heightened-attention distance during chick-rearing. Not legally binding — surfaced for narrative parity with the campaign.",
+        "category": "penguin_buffer",
+        "colony": "Stranger Point (King George Island)",
+        "species": [
+          "gentoo",
+          "adelie"
+        ],
+        "subarea": "48.1",
+        "radius_km": 30.0,
+        "tier": "campaign",
+        "legal_basis": "ASOC D1MPA proposal (blocked since 2018)"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -58.617,
+              -61.9972
+            ],
+            [
+              -58.3951,
+              -62.0177
+            ],
+            [
+              -58.207,
+              -62.0762
+            ],
+            [
+              -58.0814,
+              -62.1638
+            ],
+            [
+              -58.0372,
+              -62.267
+            ],
+            [
+              -58.0814,
+              -62.3702
+            ],
+            [
+              -58.207,
+              -62.4578
+            ],
+            [
+              -58.3951,
+              -62.5163
+            ],
+            [
+              -58.617,
+              -62.5368
+            ],
+            [
+              -58.8389,
+              -62.5163
+            ],
+            [
+              -59.027,
+              -62.4578
+            ],
+            [
+              -59.1526,
+              -62.3702
+            ],
+            [
+              -59.1968,
+              -62.267
+            ],
+            [
+              -59.1526,
+              -62.1638
+            ],
+            [
+              -59.027,
+              -62.0762
+            ],
+            [
+              -58.8389,
+              -62.0177
+            ],
+            [
+              -58.617,
+              -61.9972
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "D1MPA-STRANGER_POINT-40KM",
+        "name": "D1MPA legal buffer · Stranger Point (King George Island)",
+        "description": "40 km buffer matching the legal MPA distance proposed in the D1MPA package. Surrounds the 30 km campaign ring.",
+        "category": "penguin_buffer",
+        "colony": "Stranger Point (King George Island)",
+        "species": [
+          "gentoo",
+          "adelie"
+        ],
+        "subarea": "48.1",
+        "radius_km": 40.0,
+        "tier": "legal",
+        "legal_basis": "ASOC D1MPA proposal (blocked since 2018)"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -58.617,
+              -61.9073
+            ],
+            [
+              -58.3212,
+              -61.9347
+            ],
+            [
+              -58.0704,
+              -62.0126
+            ],
+            [
+              -57.9028,
+              -62.1293
+            ],
+            [
+              -57.844,
+              -62.267
+            ],
+            [
+              -57.9028,
+              -62.4047
+            ],
+            [
+              -58.0704,
+              -62.5214
+            ],
+            [
+              -58.3212,
+              -62.5993
+            ],
+            [
+              -58.617,
+              -62.6267
+            ],
+            [
+              -58.9128,
+              -62.5993
+            ],
+            [
+              -59.1636,
+              -62.5214
+            ],
+            [
+              -59.3312,
+              -62.4047
+            ],
+            [
+              -59.39,
+              -62.267
+            ],
+            [
+              -59.3312,
+              -62.1293
+            ],
+            [
+              -59.1636,
+              -62.0126
+            ],
+            [
+              -58.9128,
+              -61.9347
+            ],
+            [
+              -58.617,
+              -61.9073
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "COLONY-PETERMANN",
+        "name": "Petermann Island",
+        "description": "Priority D1MPA colony (Adelie+Gentoo). Southernmost gentoo population. Range-shift indicator.",
+        "category": "penguin_colony",
+        "colony": "Petermann Island",
+        "species": [
+          "adelie",
+          "gentoo"
+        ],
+        "subarea": "48.1"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -64.142,
+          -65.169
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "D1MPA-PETERMANN-30KM",
+        "name": "D1MPA campaign ring · Petermann Island",
+        "description": "30 km precautionary monitoring ring around Petermann Island. Cited in the ASOC D1MPA proposal (CCAMLR-44) as the heightened-attention distance during chick-rearing. Not legally binding — surfaced for narrative parity with the campaign.",
+        "category": "penguin_buffer",
+        "colony": "Petermann Island",
+        "species": [
+          "adelie",
+          "gentoo"
+        ],
+        "subarea": "48.1",
+        "radius_km": 30.0,
+        "tier": "campaign",
+        "legal_basis": "ASOC D1MPA proposal (blocked since 2018)"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -64.142,
+              -64.8992
+            ],
+            [
+              -63.8961,
+              -64.9197
+            ],
+            [
+              -63.6877,
+              -64.9782
+            ],
+            [
+              -63.5484,
+              -65.0658
+            ],
+            [
+              -63.4995,
+              -65.169
+            ],
+            [
+              -63.5484,
+              -65.2722
+            ],
+            [
+              -63.6877,
+              -65.3598
+            ],
+            [
+              -63.8961,
+              -65.4183
+            ],
+            [
+              -64.142,
+              -65.4388
+            ],
+            [
+              -64.3879,
+              -65.4183
+            ],
+            [
+              -64.5963,
+              -65.3598
+            ],
+            [
+              -64.7356,
+              -65.2722
+            ],
+            [
+              -64.7845,
+              -65.169
+            ],
+            [
+              -64.7356,
+              -65.0658
+            ],
+            [
+              -64.5963,
+              -64.9782
+            ],
+            [
+              -64.3879,
+              -64.9197
+            ],
+            [
+              -64.142,
+              -64.8992
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "D1MPA-PETERMANN-40KM",
+        "name": "D1MPA legal buffer · Petermann Island",
+        "description": "40 km buffer matching the legal MPA distance proposed in the D1MPA package. Surrounds the 30 km campaign ring.",
+        "category": "penguin_buffer",
+        "colony": "Petermann Island",
+        "species": [
+          "adelie",
+          "gentoo"
+        ],
+        "subarea": "48.1",
+        "radius_km": 40.0,
+        "tier": "legal",
+        "legal_basis": "ASOC D1MPA proposal (blocked since 2018)"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -64.142,
+              -64.8093
+            ],
+            [
+              -63.8142,
+              -64.8367
+            ],
+            [
+              -63.5363,
+              -64.9146
+            ],
+            [
+              -63.3506,
+              -65.0313
+            ],
+            [
+              -63.2854,
+              -65.169
+            ],
+            [
+              -63.3506,
+              -65.3067
+            ],
+            [
+              -63.5363,
+              -65.4234
+            ],
+            [
+              -63.8142,
+              -65.5013
+            ],
+            [
+              -64.142,
+              -65.5287
+            ],
+            [
+              -64.4698,
+              -65.5013
+            ],
+            [
+              -64.7477,
+              -65.4234
+            ],
+            [
+              -64.9334,
+              -65.3067
+            ],
+            [
+              -64.9986,
+              -65.169
+            ],
+            [
+              -64.9334,
+              -65.0313
+            ],
+            [
+              -64.7477,
+              -64.9146
+            ],
+            [
+              -64.4698,
+              -64.8367
+            ],
+            [
+              -64.142,
+              -64.8093
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "metadata": {
+    "source": "Hand-curated from CCAMLR Conservation Measures (https://www.ccamlr.org/en/conservation-and-management/conservation-measures-search) and CCAMLR Secretariat fishery notifications. Cross-checked with CCAMLR-44 working papers.",
+    "last_updated": "2026-04-27",
+    "notes": "Krill fishery (subareas 48.1, 48.2, 48.3) operates under CM 51-07 (catch limit 620 kt for Area 48), with seasonal sub-area triggers when interim limits are reached. Listed entries are formal notifications and recurring closures relevant to the campaign."
+  },
+  "closures": [
+    {
+      "id": "cm-51-07-2024-extension",
+      "title": "CM 51-07 catch-limit interim allocation extension (Area 48)",
+      "subarea": "48",
+      "type": "interim_limit",
+      "start_date": "2024-07-12",
+      "end_date": "2025-11-30",
+      "status": "EXPIRED",
+      "summary": "CCAMLR-43 reached consensus to extend the interim allocation of the krill catch limit among sub-areas 48.1, 48.2, 48.3 and 48.4 for an additional season after the prior agreement lapsed in 2023.",
+      "source_urls": [
+        "https://www.ccamlr.org/en/news/2024/ccamlr-43-meeting-comes-close-without-progress-establishing-mpas",
+        "https://www.ccamlr.org/en/system/files/e-cm-51-07-2024.pdf"
+      ]
+    },
+    {
+      "id": "subarea-48.1-2024-may-closure",
+      "title": "Subarea 48.1 trigger-level closure (2024 season)",
+      "subarea": "48.1",
+      "type": "trigger_closure",
+      "start_date": "2024-05-15",
+      "end_date": "2024-11-30",
+      "status": "CLOSED_PAST",
+      "summary": "Subarea 48.1 reached its sub-area trigger level on 2024-05-15, closing the fishery there for the remainder of the 2023/24 season. ASOC reported five Chinese-flag vessels remained in the area after the closure date.",
+      "source_urls": [
+        "https://www.ccamlr.org/en/news/2024/notice-fishery-closure-krill-fishery-subarea-481",
+        "https://www.asoc.org/wp-content/uploads/2025/11/CCAMLR-44-Krill-Fishery-Management-Approach-and-the-D1MPA.pdf"
+      ]
+    },
+    {
+      "id": "subarea-48.2-2025-jul-closure",
+      "title": "Subarea 48.2 trigger-level closure (2025 season)",
+      "subarea": "48.2",
+      "type": "trigger_closure",
+      "start_date": "2025-07-08",
+      "end_date": "2025-11-30",
+      "status": "CLOSED_PAST",
+      "summary": "Subarea 48.2 closed in early July 2025 after reaching its sub-area trigger; ice conditions had pushed effort south into 48.1 earlier in the year, leading to a record 358 kt taken in 48.1.",
+      "source_urls": [
+        "https://www.ccamlr.org/en/news/2025/notice-fishery-closure-krill-fishery-subarea-482",
+        "https://fishdocs.ccamlr.org/FishRep_48_KRI_2024.pdf"
+      ]
+    },
+    {
+      "id": "subarea-48.1-2025-aug-closure",
+      "title": "Subarea 48.1 trigger-level closure (2025 season)",
+      "subarea": "48.1",
+      "type": "trigger_closure",
+      "start_date": "2025-08-02",
+      "end_date": "2025-11-30",
+      "status": "CLOSED_PAST",
+      "summary": "Subarea 48.1 reached its sub-area trigger in early August 2025 after compressed effort from displaced 48.2 fleet; the closure followed the first known on-water collision incident with a CPWF campaign vessel in March 2026.",
+      "source_urls": [
+        "https://www.ccamlr.org/en/news/2025/notice-fishery-closure-krill-fishery-subarea-481"
+      ]
+    },
+    {
+      "id": "ccamlr-44-mpa-stalemate-2025",
+      "title": "CCAMLR-44 fails to adopt D1MPA / D2MPA proposals",
+      "subarea": "48",
+      "type": "policy_block",
+      "start_date": "2025-10-27",
+      "end_date": "2025-11-07",
+      "status": "BLOCKED",
+      "summary": "CCAMLR-44 closed without consensus on the Domain 1 MPA (Antarctic Peninsula / Scotia Arc) for the eighth consecutive year. Russia and China blocked adoption; the precautionary 30 km penguin colony rings remain non-binding.",
+      "source_urls": [
+        "https://news.mongabay.com/2025/11/antarctic-conservation-summit-closes-with-stalemate-on-mpas-krill-fishing-rules/",
+        "https://www.asoc.org/wp-content/uploads/2025/11/CCAMLR-44-Krill-Fishery-Management-Approach-and-the-D1MPA.pdf"
+      ]
+    },
+    {
+      "id": "subarea-48.1-2026-projected-closure",
+      "title": "Subarea 48.1 projected trigger closure (2026 season)",
+      "subarea": "48.1",
+      "type": "projected_trigger",
+      "start_date": "2026-07-15",
+      "end_date": null,
+      "status": "PROJECTED",
+      "summary": "Based on 2024 and 2025 patterns plus larger Chinese super-trawler capacity (Yongli 140 m, Fu Xing Hai, Hua Xiang 9), Subarea 48.1 is expected to reach its trigger level by mid-July 2026. Date is a CPWF campaign projection, not an official CCAMLR notification.",
+      "source_urls": [
+        "https://www.seafoodsource.com/news/supply-trade/china-s-krill-fleet-grows-to-almost-double-the-size-of-norway-s",
+        "https://www.paulwatsonfoundation.org/operation-krill-wars/"
+      ]
+    }
+  ]
+}
