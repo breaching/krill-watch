@@ -6,11 +6,7 @@ export function Nav({ locale }: { locale: Locale }) {
   const other: Locale = locale === "fr" ? "en" : "fr";
 
   const items = [
-    { href: `/${locale}/brands`, label: t.nav.brands },
-    { href: `/${locale}/act`, label: t.nav.act },
-    { href: `/${locale}/learn`, label: t.nav.learn },
     { href: `/${locale}/vessels`, label: t.nav.vessels },
-    { href: `/${locale}/about`, label: t.nav.about },
   ];
 
   return (
@@ -19,7 +15,7 @@ export function Nav({ locale }: { locale: Locale }) {
         <Link href={`/${locale}`} className="flex items-center gap-2 group">
           <KrillMark />
           <span className="font-[family-name:var(--font-display)] text-lg font-bold tracking-tight">
-            krill-<span className="text-[color:var(--color-accent)]">free</span>
+            krill-<span className="text-[color:var(--color-accent)]">watch</span>
           </span>
         </Link>
         <ul className="hidden md:flex items-center gap-6 text-sm text-[color:var(--color-text-muted)]">

@@ -2,18 +2,17 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://krill-free.org"),
   title: {
-    default: "krill-free — exposez l'industrie du krill antarctique",
-    template: "%s · krill-free",
+    default: "krill-watch — OSINT observation of the CCAMLR krill fleet",
+    template: "%s · krill-watch",
   },
   description:
-    "Site indépendant en soutien à la campagne Krill Wars de la Captain Paul Watson Foundation. Marques, navires et décideurs derrière l'effondrement du krill antarctique.",
+    "Independent OSINT observation of the licensed Antarctic krill fishing fleet. Built in support of the Captain Paul Watson Foundation. Investigative leads, not judicial evidence.",
   openGraph: {
-    title: "krill-free",
+    title: "krill-watch",
     description:
-      "Expose the Antarctic krill industry. A campaign companion to the Captain Paul Watson Foundation.",
-    siteName: "krill-free",
+      "OSINT observation of the CCAMLR krill fleet — vessels, encounters, transhipment review.",
+    siteName: "krill-watch",
     type: "website",
   },
   robots: {
@@ -24,7 +23,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <body>{children}</body>
     </html>
   );
