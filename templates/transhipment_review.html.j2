@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="{{ locale }}">
+<head>
+<meta charset="UTF-8">
+<title>krill-watch · Transhipment Review · {{ iso_week }}</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  :root {
+    --critical: #c1272d;
+    --flagged: #b97506;
+    --normal: #6b7280;
+    --border: #d1d5db;
+    --bg-soft: #f8f8f7;
+    --warn-bg: #fef6d4;
+    --warn-border: #d8b73d;
+    --info-bg: #eef2f6;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 13px;
+    line-height: 1.45;
+    color: #111;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 18px;
+    background: #fff;
+  }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  h2 { font-size: 15px; margin: 22px 0 8px; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+  h3 { font-size: 13px; margin: 12px 0 4px; font-weight: 600; }
+  .meta { color: var(--normal); font-size: 11px; }
+  hr { border: 0; border-top: 1px solid var(--border); margin: 18px 0; }
+
+  .summary { background: var(--bg-soft); border: 1px solid var(--border); padding: 12px 14px; margin: 14px 0; }
+  .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; }
+  .summary-grid div { font-variant-numeric: tabular-nums; }
+  .summary-grid .num { font-weight: 600; display: inline-block; min-width: 32px; }
+
+  .disclaimer { border: 1px solid var(--warn-border); background: var(--warn-bg); padding: 10px 12px; margin: 14px 0; font-size: 12px; }
+  .disclaimer strong { display: block; font-size: 12px; margin-bottom: 3px; }
+
+  .banner { border: 1px solid var(--warn-border); background: var(--warn-bg); padding: 8px 11px; margin: 12px 0; font-size: 12px; }
+  .banner.info { border-color: var(--border); background: var(--info-bg); }
+
+  details.encounter {
+    border: 1px solid var(--border);
+    border-left-width: 4px;
+    margin: 8px 0;
+    padding: 8px 10px;
+    background: #fff;
+    page-break-inside: avoid;
+  }
+  details.encounter[data-tier="CRITICAL"] { border-left-color: var(--critical); }
+  details.encounter[data-tier="FLAGGED"]  { border-left-color: var(--flagged); }
+  details.encounter[data-tier="NORMAL"]   { border-left-color: var(--normal); }
+
+  details.encounter > summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: baseline;
+  }
+  details.encounter > summary::-webkit-details-marker { display: none; }
+  details.encounter > summary::before { content: "▶ "; color: var(--normal); font-size: 10px; }
+  details.encounter[open] > summary::before { content: "▼ "; }
+  details.encounter > summary .tier {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    padding: 1px 7px;
+    border-radius: 2px;
+    color: #fff;
+    white-space: nowrap;
+  }
+  .tier.CRITICAL { background: var(--critical); }
+  .tier.FLAGGED  { background: var(--flagged); }
+  .tier.NORMAL   { background: var(--normal); }
+
+  .signals { margin: 8px 0 4px 0; padding: 6px 10px; background: var(--bg-soft); border: 1px solid var(--border); }
+  .signals table { border-collapse: collapse; width: 100%; }
+  .signals td { padding: 2px 6px; vertical-align: top; font-size: 12px; }
+  .signals td.weight { text-align: right; font-variant-numeric: tabular-nums; width: 50px; }
+  .signals td.check  { width: 16px; }
+  .signals .total { border-top: 1px solid var(--border); font-weight: 600; }
+
+  .vessel-line { font-size: 12px; }
+  .vessel-line strong { font-weight: 600; }
+
+  .source-list { margin: 6px 0 2px 0; padding: 0; list-style: none; font-size: 11px; color: var(--normal); }
+  .source-list li { margin: 1px 0; }
+  .source-list a { color: #1f4f8a; text-decoration: underline; }
+
+  table.compact { border-collapse: collapse; width: 100%; font-size: 11px; }
+  table.compact th, table.compact td { border-bottom: 1px solid var(--border); padding: 3px 6px; text-align: left; }
+  table.compact th { background: var(--bg-soft); font-weight: 600; }
+  table.compact td.score { text-align: right; font-variant-numeric: tabular-nums; }
+
+  footer { margin-top: 28px; font-size: 11px; color: var(--normal); border-top: 1px solid var(--border); padding-top: 10px; }
+  footer ul { padding-left: 18px; margin: 4px 0; }
+  footer code { font-size: 11px; }
+
+  @media print {
+    body { padding: 0; }
+    details.encounter { break-inside: avoid; }
+    details.encounter > summary::before { content: ""; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>krill-watch · Transhipment Review</h1>
+  <div class="meta">
+    Period: <strong>{{ since_iso }} → {{ until_iso }}</strong> ({{ iso_week }}) ·
+    Generated <strong>{{ generated_at }}</strong> ·
+    krill-watch {{ version }} · git {{ git_sha }} · calibration {{ calibration_version }}
+  </div>
+</header>
+
+<section class="summary">
+  <h2 style="margin-top:0; border:none;">Executive summary</h2>
+  <div class="summary-grid">
+    <div><span class="num">{{ summary.counts.scanned }}</span> encounters scanned in CCAMLR Convention Area</div>
+    <div><span class="num">{{ summary.counts.flagged }}</span> encounters flagged (score ≥ 0.50)</div>
+    <div><span class="num">{{ summary.counts.critical }}</span> CRITICAL (score ≥ 0.75) — top of report</div>
+    <div><span class="num">{{ summary.counts.below_threshold }}</span> below threshold (visible in §3)</div>
+  </div>
+  <div style="margin-top:8px;">
+    <strong>Krill operators touched:</strong>
+    {% if summary.operators_touched %}{{ summary.operators_touched | join(", ") }}{% else %}none{% endif %}<br>
+    <strong>CCAMLR-IUU / sanctioned vessels appearing:</strong>
+    {% if summary.iuu_appearances %}{{ summary.iuu_appearances | join(", ") }}{% else %}none{% endif %}
+  </div>
+</section>
+
+<div class="disclaimer">
+  <strong>⚠ Methodology disclaimer</strong>
+  This report produces <em>investigative leads</em>, not judicial evidence.
+  A flagged encounter requires further investigation before any public action.
+  See <code>calibration.md</code> for weight justifications and known limitations.
+  Scoring follows CCAMLR Conservation Measures 10-04, 10-06, 10-07, 10-09.
+</div>
+
+{% if banners %}
+{% for banner in banners %}
+<div class="banner {{ banner.kind }}">{{ banner.text }}</div>
+{% endfor %}
+{% endif %}
+
+{# ---------- Macros ---------- #}
+{% macro render_signals(enc) %}
+<div class="signals">
+  <table>
+    <colgroup><col style="width:16px"><col><col style="width:50px"></colgroup>
+    {% for s in enc.signals %}
+    <tr>
+      <td class="check">{% if s.triggered %}✓{% else %}·{% endif %}</td>
+      <td>{{ s.label }}</td>
+      <td class="weight">{% if s.triggered %}+{{ "%.2f"|format(s.weight) }}{% else %}—{% endif %}</td>
+    </tr>
+    {% endfor %}
+    <tr class="total">
+      <td></td>
+      <td>Total (capped at 0.90)</td>
+      <td class="weight">{{ "%.2f"|format(enc.score) }}</td>
+    </tr>
+  </table>
+</div>
+{% endmacro %}
+
+{% macro render_sources(enc) %}
+<ul class="source-list">
+  <li>GFW encounter event ↗ <a href="https://globalfishingwatch.org/our-apis/documentation">globalfishingwatch.org</a></li>
+  <li>CCAMLR CM 10-09 ↗ <a href="https://cm.ccamlr.org/en/measure-10-09-2022">cm.ccamlr.org/measure-10-09-2022</a></li>
+  {% if enc.vessel_a.imo %}<li>Equasis Vessel A (IMO {{ enc.vessel_a.imo }}) ↗ <a href="https://www.equasis.org">equasis.org</a></li>{% endif %}
+  {% if enc.vessel_b.imo %}<li>Equasis Vessel B (IMO {{ enc.vessel_b.imo }}) ↗ <a href="https://www.equasis.org">equasis.org</a></li>{% endif %}
+  <li>ITF FOC list ↗ <a href="https://www.itfglobal.org/en/sector/seafarers/flags-of-convenience">itfglobal.org</a></li>
+</ul>
+{% endmacro %}
+
+{% macro render_encounter(enc, expand_critical) %}
+<details class="encounter" data-tier="{{ enc.tier }}"{% if expand_critical and enc.tier == "CRITICAL" %} open{% endif %}>
+  <summary>
+    <span>
+      <strong>{{ enc.vessel_a.name or "Vessel A" }}</strong>
+      ×
+      <strong>{{ enc.vessel_b.name or "Vessel B (counterparty)" }}</strong>
+      — {{ enc.start_utc.strftime("%Y-%m-%d %H:%M") if enc.start_utc }} UTC,
+      {{ "%.1f"|format(enc.duration_h) }} h
+      {% if enc.subarea %}· CCAMLR {{ enc.subarea }}{% endif %}
+    </span>
+    <span class="tier {{ enc.tier }}">{{ enc.tier }} · {{ "%.2f"|format(enc.score) }}</span>
+  </summary>
+  <div class="vessel-line">
+    <strong>Vessel A:</strong> {{ enc.vessel_a.name or "?" }}
+    {% if enc.vessel_a.imo %}(IMO {{ enc.vessel_a.imo }}){% endif %}
+    {% if enc.vessel_a.flag %}, flag {{ enc.vessel_a.flag }}{% endif %}
+    {% if enc.krill_operator_ids %}<em>· operator: {{ enc.krill_operator_ids | join(", ") }}</em>{% endif %}
+    <br>
+    <strong>Vessel B:</strong> {{ enc.vessel_b.name or "?" }}
+    {% if enc.vessel_b.imo %}(IMO {{ enc.vessel_b.imo }}){% endif %}
+    {% if enc.vessel_b.flag %}, flag {{ enc.vessel_b.flag }}{% endif %}
+    <br>
+    <strong>Position:</strong>
+    {% if enc.lat is not none and enc.lon is not none %}{{ "%.3f"|format(enc.lat) }}, {{ "%.3f"|format(enc.lon) }}{% else %}unknown{% endif %}
+  </div>
+  {{ render_signals(enc) }}
+  {% if enc.notes %}
+  <div style="font-size:11px; color:#555; margin-top:4px;">
+    {% for n in enc.notes %}<div>· {{ n }}</div>{% endfor %}
+  </div>
+  {% endif %}
+  <div style="margin-top:6px;">
+    <strong style="font-size:11px;">Sources:</strong>
+    {{ render_sources(enc) }}
+  </div>
+  <div style="margin-top:6px; font-size:11px; color: var(--normal); border-top: 1px dashed var(--border); padding-top: 4px;">
+    [Investigator notes — append manually after review]
+  </div>
+</details>
+{% endmacro %}
+
+{% macro top_signal(enc) -%}
+{%- set ts = namespace(found=False, label="—") -%}
+{%- for s in enc.signals -%}
+  {%- if s.triggered and not ts.found -%}
+    {%- set ts.found = True -%}
+    {%- set ts.label = s.label -%}
+  {%- endif -%}
+{%- endfor -%}
+{{ ts.label }}
+{%- endmacro %}
+
+<!-- ============================ §1 KRILL OPERATORS ============================ -->
+<h2>§1 — Krill operators (priority section)</h2>
+{% if section_krill %}
+{% for enc in section_krill %}
+{{ render_encounter(enc, expand_critical=True) }}
+{% endfor %}
+{% else %}
+<p class="meta">No flagged encounters touching listed krill operators in this window.</p>
+{% endif %}
+
+<!-- ============================ §2 CCAMLR AREA =============================== -->
+<h2>§2 — CCAMLR Area (background)</h2>
+<p class="meta">
+  Encounters in the CCAMLR Convention Area not involving listed krill operators.
+  Same scoring rules; surfaces the broader IUU ecosystem around the krill fishery.
+</p>
+{% if section_area %}
+{% for enc in section_area %}
+{{ render_encounter(enc, expand_critical=False) }}
+{% endfor %}
+{% else %}
+<p class="meta">No flagged encounters in the broader Convention Area in this window.</p>
+{% endif %}
+
+<!-- ============================ §3 BELOW THRESHOLD =========================== -->
+<h2>§3 — Below threshold (transparency)</h2>
+<p class="meta">
+  Encounters analysed and scored below the 0.50 flag threshold. Listed for
+  transparency — the scorer did consider them and rejected them.
+</p>
+{% if section_below %}
+<table class="compact">
+  <thead>
+    <tr><th>Vessel A</th><th>Vessel B</th><th>Date (UTC)</th><th>Subarea</th><th class="score">Score</th><th>Top signal</th></tr>
+  </thead>
+  <tbody>
+  {% for enc in section_below %}
+    <tr>
+      <td>{{ enc.vessel_a.name or "—" }}</td>
+      <td>{{ enc.vessel_b.name or "—" }}</td>
+      <td>{{ enc.start_utc.strftime("%Y-%m-%d") if enc.start_utc else "—" }}</td>
+      <td>{{ enc.subarea or "—" }}</td>
+      <td class="score">{{ "%.2f"|format(enc.score) }}</td>
+      <td>{{ top_signal(enc) }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="meta">No below-threshold encounters in this window.</p>
+{% endif %}
+
+<!-- ============================ FOOTER ======================================= -->
+<footer>
+  <strong>Sources used</strong>
+  <ul>
+    <li>CCAMLR NCP-IUU vessel list 2025/26 — fetched {{ source_dates.ccamlr_iuu }}</li>
+    <li>CCAMLR transhipment-authorised reefers (CM 10-09) — {{ source_dates.ccamlr_auth_reefers }}</li>
+    <li>OFAC SDN list (2022-12-09 fishing designation) — {{ source_dates.ofac }}</li>
+    <li>ITF Flags of Convenience list — fetched {{ source_dates.foc }}</li>
+    <li>GFW encounter events API v3 (refreshed daily, ~7-day publication delay)</li>
+  </ul>
+  <p>
+    Calibration weights frozen at <code>{{ calibration_version }}</code> — see <code>calibration.md</code> for justification.<br>
+    Reproducibility: same input deterministically produces the same output (modulo the generation timestamp).<br>
+    Reference papers: ASOC 2022 — <em>Closing the gaps in CCAMLR's oversight of at-sea transhipments in the Convention Area</em>;
+    <em>Enhancing CCAMLR's compliance regime</em>.
+  </p>
+  <p>Contact CPWF analyst: [name] · [email]</p>
+</footer>
+
+</body>
+</html>

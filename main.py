@@ -6,6 +6,8 @@ Usage examples:
     python main.py --mode report --vessel "Antarctic Sea"
     python main.py --mode alerts
     python main.py --mode watch --interval 6h
+    python main.py --mode transhipment-review --since 7d \
+        --out output/transhipments_2026-W17.html
 """
 from __future__ import annotations
 
@@ -16,7 +18,7 @@ import logging
 import os
 import re
 import sys
-from datetime import datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -30,6 +32,12 @@ from src.map_builder import build_dashboard
 from src.notifier import send_alerts
 from src.osint_profiler import build_all_profiles, build_profile
 from src.report_generator import render_all, render_report
+from src.transhipment_detector import (
+    ScoredEncounter,
+    TranshipmentDetector,
+    VesselRef,
+)
+from src.transhipment_report import default_out_path, render_transhipment_review
 from src.vessel_db import Fleet, Vessel, load_fleet
 
 console = Console()
@@ -52,6 +60,29 @@ def _parse_interval(s: str) -> int:
         raise argparse.ArgumentTypeError(f"invalid interval: {s!r}")
     n, unit = int(m.group(1)), m.group(2) or "s"
     return n * {"s": 1, "m": 60, "h": 3600}[unit]
+
+
+def _parse_since(spec: str) -> tuple[datetime, datetime]:
+    """Parse a --since argument into (start, end) UTC-aware datetimes.
+
+    Accepted forms:
+        "7d", "14d", "30d"   -> [now - Nd, now]
+        ISO 8601 datetime    -> [parsed, now]
+    """
+    now = datetime.now(UTC)
+    s = spec.strip().lower()
+    m = re.fullmatch(r"(\d+)d", s)
+    if m:
+        return now - timedelta(days=int(m.group(1))), now
+    try:
+        start = datetime.fromisoformat(spec.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(
+            f"invalid --since: {spec!r} (expected '7d' or ISO datetime)"
+        ) from exc
+    if start.tzinfo is None:
+        start = start.replace(tzinfo=UTC)
+    return start, now
 
 
 def _load_profiles_from_disk(profiles_dir: Path) -> list[dict[str, Any]]:
@@ -219,12 +250,93 @@ async def cmd_watch(args: argparse.Namespace, fleet: Fleet) -> int:
         await asyncio.sleep(interval)
 
 
+async def cmd_transhipment_review(args: argparse.Namespace, fleet: Fleet) -> int:
+    """Generate the weekly Transhipment Review HTML (livrable principal CPWF).
+
+    Loops over the trackable krill fleet, fetches encounter events + AIS gaps
+    from GFW, scores each encounter against the multi-signal rule set, and
+    renders the audit-trailed HTML report.
+    """
+    from server.zones import ZoneIndex  # local import — avoids loading shapely on every CLI run
+
+    since_dt, until_dt = _parse_since(args.since)
+    out_path = Path(args.out) if args.out else default_out_path(until_dt)
+
+    console.print(
+        f"[bold]Transhipment Review[/bold] · "
+        f"[dim]{since_dt.date()} → {until_dt.date()}[/dim]"
+    )
+
+    zones = ZoneIndex()
+    detector = TranshipmentDetector(zones=zones)
+
+    targets = [v for v in fleet.vessels if not getattr(v, "friendly", False) and v.imo or v.mmsi]
+    all_scored: list[ScoredEncounter] = []
+    seen_encounter_ids: set[str] = set()
+
+    async with GFWClient(cache_ttl_seconds=int(os.getenv("CACHE_TTL_SECONDS", "21600"))) as client:
+        for vessel in targets:
+            vessel_id = await _resolve_gfw_vessel_id(client, vessel)
+            vessel_a = VesselRef(name=vessel.name, imo=vessel.imo, mmsi=vessel.mmsi, flag=vessel.flag)
+            if not vessel_id:
+                continue
+            try:
+                events = await client.get_encounters(vessel_id, since_dt, until_dt)
+                gaps = await client.get_ais_gaps(vessel_id, since_dt, until_dt)
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("transhipment-review: GFW fetch failed for %s (%s)", vessel.name, exc)
+                continue
+            scored = detector.score_events(events, vessel_a=vessel_a, vessel_a_gaps=gaps)
+            for enc in scored:
+                if enc.encounter_id not in seen_encounter_ids:
+                    seen_encounter_ids.add(enc.encounter_id)
+                    all_scored.append(enc)
+
+    all_scored.sort(key=lambda s: (s.start_utc, s.encounter_id))
+
+    rendered = render_transhipment_review(
+        all_scored,
+        since=since_dt,
+        until=until_dt,
+        out_path=out_path,
+        version=__version__,
+    )
+
+    n_critical = sum(1 for s in all_scored if s.tier == "CRITICAL")
+    n_flagged = sum(1 for s in all_scored if s.tier == "FLAGGED")
+    n_normal = sum(1 for s in all_scored if s.tier == "NORMAL")
+    console.print(
+        f"  [green][OK][/green] {len(all_scored)} encounters scored "
+        f"([red]{n_critical} CRITICAL[/red], "
+        f"[yellow]{n_flagged} FLAGGED[/yellow], "
+        f"{n_normal} below threshold)"
+    )
+    console.print(f"  [green][OK][/green] report -> {rendered}")
+    return 0
+
+
+async def _resolve_gfw_vessel_id(client: GFWClient, vessel: Vessel) -> str | None:
+    """Look up the GFW internal vesselId for a fleet entry, IMO first, MMSI fallback."""
+    try:
+        if vessel.imo:
+            res = await client.search_vessel(imo=vessel.imo)
+            if res:
+                return res[0].get("id") or res[0].get("vesselId")
+        if vessel.mmsi:
+            res = await client.search_vessel(mmsi=vessel.mmsi)
+            if res:
+                return res[0].get("id") or res[0].get("vesselId")
+    except Exception as exc:  # noqa: BLE001
+        logger.debug("vessel id lookup failed for %s: %s", vessel.name, exc)
+    return None
+
+
 # ---------------------------------------------------------------- main
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="krill-watch", description=__doc__)
     p.add_argument(
         "--mode",
-        choices=["full", "map", "report", "alerts", "watch"],
+        choices=["full", "map", "report", "alerts", "watch", "transhipment-review"],
         default="full",
     )
     p.add_argument("--vessel", help="vessel name (for --mode report)")
@@ -232,6 +344,16 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--pdf", action="store_true", help="also render PDF reports (requires WeasyPrint)")
     p.add_argument(
         "--fleet", default="config/krill_fleet.json", help="path to fleet JSON"
+    )
+    p.add_argument(
+        "--since",
+        default="7d",
+        help="transhipment-review window: '7d', '14d', '30d', or ISO 8601 datetime",
+    )
+    p.add_argument(
+        "--out",
+        default=None,
+        help="transhipment-review output path (default: output/transhipments_<ISO_WEEK>.html)",
     )
     p.add_argument("-v", "--verbose", action="store_true")
     return p
@@ -261,6 +383,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_alerts(args, fleet)
     if args.mode == "watch":
         return asyncio.run(cmd_watch(args, fleet))
+    if args.mode == "transhipment-review":
+        return asyncio.run(cmd_transhipment_review(args, fleet))
     return 1
 
 
