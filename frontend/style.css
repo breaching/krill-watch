@@ -919,6 +919,12 @@ html, body {
   text-decoration: none;
 }
 .statusbar__link:hover { color: var(--accent); }
+.statusbar__link--cta {
+  color: #ff6b3d;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.statusbar__link--cta:hover { color: #ff8a5c; }
 
 /* ---------- MapLibre overrides ---------- */
 

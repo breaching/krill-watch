@@ -130,6 +130,11 @@ REPORT_TEMPLATE = r"""<!DOCTYPE html>
   reproduced as received from upstream sources and may contain errors. krill-watch is licensed under
   GPL-3.0 and produced in support of the Captain Paul Watson Foundation Krill Wars campaign.
   <br><br>
+  <strong>Take action.</strong> The companion site
+  <a href="https://krill-free.org">krill-free.org</a> turns the evidence in this report into
+  one-click consumer pressure on the brands and retailers downstream of these vessels —
+  Aker BioMarine / MegaRed / Kirkland / Carrefour / Tesco / Costco and others.
+  <br><br>
   Report fingerprint: <code>{{ ident.name|lower|replace(' ', '_') }}_{{ generated_at_compact }}</code>
 </div>
 

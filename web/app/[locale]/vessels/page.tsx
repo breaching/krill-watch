@@ -1,0 +1,74 @@
+import { notFound } from "next/navigation";
+import { VESSELS } from "@/data/vessels";
+import { isLocale, getDict, localized, type Locale } from "@/lib/i18n";
+import { flagEmoji } from "@/lib/utils";
+import { LiveStatusBanner } from "@/components/LiveStatusBanner";
+import { watchUrl } from "@/lib/krill-watch";
+
+export default async function VesselsPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  const typed: Locale = locale;
+  const t = getDict(typed).vessels;
+
+  return (
+    <section className="px-5 py-16 max-w-5xl mx-auto">
+      <h1 className="text-3xl md:text-5xl font-bold">{t.title}</h1>
+      <p className="text-[color:var(--color-text-muted)] mt-3 max-w-3xl">{t.lead}</p>
+
+      <LiveStatusBanner locale={typed} />
+
+      <div className="card p-6 mt-10 bg-gradient-to-br from-[color:var(--color-info)]/10 to-transparent border-[color:var(--color-info)]/30">
+        <p className="text-xs uppercase tracking-wider text-[color:var(--color-info)] mb-2">
+          {t.embedTitle}
+        </p>
+        <p className="text-base text-[color:var(--color-text-muted)] max-w-3xl">{t.embedBody}</p>
+        <a
+          href={watchUrl()}
+          target="_blank"
+          rel="noreferrer"
+          className="btn btn-primary mt-5"
+        >
+          {t.embedCta}
+        </a>
+      </div>
+
+      <h2 className="text-xs uppercase tracking-wider text-[color:var(--color-text-muted)] mt-12 mb-4">
+        {t.fleetHeading}
+      </h2>
+      <ul className="grid gap-3">
+        {VESSELS.map((v) => (
+          <li
+            key={v.name}
+            className={`card p-4 flex flex-wrap items-start gap-4 justify-between ${
+              v.flag === "CPWF" ? "border-[color:var(--color-cpwf)]/40" : ""
+            }`}
+          >
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-lg" aria-hidden>
+                  {v.flag === "CPWF" ? "🦐" : flagEmoji(v.flag)}
+                </span>
+                <p className="font-bold">{v.name}</p>
+                <span className="text-xs font-mono uppercase tracking-wider text-[color:var(--color-text-muted)]">
+                  {v.flag}
+                </span>
+                {v.imo && (
+                  <span className="text-xs font-mono text-[color:var(--color-text-muted)]">
+                    IMO {v.imo}
+                  </span>
+                )}
+              </div>
+              <p className="text-sm text-[color:var(--color-text-muted)] mt-1">{v.operator}</p>
+              <p className="text-sm mt-2 max-w-2xl">{localized(v.notes, typed)}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
