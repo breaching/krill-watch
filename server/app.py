@@ -42,8 +42,15 @@ except ImportError:
     pass
 
 from src.ccamlr_scraper import CcamlrClosureFile, load_closures
-from src.gfw_client import cache_status as gfw_cache_status
+from src.gfw_client import GFWClient, cache_status as gfw_cache_status
 from src.incidents import IncidentTimeline, load_incidents
+from src.transhipment_detector import (
+    TIER_CRITICAL,
+    TIER_FLAGGED,
+    TranshipmentDetector,
+    score_fleet_window_async,
+    summarise as transhipment_summarise,
+)
 from src.vessel_db import Fleet, load_fleet
 
 from .bus import EventBus
@@ -378,6 +385,68 @@ async def stats() -> dict[str, Any]:
         "ownership_pending": ownership_pending,
         "last_position_seen_at": last_seen,
         "gfw_snapshot_at": gen_at.isoformat() if gen_at else None,
+        "generated_at": datetime.now(UTC).isoformat(),
+    }
+
+
+@app.get("/api/transhipments")
+async def transhipments(
+    days: int = Query(7, ge=1, le=90, description="lookback window in days"),
+    tier: str | None = Query(
+        None,
+        pattern="^(NORMAL|FLAGGED|CRITICAL)$",
+        description="optional tier filter",
+    ),
+    subarea: str | None = Query(
+        None,
+        description="optional CCAMLR subarea filter (e.g. '48.1')",
+    ),
+) -> dict[str, Any]:
+    """Run the transhipment detector live over the krill fleet.
+
+    Mirrors the CLI ``--mode transhipment-review`` but returns JSON for the
+    investigator UI. Underlying GFW fetches are cached by GFWClient (TTL set
+    by ``CACHE_TTL_SECONDS`` env, default 6h), so repeated calls within the
+    TTL are fast.
+    """
+    fleet: Fleet = app.state.fleet
+    until = datetime.now(UTC)
+    since = until - timedelta(days=days)
+
+    # Lazy-init the detector once per app process; it's stateless besides
+    # config files loaded on construction.
+    detector = getattr(app.state, "transhipment_detector", None)
+    if detector is None:
+        from server.zones import ZoneIndex
+        detector = TranshipmentDetector(zones=ZoneIndex())
+        app.state.transhipment_detector = detector
+
+    async with GFWClient(cache_ttl_seconds=int(os.getenv("CACHE_TTL_SECONDS", "21600"))) as client:
+        scored = await score_fleet_window_async(
+            detector,
+            fleet.vessels,
+            search_vessel=client.search_vessel,
+            get_encounters=client.get_encounters,
+            get_ais_gaps=client.get_ais_gaps,
+            since=since,
+            until=until,
+        )
+
+    # Apply optional client-side filters before serialisation.
+    filtered = scored
+    if tier:
+        filtered = [s for s in filtered if s.tier == tier]
+    if subarea:
+        filtered = [s for s in filtered if s.subarea == subarea]
+
+    return {
+        "since": since.isoformat(),
+        "until": until.isoformat(),
+        "days": days,
+        "filters": {"tier": tier, "subarea": subarea},
+        "summary": transhipment_summarise(scored),
+        "encounters": [s.to_dict() for s in filtered],
+        "thresholds": {"flagged": TIER_FLAGGED, "critical": TIER_CRITICAL},
         "generated_at": datetime.now(UTC).isoformat(),
     }
 

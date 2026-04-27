@@ -104,6 +104,35 @@ def test_stats_shape(client: TestClient) -> None:
     assert body["fleet_size"] >= 14
 
 
+def test_transhipments_endpoint_shape(client: TestClient) -> None:
+    """Endpoint exposes the transhipment detector with a stable response schema."""
+    r = client.get("/api/transhipments?days=7")
+    assert r.status_code == 200
+    body = r.json()
+    for key in (
+        "since",
+        "until",
+        "days",
+        "filters",
+        "summary",
+        "encounters",
+        "thresholds",
+        "generated_at",
+    ):
+        assert key in body, f"missing key {key}"
+    assert body["days"] == 7
+    assert isinstance(body["encounters"], list)
+    assert body["thresholds"] == {"flagged": 0.5, "critical": 0.75}
+    assert body["summary"]["calibration_version"] == "v0.4.2"
+    # Filter validation: invalid tier returns 422 from FastAPI's pattern check.
+    assert client.get("/api/transhipments?tier=BANANA").status_code == 422
+    # Valid filter passes (results may be empty but the schema is the same).
+    r2 = client.get("/api/transhipments?days=14&tier=CRITICAL&subarea=48.1")
+    assert r2.status_code == 200
+    body2 = r2.json()
+    assert body2["filters"] == {"tier": "CRITICAL", "subarea": "48.1"}
+
+
 def test_events_endpoint(client: TestClient) -> None:
     r = client.get("/api/events?limit=10")
     assert r.status_code == 200

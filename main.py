@@ -36,6 +36,7 @@ from src.transhipment_detector import (
     ScoredEncounter,
     TranshipmentDetector,
     VesselRef,
+    score_fleet_window_async,
 )
 from src.transhipment_report import default_out_path, render_transhipment_review
 from src.vessel_db import Fleet, Vessel, load_fleet
@@ -270,29 +271,16 @@ async def cmd_transhipment_review(args: argparse.Namespace, fleet: Fleet) -> int
     zones = ZoneIndex()
     detector = TranshipmentDetector(zones=zones)
 
-    targets = [v for v in fleet.vessels if not getattr(v, "friendly", False) and v.imo or v.mmsi]
-    all_scored: list[ScoredEncounter] = []
-    seen_encounter_ids: set[str] = set()
-
     async with GFWClient(cache_ttl_seconds=int(os.getenv("CACHE_TTL_SECONDS", "21600"))) as client:
-        for vessel in targets:
-            vessel_id = await _resolve_gfw_vessel_id(client, vessel)
-            vessel_a = VesselRef(name=vessel.name, imo=vessel.imo, mmsi=vessel.mmsi, flag=vessel.flag)
-            if not vessel_id:
-                continue
-            try:
-                events = await client.get_encounters(vessel_id, since_dt, until_dt)
-                gaps = await client.get_ais_gaps(vessel_id, since_dt, until_dt)
-            except Exception as exc:  # noqa: BLE001
-                logger.warning("transhipment-review: GFW fetch failed for %s (%s)", vessel.name, exc)
-                continue
-            scored = detector.score_events(events, vessel_a=vessel_a, vessel_a_gaps=gaps)
-            for enc in scored:
-                if enc.encounter_id not in seen_encounter_ids:
-                    seen_encounter_ids.add(enc.encounter_id)
-                    all_scored.append(enc)
-
-    all_scored.sort(key=lambda s: (s.start_utc, s.encounter_id))
+        all_scored = await score_fleet_window_async(
+            detector,
+            fleet.vessels,
+            search_vessel=client.search_vessel,
+            get_encounters=client.get_encounters,
+            get_ais_gaps=client.get_ais_gaps,
+            since=since_dt,
+            until=until_dt,
+        )
 
     rendered = render_transhipment_review(
         all_scored,
@@ -313,22 +301,6 @@ async def cmd_transhipment_review(args: argparse.Namespace, fleet: Fleet) -> int
     )
     console.print(f"  [green][OK][/green] report -> {rendered}")
     return 0
-
-
-async def _resolve_gfw_vessel_id(client: GFWClient, vessel: Vessel) -> str | None:
-    """Look up the GFW internal vesselId for a fleet entry, IMO first, MMSI fallback."""
-    try:
-        if vessel.imo:
-            res = await client.search_vessel(imo=vessel.imo)
-            if res:
-                return res[0].get("id") or res[0].get("vesselId")
-        if vessel.mmsi:
-            res = await client.search_vessel(mmsi=vessel.mmsi)
-            if res:
-                return res[0].get("id") or res[0].get("vesselId")
-    except Exception as exc:  # noqa: BLE001
-        logger.debug("vessel id lookup failed for %s: %s", vessel.name, exc)
-    return None
 
 
 # ---------------------------------------------------------------- main

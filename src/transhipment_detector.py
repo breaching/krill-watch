@@ -34,7 +34,7 @@ from __future__ import annotations
 import json
 import logging
 import os
-from collections.abc import Callable, Iterable
+from collections.abc import Awaitable, Callable, Iterable
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -646,3 +646,79 @@ def summarise(encounters: list[ScoredEncounter]) -> dict[str, Any]:
 def env_git_sha() -> str:
     """Return short git SHA from env, or 'unknown'. Used for report headers."""
     return os.getenv("KRILL_WATCH_GIT_SHA", "unknown")[:8]
+
+
+# ---------- Shared pipeline helper (CLI + HTTP endpoint) --------------------
+
+
+async def score_fleet_window_async(
+    detector: "TranshipmentDetector",
+    vessels: Iterable[Any],
+    *,
+    search_vessel: Callable[..., Awaitable[list[dict[str, Any]]]],
+    get_encounters: Callable[[str, datetime, datetime], Awaitable[list[dict[str, Any]]]],
+    get_ais_gaps: Callable[[str, datetime, datetime], Awaitable[list[dict[str, Any]]]],
+    since: datetime,
+    until: datetime,
+    skip_friendly: bool = True,
+) -> list["ScoredEncounter"]:
+    """Resolve GFW vessel ids, fetch encounters + gaps, score them, dedup.
+
+    The function takes plain async callables (not a GFWClient instance) so it
+    can be reused both from the CLI and from a FastAPI endpoint without
+    pulling the full client class hierarchy into transhipment_detector's
+    import graph. Vessel objects only need ``.name``, ``.imo``, ``.mmsi``,
+    ``.flag``, and (optionally) ``.friendly`` attributes — the krill-fleet
+    Vessel and any duck-typed substitute work.
+    """
+    out: list[ScoredEncounter] = []
+    seen_encounter_ids: set[str] = set()
+
+    for vessel in vessels:
+        if skip_friendly and getattr(vessel, "friendly", False):
+            continue
+        imo = getattr(vessel, "imo", None)
+        mmsi = getattr(vessel, "mmsi", None)
+        if not (imo or mmsi):
+            continue
+
+        vessel_id: str | None = None
+        try:
+            if imo:
+                hits = await search_vessel(imo=imo)
+                if hits:
+                    vessel_id = hits[0].get("id") or hits[0].get("vesselId")
+            if not vessel_id and mmsi:
+                hits = await search_vessel(mmsi=mmsi)
+                if hits:
+                    vessel_id = hits[0].get("id") or hits[0].get("vesselId")
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("vessel id lookup failed for %s: %s", getattr(vessel, "name", "?"), exc)
+        if not vessel_id:
+            continue
+
+        vessel_a = VesselRef(
+            name=getattr(vessel, "name", None),
+            imo=imo,
+            mmsi=mmsi,
+            flag=getattr(vessel, "flag", None),
+        )
+        try:
+            events = await get_encounters(vessel_id, since, until)
+            gaps = await get_ais_gaps(vessel_id, since, until)
+        except Exception as exc:  # noqa: BLE001
+            logger.warning(
+                "transhipment pipeline: GFW fetch failed for %s (%s)",
+                getattr(vessel, "name", "?"),
+                exc,
+            )
+            continue
+
+        scored = detector.score_events(events, vessel_a=vessel_a, vessel_a_gaps=gaps)
+        for enc in scored:
+            if enc.encounter_id not in seen_encounter_ids:
+                seen_encounter_ids.add(enc.encounter_id)
+                out.append(enc)
+
+    out.sort(key=lambda s: (s.start_utc, s.encounter_id))
+    return out
