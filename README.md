@@ -2,12 +2,15 @@
 
 [![CI](https://github.com/dubusalexispro/krill-watch/actions/workflows/ci.yml/badge.svg)](https://github.com/dubusalexispro/krill-watch/actions/workflows/ci.yml)
 
-> **Maritime OSINT dashboard for the Antarctic krill fishing fleet.**
-> Built in support of the [Captain Paul Watson Foundation](https://www.paulwatsonfoundation.org/) **Krill Wars** campaign.
+> **Two-piece campaign toolkit for the Captain Paul Watson Foundation Krill Wars campaign.**
+> – `krill-watch` — maritime OSINT dashboard tracking the Antarctic krill fishing fleet
+> – [`web/`](web/) — `krill-free`, the public-facing companion site that turns evidence into one-click consumer pressure on the brands downstream
 
 `krill-watch` aggregates public AIS, fishing-event, and registry data to produce an interactive map and structured evidence reports on every CCAMLR-licensed krill fishing vessel operating in the Southern Ocean. AIS gaps inside protected waters — a leading indicator of illegal or unreported fishing — are flagged automatically.
 
 The same logic is designed to run **offline on a Raspberry Pi + RTL-SDR** for direct RF AIS capture from a campaign vessel at sea (see *On-vessel version* below).
+
+The companion site under [`web/`](web/) (deployed as **krill-free.org**) is a Next.js campaign hub that exposes the brands and decision-makers benefiting from this fleet, and lets the public send pre-written messages to named executives in two clicks. See [`web/README.md`](web/README.md).
 
 ---
 
@@ -134,6 +137,26 @@ AIS gaps inside or near CCAMLR Marine Protected Areas are admissible evidence in
 - A footer citing Global Fishing Watch, AISStream, IMO GISIS, and CCAMLR.
 
 These reports are designed to be forwarded to investigative journalists (Bloomberg, The Guardian, ICIJ), to flag-state authorities, or to support legal complaints filed against operators.
+
+## Companion site — `web/` (krill-free)
+
+The [`web/`](web/) directory holds the campaign companion site, deployed at **krill-free.org**. Where `krill-watch` is built for journalists and investigators tracking the fleet, `krill-free` turns that evidence into one-click consumer pressure on the brands and retailers downstream — Aker BioMarine, MegaRed (Reckitt), Kirkland (Costco), Carrefour, Tesco, BioMar, Skretting, Bakkafrost-fed retailers and more.
+
+The two parts cross-link bidirectionally:
+
+- `krill-watch` evidence reports footer points to `krill-free` (action layer).
+- `krill-watch` dashboard statusbar links to `krill-free`.
+- `krill-free` displays live fleet status by reading the public `krill-watch` API (`/api/stats`, `/api/vessels`) when configured with `NEXT_PUBLIC_KRILL_WATCH_API` — falls back to static seed data if absent.
+
+Run the campaign site:
+
+```bash
+cd web
+npm install
+npm run dev    # http://localhost:3000
+```
+
+See [`web/README.md`](web/README.md) for the full data model, contribution workflow and deploy instructions.
 
 ---
 
