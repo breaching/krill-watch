@@ -1,0 +1,148 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #06080d;
+  --color-surface: #0e1320;
+  --color-surface-2: #141a2a;
+  --color-border: #1f2740;
+  --color-text: #e7ecf3;
+  --color-text-muted: #97a2b6;
+  --color-accent: #ff6b3d; /* krill orange */
+  --color-accent-soft: #ff8a5c;
+  --color-danger: #ff3b6b;
+  --color-warn: #f5b042;
+  --color-good: #2ee5a0;
+  --color-info: #5ec8ff;
+  --color-cpwf: #ffe357;
+
+  --font-sans:
+    "Inter", "Helvetica Neue", system-ui, -apple-system, "Segoe UI", Arial,
+    sans-serif;
+  --font-display: "Space Grotesk", var(--font-sans);
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas,
+    monospace;
+}
+
+html,
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+a {
+  color: inherit;
+}
+
+::selection {
+  background: var(--color-accent);
+  color: #06080d;
+}
+
+/* Subtle Antarctic gradient body */
+body {
+  background:
+    radial-gradient(900px 600px at 80% -10%, rgba(255, 107, 61, 0.08), transparent 60%),
+    radial-gradient(800px 500px at 0% 110%, rgba(94, 200, 255, 0.06), transparent 60%),
+    var(--color-bg);
+  min-height: 100vh;
+}
+
+/* Tag styles */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  border: 1px solid currentColor;
+  text-transform: uppercase;
+}
+.tag-danger {
+  color: var(--color-danger);
+  background: rgba(255, 59, 107, 0.08);
+}
+.tag-warn {
+  color: var(--color-warn);
+  background: rgba(245, 176, 66, 0.08);
+}
+.tag-good {
+  color: var(--color-good);
+  background: rgba(46, 229, 160, 0.08);
+}
+.tag-info {
+  color: var(--color-info);
+  background: rgba(94, 200, 255, 0.08);
+}
+
+/* Surface card */
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+}
+.card:hover {
+  border-color: rgba(255, 107, 61, 0.45);
+}
+
+/* Heading display font */
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+/* Button base */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1.1rem;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  transition:
+    transform 120ms ease,
+    background 120ms ease,
+    border-color 120ms ease;
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+}
+.btn:hover {
+  transform: translateY(-1px);
+}
+.btn-primary {
+  background: var(--color-accent);
+  color: #06080d;
+}
+.btn-primary:hover {
+  background: var(--color-accent-soft);
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--color-text);
+  border-color: var(--color-border);
+}
+.btn-ghost:hover {
+  border-color: var(--color-accent);
+}
+
+/* Animated krill icon helper */
+.krill-svg {
+  filter: drop-shadow(0 0 18px rgba(255, 107, 61, 0.4));
+}
+
+/* Reduce motion */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0s !important;
+    transition-duration: 0s !important;
+  }
+}

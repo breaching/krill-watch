@@ -1,0 +1,82 @@
+import Link from "next/link";
+import { type Locale, getDict } from "@/lib/i18n";
+
+export function Nav({ locale }: { locale: Locale }) {
+  const t = getDict(locale);
+  const other: Locale = locale === "fr" ? "en" : "fr";
+
+  const items = [
+    { href: `/${locale}/brands`, label: t.nav.brands },
+    { href: `/${locale}/act`, label: t.nav.act },
+    { href: `/${locale}/learn`, label: t.nav.learn },
+    { href: `/${locale}/vessels`, label: t.nav.vessels },
+    { href: `/${locale}/about`, label: t.nav.about },
+  ];
+
+  return (
+    <header className="sticky top-0 z-30 backdrop-blur-md bg-[color:var(--color-bg)]/70 border-b border-[color:var(--color-border)]">
+      <nav className="mx-auto max-w-6xl flex items-center justify-between px-5 py-3">
+        <Link href={`/${locale}`} className="flex items-center gap-2 group">
+          <KrillMark />
+          <span className="font-[family-name:var(--font-display)] text-lg font-bold tracking-tight">
+            krill-<span className="text-[color:var(--color-accent)]">free</span>
+          </span>
+        </Link>
+        <ul className="hidden md:flex items-center gap-6 text-sm text-[color:var(--color-text-muted)]">
+          {items.map((item) => (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                className="hover:text-[color:var(--color-text)] transition-colors"
+              >
+                {item.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <div className="flex items-center gap-3">
+          <Link
+            href={`/${other}`}
+            className="text-xs font-mono uppercase tracking-wider text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text)] border border-[color:var(--color-border)] rounded-md px-2 py-1"
+          >
+            {other}
+          </Link>
+          <a
+            href="https://www.paulwatsonfoundation.org/donate"
+            target="_blank"
+            rel="noreferrer"
+            className="btn btn-primary text-sm py-2 px-3 hidden sm:inline-flex"
+          >
+            {t.nav.donate}
+          </a>
+        </div>
+      </nav>
+    </header>
+  );
+}
+
+function KrillMark() {
+  return (
+    <svg
+      viewBox="0 0 32 32"
+      width="28"
+      height="28"
+      fill="none"
+      className="krill-svg"
+      aria-hidden="true"
+    >
+      <path
+        d="M3 18 C 7 9, 16 9, 21 14 C 25 18, 22 24, 16 24 C 12 24, 9 22, 7 19 Z"
+        fill="var(--color-accent)"
+        opacity="0.95"
+      />
+      <circle cx="19" cy="15" r="1.4" fill="#06080d" />
+      <path
+        d="M21 14 L 28 9 M 22 17 L 29 16 M 21 20 L 28 23"
+        stroke="var(--color-accent)"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
