@@ -7,10 +7,11 @@ import { type Position, type VesselEvent } from "@/lib/krill-watch";
 import { eventTone } from "./EventBadge";
 import { type Dict } from "@/lib/i18n";
 
-// Free MapLibre demo style — no API key, low fidelity but adequate for an
-// investigator UI. Swap for a tile provider with a key if you need richer
-// basemaps; the rest of the component stays the same.
-const STYLE_URL = "https://demotiles.maplibre.org/style.json";
+// OpenFreeMap "dark-matter" style — free, no API key, real OSM coastlines
+// and labels in a dark palette that matches the krill-watch UI tokens.
+// Falls back gracefully if OpenFreeMap is unreachable: the map renders
+// blank but markers + polyline still draw on the canvas.
+const STYLE_URL = "https://tiles.openfreemap.org/styles/dark-matter";
 
 const TRACK_LAYER_ID = "track-line";
 const TRACK_SOURCE_ID = "track-source";
@@ -23,10 +24,12 @@ export function VesselTrackMap({
   positions,
   events,
   labels,
+  className,
 }: {
   positions: Position[];
   events: VesselEvent[];
   labels: Dict["vesselDetail"];
+  className?: string;
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
@@ -222,7 +225,10 @@ export function VesselTrackMap({
 
   if (!positions.length) {
     return (
-      <div className="card p-6 text-sm text-[color:var(--color-text-muted)]">
+      <div
+        className={`flex items-center justify-center text-sm text-[color:var(--color-text-muted)] ${className ?? ""}`}
+        style={{ minHeight: "360px" }}
+      >
         {labels.mapEmpty}
       </div>
     );
@@ -231,8 +237,7 @@ export function VesselTrackMap({
   return (
     <div
       ref={containerRef}
-      className="rounded-md border border-[color:var(--color-border)] overflow-hidden"
-      style={{ height: "min(70vh, 560px)", minHeight: "360px" }}
+      className={`overflow-hidden ${className ?? ""}`}
       aria-label={labels.mapTitle}
     />
   );
