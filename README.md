@@ -38,20 +38,28 @@ In March 2026, CPWF's vessel *Bandero* confronted the Norwegian super-trawler *A
 ## Setup
 
 ### Requirements
-- Python 3.11+
+- Python 3.11+ and Node 20+ (for the `web/` campaign site)
 - Free API keys: [Global Fishing Watch](https://globalfishingwatch.org/our-apis/tokens) and [AISStream.io](https://aisstream.io)
 
-### Install
+### One-command launch (OSINT API + campaign site, both at once)
+
 ```bash
 git clone https://github.com/<your-handle>/krill-watch.git
 cd krill-watch
-python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-cp .env.example .env                # then fill in your API keys
+python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
+npm run setup        # pip install + npm install (root + web/)
+cp .env.example .env # fill in GFW_API_KEY etc.
+
+npm run dev          # ← that's the one
 ```
 
-### Run — live dashboard (recommended)
+This boots:
+- `[api]` Python OSINT on http://127.0.0.1:8000 (FastAPI + AISStream worker)
+- `[web]` Next.js campaign site on http://localhost:3000 — already wired to read `/api/stats` from the API box, so the LIVE banner lights up automatically
+
+`Ctrl-C` once stops both. Need just one half? `npm run dev:api` or `npm run dev:web-only`.
+
+### Manual / classic launch
 
 ```bash
 # Once: install the live-mode deps

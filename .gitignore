@@ -35,8 +35,8 @@ Thumbs.db
 # Local agent / tooling state
 .claude/
 
-# Node / Next.js (web/ — krill-free campaign site)
-web/node_modules/
+# Node / Next.js (web/ — krill-free campaign site, plus root tooling)
+node_modules/
 web/.next/
 web/out/
 web/.vercel
