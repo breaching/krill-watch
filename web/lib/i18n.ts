@@ -21,6 +21,16 @@ export type Dict = {
     scopeBody: string;
     disclaimerHeading: string;
     disclaimerBody: string;
+    triageHeading: string;
+    triageEmpty: string;
+    activeAlertsHeading: string;
+    recentTranshipmentsHeading: string;
+    recentEventsHeading: string;
+    seeAll: string;
+    seeFleet: string;
+    seeTranshipments: string;
+    apiOfflineTitle: string;
+    apiOfflineBody: string;
   };
   vessels: {
     title: string;
@@ -78,16 +88,27 @@ const FR: Dict = {
   },
   home: {
     badge: "Outil OSINT en soutien à la Captain Paul Watson Foundation",
-    title: "krill-watch — observation OSINT de la flotte krill CCAMLR.",
+    title: "Triage du jour — flotte krill CCAMLR.",
     subtitle:
-      "Outil indépendant d'observation des navires autorisés à pêcher le krill antarctique. Croisement public AIS, GFW, listes CCAMLR-IUU et sanctions. Pistes d'enquête, pas preuve judiciaire.",
-    ctaPrimary: "Voir la flotte",
+      "Vue de tête : alertes actives sur la flotte, transhipments récemment scorés, derniers événements. Pistes d'enquête, pas preuve judiciaire. Conservation Measures CCAMLR 10-04 / 10-06 / 10-07 / 10-09.",
+    ctaPrimary: "Voir la flotte complète",
     scopeHeading: "Périmètre",
     scopeBody:
-      "14 navires CCAMLR-autorisés saison 2025/26 (Subareas 48.1–48.4). Données AIS publiques agrégées par AISStream.io ; événements de pêche, encounters et gaps fournis par Global Fishing Watch ; zones polygonales CCAMLR. Cross-check sanctions OFAC / UE / UK et liste NCP-IUU 2025/26.",
+      "14 navires CCAMLR-autorisés saison 2025/26 (Subareas 48.1–48.4). AIS public via AISStream.io ; encounters/gaps via Global Fishing Watch ; cross-check NCP-IUU 2025/26 + OFAC/UE/UK.",
     disclaimerHeading: "Cadre méthodologique",
     disclaimerBody:
-      "Cet outil produit des pistes d'enquête, pas des éléments recevables au tribunal. Tout signal flaggé requiert vérification additionnelle avant action publique. Le scoring suit les Conservation Measures CCAMLR 10-04 / 10-06 / 10-07 / 10-09.",
+      "Pistes d'enquête, pas éléments recevables au tribunal. Tout signal flaggé requiert vérification additionnelle.",
+    triageHeading: "À traiter en priorité",
+    triageEmpty: "Aucune alerte active dans cette fenêtre — flotte calme.",
+    activeAlertsHeading: "Alertes actives sur la flotte",
+    recentTranshipmentsHeading: "Transhipments scorés (7 derniers jours)",
+    recentEventsHeading: "Derniers événements",
+    seeAll: "Tout voir →",
+    seeFleet: "Flotte →",
+    seeTranshipments: "Page transhipments →",
+    apiOfflineTitle: "API krill-watch non connectée",
+    apiOfflineBody:
+      "Démarre `npm run dev` (ou `python -m uvicorn server.app:app`) et configure `NEXT_PUBLIC_KRILL_WATCH_API` côté web pour activer le triage.",
   },
   vessels: {
     title: "La flotte krill suivie",
@@ -149,16 +170,27 @@ const EN: Dict = {
   },
   home: {
     badge: "OSINT tool in support of the Captain Paul Watson Foundation",
-    title: "krill-watch — OSINT observation of the CCAMLR krill fleet.",
+    title: "Today's triage — CCAMLR krill fleet.",
     subtitle:
-      "Independent observation tool for the licensed Antarctic krill fishing fleet. Cross-references public AIS, GFW, CCAMLR-IUU listings and sanctions. Investigative leads, not judicial evidence.",
-    ctaPrimary: "See the fleet",
+      "What to look at first: active alerts on the fleet, recently scored transhipments, latest events. Investigative leads, not judicial evidence. CCAMLR Conservation Measures 10-04 / 10-06 / 10-07 / 10-09.",
+    ctaPrimary: "See the full fleet",
     scopeHeading: "Scope",
     scopeBody:
-      "14 vessels licensed by CCAMLR for the 2025/26 krill fishery (Subareas 48.1–48.4). Public AIS data aggregated by AISStream.io; fishing events, encounters and gaps provided by Global Fishing Watch; CCAMLR polygon zones. OFAC / EU / UK sanctions and 2025/26 NCP-IUU list cross-checks.",
+      "14 vessels CCAMLR-authorised for the 2025/26 krill fishery (Subareas 48.1–48.4). Public AIS via AISStream.io; encounters/gaps via Global Fishing Watch; cross-check NCP-IUU 2025/26 + OFAC/EU/UK sanctions.",
     disclaimerHeading: "Methodological framing",
     disclaimerBody:
-      "This tool produces investigative leads, not judicial evidence. Any flagged signal requires further verification before public action. Scoring follows CCAMLR Conservation Measures 10-04 / 10-06 / 10-07 / 10-09.",
+      "Investigative leads, not judicial evidence. Any flagged signal requires further verification before public action.",
+    triageHeading: "Top priority",
+    triageEmpty: "No active alerts in this window — fleet quiet.",
+    activeAlertsHeading: "Active alerts on the fleet",
+    recentTranshipmentsHeading: "Scored transhipments (last 7 days)",
+    recentEventsHeading: "Latest events",
+    seeAll: "See all →",
+    seeFleet: "Fleet →",
+    seeTranshipments: "Transhipment review →",
+    apiOfflineTitle: "krill-watch API not connected",
+    apiOfflineBody:
+      "Run `npm run dev` (or `python -m uvicorn server.app:app`) and set `NEXT_PUBLIC_KRILL_WATCH_API` on the web side to enable triage.",
   },
   vessels: {
     title: "The tracked krill fleet",

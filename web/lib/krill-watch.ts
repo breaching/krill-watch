@@ -131,6 +131,93 @@ export async function fetchVesselTimeline(
   }
 }
 
+export type ScoredEncounter = {
+  encounter_id: string;
+  start_utc: string | null;
+  end_utc: string | null;
+  duration_h: number;
+  lat: number | null;
+  lon: number | null;
+  subarea: string | null;
+  vessel_a: { name: string | null; imo: string | null; mmsi: string | null; flag: string | null; role: string | null };
+  vessel_b: { name: string | null; imo: string | null; mmsi: string | null; flag: string | null; role: string | null };
+  is_krill_priority: boolean;
+  krill_operator_ids: string[];
+  signals: {
+    id: string;
+    label: string;
+    weight: number;
+    triggered: boolean;
+    raw_value: unknown;
+    source_ref: string;
+    source_url: string;
+  }[];
+  score: number;
+  tier: "NORMAL" | "FLAGGED" | "CRITICAL";
+  notes: string[];
+};
+
+export type TranshipmentsEnvelope = {
+  since: string;
+  until: string;
+  days: number;
+  filters: { tier: string | null; subarea: string | null };
+  summary: {
+    counts: { scanned: number; flagged: number; critical: number; below_threshold: number };
+    operators_touched: string[];
+    iuu_appearances: string[];
+    calibration_version: string;
+  };
+  encounters: ScoredEncounter[];
+  thresholds: { flagged: number; critical: number };
+  generated_at: string;
+};
+
+export async function fetchTranshipments(
+  days: number = 7,
+  options: { tier?: string; subarea?: string } = {},
+): Promise<TranshipmentsEnvelope | null> {
+  const base = baseUrl();
+  if (!base) return null;
+  const sp = new URLSearchParams({ days: String(days) });
+  if (options.tier) sp.set("tier", options.tier);
+  if (options.subarea) sp.set("subarea", options.subarea);
+  try {
+    const res = await fetch(`${base}/api/transhipments?${sp.toString()}`, {
+      next: { revalidate: 300, tags: ["krill-watch-transhipments"] },
+      headers: { accept: "application/json" },
+    });
+    if (!res.ok) return null;
+    const json = (await res.json()) as TranshipmentsEnvelope;
+    if (!Array.isArray(json.encounters)) return null;
+    return json;
+  } catch {
+    return null;
+  }
+}
+
+export type RecentEventsEnvelope = {
+  count: number;
+  events: VesselEvent[];
+};
+
+export async function fetchRecentEvents(limit: number = 30): Promise<RecentEventsEnvelope | null> {
+  const base = baseUrl();
+  if (!base) return null;
+  try {
+    const res = await fetch(`${base}/api/events?limit=${limit}`, {
+      next: { revalidate: 60, tags: ["krill-watch-events"] },
+      headers: { accept: "application/json" },
+    });
+    if (!res.ok) return null;
+    const json = (await res.json()) as RecentEventsEnvelope;
+    if (!Array.isArray(json.events)) return null;
+    return json;
+  } catch {
+    return null;
+  }
+}
+
 export async function fetchFleetSummary(): Promise<FleetSummary | null> {
   const base = baseUrl();
   if (!base) return null;
