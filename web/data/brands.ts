@@ -157,13 +157,13 @@ export const BRANDS: Brand[] = [
     countries: ["NO", "NL", "GB"],
     status: "uses",
     summary: {
-      en: "World's largest salmon-feed producer. Ran a 2025 trial with Aker replacing one third of fishmeal with 10% krill meal — a step that scales krill demand massively if rolled out.",
-      fr: "Premier producteur mondial d'aliments saumon. A mené en 2025 un essai avec Aker remplaçant un tiers de la farine de poisson par 10 % de farine de krill — un pas qui démultiplie la demande de krill s'il est généralisé.",
+      en: "World's largest salmon-feed producer. Ran a 116-day Harstad trial with Aker replacing one third of fishmeal with 10% krill meal — a step that scales krill demand massively if rolled out.",
+      fr: "Premier producteur mondial d'aliments saumon. A mené à Harstad un essai de 116 jours avec Aker remplaçant un tiers de la farine de poisson par 10 % de farine de krill — un pas qui démultiplie la demande de krill s'il est généralisé.",
     },
     sources: [
       {
-        name: "Skretting — krill trial 2025",
-        url: "https://www.skretting.com/en/news-stories/aker-skretting-krill-meal-trial/",
+        name: "Aker QRILL Aqua — Harstad krill meal trial",
+        url: "https://www.qrillaqua.com/blog-and-news/krill-meal-supports-salmon-survival-and-growth-during-transfer-phase",
       },
     ],
     executiveIds: ["therese-log-bergjord"],
@@ -339,13 +339,17 @@ export const BRANDS: Brand[] = [
     countries: ["GB"],
     status: "supplies",
     summary: {
-      en: "UK's largest grocer. Sells krill-fed farmed salmon. Greenpeace UK is actively lobbying for a krill-free pledge.",
-      fr: "Premier distributeur britannique. Vend du saumon nourri au krill. Greenpeace UK milite activement pour un engagement.",
+      en: "UK's largest grocer. Sells krill-fed farmed salmon. Greenpeace UK is actively lobbying for a krill-free pledge — Holland & Barrett's withdrawal sets the precedent.",
+      fr: "Premier distributeur britannique. Vend du saumon nourri au krill. Greenpeace UK milite activement pour un engagement — le retrait de Holland & Barrett a fait précédent.",
     },
     sources: [
       {
-        name: "Greenpeace UK — krill campaign",
-        url: "https://www.greenpeace.org.uk/news/krill-industry-backs-antarctic-ocean-sanctuary/",
+        name: "Changing Markets — Krill, Baby, Krill",
+        url: "https://changingmarkets.org/report/krill-baby-krill-the-corporations-profiting-from-plundering-antarctica/",
+      },
+      {
+        name: "Oceanographic Magazine — H&B withdrawal precedent",
+        url: "https://oceanographicmagazine.com/news/holland-barrett-is-first-uk-retailer-to-withdraw-from-krill-market/",
       },
     ],
     executiveIds: ["ken-murphy"],
@@ -377,30 +381,13 @@ export const BRANDS: Brand[] = [
     countries: ["GB", "NL", "BE"],
     status: "dropped",
     summary: {
-      en: "Major UK health-food retailer. Stopped selling krill oil products in April 2026 after a Greenpeace UK campaign generated 45,000+ customer emails.",
-      fr: "Grande chaîne de magasins santé britannique. A arrêté la vente de produits krill en avril 2026 après une campagne Greenpeace UK ayant généré plus de 45 000 emails clients.",
+      en: "Major UK health-food retailer — the first UK retailer to withdraw from the krill market. Stopped selling krill oil products in 2025 after a Greenpeace UK campaign that generated tens of thousands of customer emails.",
+      fr: "Grande chaîne de magasins santé britannique — premier distributeur UK à se retirer du marché du krill. A arrêté la vente de produits krill en 2025 après une campagne Greenpeace UK ayant généré des dizaines de milliers d'emails clients.",
     },
     sources: [
       {
-        name: "Greenpeace UK — H&B win",
-        url: "https://www.greenpeace.org.uk/news/krill-industry-backs-antarctic-ocean-sanctuary/",
-      },
-    ],
-  },
-  {
-    slug: "boots",
-    name: "Boots UK",
-    category: "retailer",
-    countries: ["GB"],
-    status: "dropped",
-    summary: {
-      en: "Removed krill oil supplements from shelves following sustained NGO pressure in 2025.",
-      fr: "A retiré les compléments krill de ses rayons après une pression ONG soutenue en 2025.",
-    },
-    sources: [
-      {
-        name: "Greenpeace UK — Boots",
-        url: "https://www.greenpeace.org.uk/news/krill-industry-backs-antarctic-ocean-sanctuary/",
+        name: "Oceanographic Magazine — H&B first UK retailer to withdraw",
+        url: "https://oceanographicmagazine.com/news/holland-barrett-is-first-uk-retailer-to-withdraw-from-krill-market/",
       },
     ],
   },
@@ -413,30 +400,34 @@ export const BRANDS: Brand[] = [
     countries: ["US", "EU"],
     status: "free",
     summary: {
-      en: "Wild-caught anchovy and sardine oil — Friend of the Sea certified. Krill-free Omega-3 alternative.",
-      fr: "Huile d'anchois et de sardines sauvages — certifié Friend of the Sea. Alternative Omega-3 sans krill.",
+      en: "Wild-caught sardine and anchovy oil — Friend of the Sea certified. Krill-free Omega-3 alternative.",
+      fr: "Huile de sardines et d'anchois sauvages — certifié Friend of the Sea. Alternative Omega-3 sans krill.",
     },
     sources: [
       {
-        name: "Nordic Naturals — sourcing",
-        url: "https://www.nordic.com/why-nordic/sourcing/",
+        name: "Nordic Naturals — Ultimate Omega product page",
+        url: "https://www.nordic.com/products/ultimate-omega/",
       },
     ],
   },
   {
     slug: "algae-omega-3",
-    name: "Algae-based Omega-3 (e.g. Testa Omega-3, Nordic Naturals Algae Omega)",
+    name: "Algae-based Omega-3 (Nordic Naturals Algae Omega, Ultimate Omega Plant-Based)",
     category: "supplement",
     countries: ["US", "EU"],
     status: "free",
     summary: {
-      en: "Vegan Omega-3 from cultured microalgae (DHA + EPA). Zero pressure on Antarctic ecosystems.",
-      fr: "Omega-3 vegan à partir de microalgues cultivées (DHA + EPA). Aucune pression sur l'écosystème antarctique.",
+      en: "Vegan Omega-3 from cultured microalgae (DHA + EPA). Zero pressure on Antarctic ecosystems. Nordic Naturals is the #1 algae oil brand in the US.",
+      fr: "Omega-3 vegan à partir de microalgues cultivées (DHA + EPA). Aucune pression sur l'écosystème antarctique. Nordic Naturals est la première marque d'huile d'algues aux États-Unis.",
     },
     sources: [
       {
-        name: "Testa Omega-3",
-        url: "https://www.testaomega3.com/",
+        name: "Nordic Naturals — Algae Omega",
+        url: "https://www.nordic.com/products/algae-omega/",
+      },
+      {
+        name: "Nordic Naturals — Ultimate Omega Plant-Based",
+        url: "https://www.nordic.com/products/ultimate-omega-plant-based/",
       },
     ],
   },

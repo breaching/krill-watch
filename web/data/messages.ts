@@ -24,7 +24,7 @@ export const TEMPLATES: MessageTemplate[] = [
 
 I'm a customer of {brand} and I'm writing to ask you to stop selling supplements made from Antarctic krill (Euphausia superba).
 
-Antarctic krill is the keystone species of the Southern Ocean — penguins, whales, seals and seabirds depend on it. In 2025 the industrial fleet caught the full 620,000-tonne quota for the first time, and CCAMLR has failed for ten years to extend marine protection where it matters most. Holland & Barrett dropped krill oil this April. Boots dropped it in 2025. There are equally effective Omega-3 alternatives — wild-caught anchovy oil and algae-based DHA/EPA — already widely available.
+Antarctic krill is the keystone species of the Southern Ocean — penguins, whales, seals and seabirds depend on it. In 2025 the industrial fleet caught the full 620,000-tonne quota for the first time, and CCAMLR has failed for ten years to extend marine protection where it matters most. Holland & Barrett became the first UK retailer to drop krill oil after a Greenpeace UK campaign. There are equally effective Omega-3 alternatives — wild-caught anchovy oil and algae-based DHA/EPA — already widely available.
 
 Please confirm publicly that {brand} will phase out Antarctic krill products. I will be sharing your response (or its absence) with my network and on social media.
 
@@ -34,7 +34,7 @@ Sincerely,
 
 Je suis client·e de {brand} et je vous écris pour vous demander d'arrêter la vente de compléments à base de krill antarctique (Euphausia superba).
 
-Le krill antarctique est l'espèce clé de l'océan Austral — manchots, baleines, phoques et oiseaux marins en dépendent. En 2025, la flotte industrielle a atteint pour la première fois le quota total de 620 000 tonnes, et la CCAMLR n'a pas réussi depuis dix ans à étendre la protection marine là où elle est la plus nécessaire. Holland & Barrett a retiré le krill oil en avril dernier. Boots l'avait fait en 2025. Des alternatives Omega-3 tout aussi efficaces — huile d'anchois sauvage et DHA/EPA à base d'algues — sont déjà largement disponibles.
+Le krill antarctique est l'espèce clé de l'océan Austral — manchots, baleines, phoques et oiseaux marins en dépendent. En 2025, la flotte industrielle a atteint pour la première fois le quota total de 620 000 tonnes, et la CCAMLR n'a pas réussi depuis dix ans à étendre la protection marine là où elle est la plus nécessaire. Holland & Barrett est devenu le premier distributeur britannique à retirer le krill oil de ses rayons après une campagne Greenpeace UK. Des alternatives Omega-3 tout aussi efficaces — huile d'anchois sauvage et DHA/EPA à base d'algues — sont déjà largement disponibles.
 
 Merci de confirmer publiquement que {brand} mettra fin à la vente de produits au krill antarctique. Je partagerai votre réponse — ou son absence — avec mon entourage et sur les réseaux sociaux.
 

@@ -125,19 +125,19 @@ export const TIMELINE: TimelineEvent[] = [
     },
   },
   {
-    date: "2026-04-10",
+    date: "2025-09-01",
     kind: "win",
     title: {
-      en: "Holland & Barrett drops krill oil",
-      fr: "Holland & Barrett retire le krill oil de ses rayons",
+      en: "Holland & Barrett — first UK retailer to drop krill oil",
+      fr: "Holland & Barrett — premier distributeur UK à retirer le krill oil",
     },
     body: {
-      en: "After a Greenpeace UK campaign generated 45,000+ customer emails, the major UK health-food retailer Holland & Barrett removes all krill oil products from its shelves — proof that consumer pressure works.",
-      fr: "Après une campagne Greenpeace UK ayant généré plus de 45 000 emails de clients, la chaîne britannique Holland & Barrett retire tous les produits krill de ses rayons — preuve que la pression consommateur fonctionne.",
+      en: "After a sustained Greenpeace UK campaign that generated tens of thousands of customer emails, the major UK health-food chain Holland & Barrett becomes the first UK retailer to withdraw from the krill market — proof that consumer pressure works.",
+      fr: "Après une campagne Greenpeace UK ayant généré des dizaines de milliers d'emails clients, la chaîne britannique Holland & Barrett devient le premier distributeur UK à se retirer du marché du krill — preuve que la pression consommateur fonctionne.",
     },
     source: {
-      name: "Greenpeace UK",
-      url: "https://www.greenpeace.org.uk/news/krill-industry-backs-antarctic-ocean-sanctuary/",
+      name: "Oceanographic Magazine",
+      url: "https://oceanographicmagazine.com/news/holland-barrett-is-first-uk-retailer-to-withdraw-from-krill-market/",
     },
   },
 ];

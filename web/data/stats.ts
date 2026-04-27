@@ -47,14 +47,14 @@ export const HEADLINE_STATS: Stat[] = [
   },
   {
     id: "penguins-decline",
-    value: "−75 %",
+    value: "up to −77 %",
     label: {
-      en: "decline in chinstrap penguin colonies on Elephant Island since the 1970s — a collapse linked to krill scarcity around their feeding grounds.",
-      fr: "déclin des colonies de manchots à jugulaire sur l'île Éléphant depuis les années 1970 — un effondrement lié à la rareté du krill autour de leurs zones de nourrissage.",
+      en: "drop in chinstrap penguin colonies on the Antarctic Peninsula and Elephant Island over the last 50 years — a collapse linked to krill scarcity around their feeding grounds.",
+      fr: "chute des colonies de manchots à jugulaire de la péninsule antarctique et de l'île Éléphant sur les 50 dernières années — un effondrement lié à la rareté du krill autour de leurs zones de nourrissage.",
     },
     source: {
-      name: "Greenpeace — Antarctic 360",
-      url: "https://www.greenpeace.org/international/story/29183/antarctica-penguin-population-decline-elephant-island/",
+      name: "Greenpeace — Antarctic penguin colonies decline",
+      url: "https://www.greenpeace.org/international/press-release/28556/antarctic-penguin-colonies-decline-by-as-much-as-77-in-last-50-years/",
     },
   },
   {
@@ -71,14 +71,14 @@ export const HEADLINE_STATS: Stat[] = [
   },
   {
     id: "whale-dependency",
-    value: "1–4 t",
+    value: "up to 16 t",
     label: {
-      en: "of krill consumed daily by a single adult blue whale — yet ships hunt the same shoals.",
-      fr: "de krill consommés chaque jour par une seule baleine bleue adulte — pourtant les navires chassent les mêmes bancs.",
+      en: "of krill an adult blue whale can eat in a single day during the Antarctic feeding season (Stanford / NHM, 2021) — yet industrial ships hunt the same shoals.",
+      fr: "de krill qu'une baleine bleue adulte peut ingérer en une seule journée pendant la saison de nourrissage antarctique (Stanford / NHM, 2021) — pourtant les navires industriels chassent les mêmes bancs.",
     },
     source: {
-      name: "WWF — Krill",
-      url: "https://www.wwf.org.uk/learn/wildlife/krill",
+      name: "Natural History Museum — what blue whales eat",
+      url: "https://www.nhm.ac.uk/discover/quick-questions/what-do-blue-whales-eat.html",
     },
   },
 ];

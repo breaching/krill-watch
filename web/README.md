@@ -11,7 +11,7 @@
 
 CPWF's *Operation Krill Wars* page asks supporters to "contact pharmacies and retailers" — but **does not name the brands**, does not provide pre-written letters, does not give an executive contact, and does not produce shareable assets. The page links a generic PDF.
 
-Greenpeace UK has shown the model works: 45,000+ targeted customer emails forced **Holland & Barrett** to drop krill oil in April 2026; **Boots** had already dropped it in 2025. The bottleneck is not motivation — it is tooling. `krill-free` is that tool.
+Greenpeace UK has shown the model works: a sustained customer-email campaign made **Holland & Barrett** the first UK retailer to withdraw from the krill market in 2025 ([Oceanographic Magazine](https://oceanographicmagazine.com/news/holland-barrett-is-first-uk-retailer-to-withdraw-from-krill-market/)). The bottleneck is not motivation — it is tooling. `krill-free` is that tool.
 
 ---
 

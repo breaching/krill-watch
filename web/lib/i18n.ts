@@ -161,7 +161,7 @@ const FR: Dict = {
       "Email pré-rédigé au PDG nommé. Tweet prêt à publier. Tu signes, tu envoies. Aucune donnée n'est stockée.",
     actCard3Title: "3. Voir l'impact",
     actCard3Body:
-      "Holland & Barrett a retiré le krill oil après 45 000 emails. Boots aussi. La pression économique fonctionne — il faut juste l'outiller.",
+      "Holland & Barrett a retiré le krill oil après une campagne Greenpeace UK — premier distributeur britannique à se retirer du marché. La pression économique fonctionne — il faut juste l'outiller.",
   },
   brands: {
     title: "Index des marques",
@@ -302,7 +302,7 @@ const EN: Dict = {
       "A pre-written email to the named CEO. A ready-to-post tweet. You sign, you send. We store nothing.",
     actCard3Title: "3. Watch the wins",
     actCard3Body:
-      "Holland & Barrett dropped krill oil after 45,000 emails. Boots dropped it too. Consumer pressure works — it just needs the right tool.",
+      "Holland & Barrett dropped krill oil after a Greenpeace UK campaign — the first UK retailer to leave the krill market. Consumer pressure works — it just needs the right tool.",
   },
   brands: {
     title: "Brand index",

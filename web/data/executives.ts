@@ -24,7 +24,6 @@ export const EXECUTIVES: Executive[] = [
     company: "Aker BioMarine / The QRILL Company",
     companySlug: "aker-biomarine",
     contactEmails: ["post@akerbiomarine.com", "ir@akerbiomarine.com"],
-    linkedin: "https://www.linkedin.com/in/matts-johansen-7b1a4b1/",
     publicQuote: {
       en: "Called the Bandero ramming a 'terrorist attack' and the 'first ramming of a fishing vessel in over a decade'.",
       fr: "A qualifié l'opération du Bandero d'« attaque terroriste » et de « premier éperonnage d'un navire de pêche en plus d'une décennie ».",
