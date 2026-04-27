@@ -79,6 +79,64 @@ def test_vessel_detail_404(client: TestClient) -> None:
     assert r.status_code == 404
 
 
+def test_track_range_mode(client: TestClient) -> None:
+    """Track endpoint accepts since/until in addition to hours."""
+    r = client.get(
+        "/api/vessels/antarctic_endurance/track"
+        "?since=2026-04-21T00:00:00Z&until=2026-04-27T00:00:00Z"
+    )
+    assert r.status_code == 200
+    body = r.json()
+    for key in ("slug", "since", "until", "points", "decimated", "raw_count"):
+        assert key in body
+    assert body["since"].startswith("2026-04-21")
+    assert body["until"].startswith("2026-04-27")
+    # Range over 90 days should be rejected.
+    r2 = client.get(
+        "/api/vessels/antarctic_endurance/track"
+        "?since=2025-01-01T00:00:00Z&until=2026-04-27T00:00:00Z"
+    )
+    assert r2.status_code == 422
+
+
+def test_track_invalid_since(client: TestClient) -> None:
+    r = client.get("/api/vessels/antarctic_endurance/track?since=garbage")
+    assert r.status_code == 422
+
+
+def test_timeline_endpoint_shape(client: TestClient) -> None:
+    """Timeline endpoint returns positions + events + meta in one envelope."""
+    r = client.get(
+        "/api/vessels/antarctic_endurance/timeline"
+        "?since=2026-04-21T00:00:00Z&until=2026-04-27T00:00:00Z"
+    )
+    assert r.status_code == 200
+    body = r.json()
+    for key in (
+        "slug",
+        "vessel_name",
+        "mmsi",
+        "imo",
+        "flag",
+        "since",
+        "until",
+        "positions",
+        "events",
+        "decimated",
+        "raw_count",
+        "generated_at",
+    ):
+        assert key in body, f"missing key {key}"
+    assert body["slug"] == "antarctic_endurance"
+    assert isinstance(body["positions"], list)
+    assert isinstance(body["events"], list)
+
+
+def test_timeline_404(client: TestClient) -> None:
+    r = client.get("/api/vessels/no_such_vessel/timeline?hours=24")
+    assert r.status_code == 404
+
+
 def test_track_returns_points_array(client: TestClient) -> None:
     r = client.get("/api/vessels/antarctic_endurance/track?hours=24")
     assert r.status_code == 200
