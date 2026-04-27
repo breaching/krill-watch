@@ -10,6 +10,7 @@ export function isLocale(value: string | undefined): value is Locale {
 export type Dict = {
   nav: {
     vessels: string;
+    transhipments: string;
     donate: string;
   };
   home: {
@@ -73,6 +74,41 @@ export type Dict = {
       generic: string;
     };
   };
+  transhipmentsPage: {
+    title: string;
+    lead: string;
+    daysLabel: string;
+    days7: string;
+    days14: string;
+    days30: string;
+    tierLabel: string;
+    tierAll: string;
+    tierFlagged: string;
+    tierCritical: string;
+    summaryHeading: string;
+    summaryScanned: string;
+    summaryFlagged: string;
+    summaryCritical: string;
+    summaryBelow: string;
+    summaryOperators: string;
+    summaryIuu: string;
+    section1Heading: string;
+    section1Lead: string;
+    section2Heading: string;
+    section2Lead: string;
+    section3Heading: string;
+    section3Lead: string;
+    sectionEmpty: string;
+    signalsHeading: string;
+    sourcesHeading: string;
+    notesHeading: string;
+    apiOfflineTitle: string;
+    apiOfflineBody: string;
+    disclaimer: string;
+    calibrationLabel: string;
+    durationLabel: string;
+    subareaLabel: string;
+  };
   footer: {
     tagline: string;
     quickLinks: string;
@@ -84,6 +120,7 @@ export type Dict = {
 const FR: Dict = {
   nav: {
     vessels: "Navires",
+    transhipments: "Transhipments",
     donate: "Faire un don",
   },
   home: {
@@ -155,6 +192,47 @@ const FR: Dict = {
       generic: "Événement",
     },
   },
+  transhipmentsPage: {
+    title: "Revue des transhipments",
+    lead:
+      "Encounters scorés sur la flotte krill et la Convention Area CCAMLR. Pistes d'enquête, pas preuve judiciaire.",
+    daysLabel: "Fenêtre",
+    days7: "7 j",
+    days14: "14 j",
+    days30: "30 j",
+    tierLabel: "Filtre",
+    tierAll: "Tous",
+    tierFlagged: "Flagged",
+    tierCritical: "Critical",
+    summaryHeading: "Vue d'ensemble",
+    summaryScanned: "encounters scannés",
+    summaryFlagged: "flagged (≥ 0.50)",
+    summaryCritical: "CRITICAL (≥ 0.75)",
+    summaryBelow: "sous le seuil",
+    summaryOperators: "Opérateurs touchés",
+    summaryIuu: "Navires IUU/sanctions vus",
+    section1Heading: "§1 — Opérateurs krill (priorité)",
+    section1Lead:
+      "Encounters touchant un opérateur krill listé. Section frontale du rapport.",
+    section2Heading: "§2 — Convention Area CCAMLR (contexte)",
+    section2Lead:
+      "Autres encounters dans la Convention Area, toutes pêches confondues. Capture le signal IUU plus large autour de la pêcherie krill.",
+    section3Heading: "§3 — Sous le seuil (transparence)",
+    section3Lead:
+      "Encounters analysés et scorés sous 0.50. Listés ici pour montrer que le scorer les a considérés et rejetés.",
+    sectionEmpty: "Aucun encounter dans cette section sur la fenêtre choisie.",
+    signalsHeading: "Signaux contributifs",
+    sourcesHeading: "Sources publiques",
+    notesHeading: "Notes méthodologiques",
+    apiOfflineTitle: "API krill-watch non connectée",
+    apiOfflineBody:
+      "Démarre `npm run dev` ou `python -m uvicorn server.app:app` pour activer la revue.",
+    disclaimer:
+      "⚠ Pistes d'enquête, pas preuve judiciaire. Tout flag requiert vérification additionnelle. Suit les Conservation Measures CCAMLR 10-04 / 10-06 / 10-07 / 10-09.",
+    calibrationLabel: "Calibration",
+    durationLabel: "durée",
+    subareaLabel: "subarea",
+  },
   footer: {
     tagline: "Observation OSINT en soutien à la Captain Paul Watson Foundation.",
     quickLinks: "Liens rapides",
@@ -166,6 +244,7 @@ const FR: Dict = {
 const EN: Dict = {
   nav: {
     vessels: "Vessels",
+    transhipments: "Transhipments",
     donate: "Donate",
   },
   home: {
@@ -236,6 +315,47 @@ const EN: Dict = {
       encounter: "Encounter",
       generic: "Event",
     },
+  },
+  transhipmentsPage: {
+    title: "Transhipment review",
+    lead:
+      "Scored encounters across the krill fleet and the CCAMLR Convention Area. Investigative leads, not judicial evidence.",
+    daysLabel: "Window",
+    days7: "7d",
+    days14: "14d",
+    days30: "30d",
+    tierLabel: "Filter",
+    tierAll: "All",
+    tierFlagged: "Flagged",
+    tierCritical: "Critical",
+    summaryHeading: "Executive summary",
+    summaryScanned: "encounters scanned",
+    summaryFlagged: "flagged (≥ 0.50)",
+    summaryCritical: "CRITICAL (≥ 0.75)",
+    summaryBelow: "below threshold",
+    summaryOperators: "Krill operators touched",
+    summaryIuu: "IUU / sanctioned vessels seen",
+    section1Heading: "§1 — Krill operators (priority)",
+    section1Lead:
+      "Encounters touching a listed krill operator. Front section of the report.",
+    section2Heading: "§2 — CCAMLR Convention Area (background)",
+    section2Lead:
+      "Other encounters inside the Convention Area, all fisheries pooled. Captures the broader IUU signal around the krill fishery.",
+    section3Heading: "§3 — Below threshold (transparency)",
+    section3Lead:
+      "Encounters analysed and scored under 0.50. Listed to show the scorer did consider them and rejected them.",
+    sectionEmpty: "No encounters in this section in the chosen window.",
+    signalsHeading: "Contributing signals",
+    sourcesHeading: "Public sources",
+    notesHeading: "Methodological notes",
+    apiOfflineTitle: "krill-watch API not connected",
+    apiOfflineBody:
+      "Run `npm run dev` or `python -m uvicorn server.app:app` to enable the review.",
+    disclaimer:
+      "⚠ Investigative leads, not judicial evidence. Any flag requires further verification. Follows CCAMLR Conservation Measures 10-04 / 10-06 / 10-07 / 10-09.",
+    calibrationLabel: "Calibration",
+    durationLabel: "duration",
+    subareaLabel: "subarea",
   },
   footer: {
     tagline: "OSINT observation in support of the Captain Paul Watson Foundation.",

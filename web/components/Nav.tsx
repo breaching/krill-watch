@@ -7,6 +7,7 @@ export function Nav({ locale }: { locale: Locale }) {
 
   const items = [
     { href: `/${locale}/vessels`, label: t.nav.vessels },
+    { href: `/${locale}/transhipments`, label: t.nav.transhipments },
   ];
 
   return (

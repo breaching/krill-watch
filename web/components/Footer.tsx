@@ -21,6 +21,9 @@ export function Footer({ locale }: { locale: Locale }) {
             <li>
               <Link href={`/${locale}/vessels`}>{t.nav.vessels}</Link>
             </li>
+            <li>
+              <Link href={`/${locale}/transhipments`}>{t.nav.transhipments}</Link>
+            </li>
           </ul>
         </div>
         <div>
