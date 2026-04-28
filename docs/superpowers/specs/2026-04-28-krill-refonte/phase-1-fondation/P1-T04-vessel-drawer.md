@@ -3,7 +3,7 @@ id: P1-T04
 phase: 1
 wave: 1
 title: VesselDrawer — panneau détails navire (droite)
-status: in_progress
+status: completed
 owner: gamma
 depends_on: [P1-T01]
 parallelizable_with: [P1-T02, P1-T03]
