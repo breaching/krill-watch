@@ -79,6 +79,64 @@ def test_vessel_detail_404(client: TestClient) -> None:
     assert r.status_code == 404
 
 
+def test_track_range_mode(client: TestClient) -> None:
+    """Track endpoint accepts since/until in addition to hours."""
+    r = client.get(
+        "/api/vessels/antarctic_endurance/track"
+        "?since=2026-04-21T00:00:00Z&until=2026-04-27T00:00:00Z"
+    )
+    assert r.status_code == 200
+    body = r.json()
+    for key in ("slug", "since", "until", "points", "decimated", "raw_count"):
+        assert key in body
+    assert body["since"].startswith("2026-04-21")
+    assert body["until"].startswith("2026-04-27")
+    # Range over 90 days should be rejected.
+    r2 = client.get(
+        "/api/vessels/antarctic_endurance/track"
+        "?since=2025-01-01T00:00:00Z&until=2026-04-27T00:00:00Z"
+    )
+    assert r2.status_code == 422
+
+
+def test_track_invalid_since(client: TestClient) -> None:
+    r = client.get("/api/vessels/antarctic_endurance/track?since=garbage")
+    assert r.status_code == 422
+
+
+def test_timeline_endpoint_shape(client: TestClient) -> None:
+    """Timeline endpoint returns positions + events + meta in one envelope."""
+    r = client.get(
+        "/api/vessels/antarctic_endurance/timeline"
+        "?since=2026-04-21T00:00:00Z&until=2026-04-27T00:00:00Z"
+    )
+    assert r.status_code == 200
+    body = r.json()
+    for key in (
+        "slug",
+        "vessel_name",
+        "mmsi",
+        "imo",
+        "flag",
+        "since",
+        "until",
+        "positions",
+        "events",
+        "decimated",
+        "raw_count",
+        "generated_at",
+    ):
+        assert key in body, f"missing key {key}"
+    assert body["slug"] == "antarctic_endurance"
+    assert isinstance(body["positions"], list)
+    assert isinstance(body["events"], list)
+
+
+def test_timeline_404(client: TestClient) -> None:
+    r = client.get("/api/vessels/no_such_vessel/timeline?hours=24")
+    assert r.status_code == 404
+
+
 def test_track_returns_points_array(client: TestClient) -> None:
     r = client.get("/api/vessels/antarctic_endurance/track?hours=24")
     assert r.status_code == 200
@@ -102,6 +160,35 @@ def test_stats_shape(client: TestClient) -> None:
     for key in ("fleet_size", "by_severity", "in_mpa", "in_penguin_buffer", "generated_at"):
         assert key in body, f"missing key {key}"
     assert body["fleet_size"] >= 14
+
+
+def test_transhipments_endpoint_shape(client: TestClient) -> None:
+    """Endpoint exposes the transhipment detector with a stable response schema."""
+    r = client.get("/api/transhipments?days=7")
+    assert r.status_code == 200
+    body = r.json()
+    for key in (
+        "since",
+        "until",
+        "days",
+        "filters",
+        "summary",
+        "encounters",
+        "thresholds",
+        "generated_at",
+    ):
+        assert key in body, f"missing key {key}"
+    assert body["days"] == 7
+    assert isinstance(body["encounters"], list)
+    assert body["thresholds"] == {"flagged": 0.5, "critical": 0.75}
+    assert body["summary"]["calibration_version"] == "v0.4.2"
+    # Filter validation: invalid tier returns 422 from FastAPI's pattern check.
+    assert client.get("/api/transhipments?tier=BANANA").status_code == 422
+    # Valid filter passes (results may be empty but the schema is the same).
+    r2 = client.get("/api/transhipments?days=14&tier=CRITICAL&subarea=48.1")
+    assert r2.status_code == 200
+    body2 = r2.json()
+    assert body2["filters"] == {"tier": "CRITICAL", "subarea": "48.1"}
 
 
 def test_events_endpoint(client: TestClient) -> None:
@@ -137,6 +224,8 @@ def test_stream_route_is_registered() -> None:
     """
     from server.app import app  # imported here so module env vars are stable
     paths = {r.path for r in app.routes if hasattr(r, "path")}
+    assert "/api/stream" in paths
+    assert "/api/stats" in paths
     assert "/api/stream" in paths
     assert "/api/stats" in paths
 

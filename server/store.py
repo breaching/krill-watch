@@ -230,17 +230,37 @@ class Store:
         ]
 
     def track(self, mmsi: str, since: datetime) -> list[dict[str, Any]]:
-        """Return the AIS track for a single MMSI since ``since``."""
+        """Return the AIS track for a single MMSI since ``since`` (open-ended)."""
+        return self.track_range(mmsi, since, None)
+
+    def track_range(
+        self, mmsi: str, since: datetime, until: datetime | None
+    ) -> list[dict[str, Any]]:
+        """Return the AIS track for a single MMSI within an arbitrary window.
+
+        ``until`` may be ``None`` (open-ended → current state).
+        """
         with self._lock:
-            rows = self._con.execute(
-                """
-                SELECT ts, lat, lon, sog_knots, cog_deg
-                FROM ais_positions
-                WHERE mmsi = ? AND ts >= ?
-                ORDER BY ts ASC
-                """,
-                (mmsi, since),
-            ).fetchall()
+            if until is None:
+                rows = self._con.execute(
+                    """
+                    SELECT ts, lat, lon, sog_knots, cog_deg
+                    FROM ais_positions
+                    WHERE mmsi = ? AND ts >= ?
+                    ORDER BY ts ASC
+                    """,
+                    (mmsi, since),
+                ).fetchall()
+            else:
+                rows = self._con.execute(
+                    """
+                    SELECT ts, lat, lon, sog_knots, cog_deg
+                    FROM ais_positions
+                    WHERE mmsi = ? AND ts >= ? AND ts <= ?
+                    ORDER BY ts ASC
+                    """,
+                    (mmsi, since, until),
+                ).fetchall()
         return [
             {
                 "ts": r[0].isoformat() if r[0] else None,
