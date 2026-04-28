@@ -3,7 +3,7 @@ id: P1-T01
 phase: 1
 wave: 0
 title: Design system tokens & primitives UI
-status: in_progress
+status: completed
 owner: alpha
 depends_on: []
 parallelizable_with: []
