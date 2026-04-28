@@ -1,0 +1,6 @@
+{
+  "_note": "P1-T03 i18n strings live inline in web/components/live/FleetSidebar.tsx (locale dispatch). When the JSON-driven i18n system is wired (P1-T05+), move STRINGS into this file using the live.sidebar.* namespace per CONVENTIONS.md §5.",
+  "live": {
+    "sidebar": {}
+  }
+}
