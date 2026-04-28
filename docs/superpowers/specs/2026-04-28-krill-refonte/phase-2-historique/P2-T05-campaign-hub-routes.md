@@ -3,7 +3,7 @@ id: P2-T05
 phase: 2
 wave: 1
 title: Routes & layout des hubs de campagne
-status: in_progress
+status: completed
 owner: alpha
 depends_on: []
 parallelizable_with: [P2-T02, P2-T03]
