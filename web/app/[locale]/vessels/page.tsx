@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { VESSELS, type VesselMission } from "@/data/vessels";
 import { isLocale, getDict, localized, type Locale } from "@/lib/i18n";
-import { flagEmoji, slugify } from "@/lib/utils";
+import { slugify } from "@/lib/utils";
+import { Flag } from "@/components/Flag";
 import { LiveStatusBanner } from "@/components/LiveStatusBanner";
 import { MissionBadge } from "@/components/MissionBadge";
 import { Acronym } from "@/components/Acronym";
@@ -106,9 +107,7 @@ export default async function VesselsPage({
                     >
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-lg" aria-hidden>
-                            {isCpwf ? "🦐" : flagEmoji(v.flag)}
-                          </span>
+                          <Flag code={isCpwf ? "CPWF" : v.flag} size="lg" />
                           <p className="font-bold">{v.name}</p>
                           <span className="text-xs font-mono uppercase tracking-wider text-[color:var(--color-text-muted)]">
                             {v.flag}

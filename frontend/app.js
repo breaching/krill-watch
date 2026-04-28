@@ -131,6 +131,23 @@ function flagEmoji(code) {
   return String.fromCodePoint(A + a2.charCodeAt(0) - 65, A + a2.charCodeAt(1) - 65);
 }
 
+/**
+ * HTML <img> for a country flag using flagcdn.com (SVG renders reliably on
+ * Windows where regional-indicator emoji do not). `code` may be alpha-2,
+ * alpha-3, or 'CPWF'. Returns an empty string when no flag is known so the
+ * caller can collapse the slot. The 🦐 fallback is rendered for CPWF only.
+ */
+function flagImg(code, size = 16) {
+  if (!code) return '<span aria-hidden>🏳️</span>';
+  const c = String(code).toUpperCase();
+  if (c === 'CPWF') return '<span aria-hidden>🦐</span>';
+  const a2 = c.length === 3 ? (ALPHA3_TO_ALPHA2[c] || '') : c;
+  if (a2.length !== 2) return '<span aria-hidden>🏳️</span>';
+  const w = size, h = Math.round(size * 0.75);
+  const lc = a2.toLowerCase();
+  return `<img class="flag-img" src="https://flagcdn.com/w40/${lc}.png" srcset="https://flagcdn.com/w80/${lc}.png 2x" width="${w}" height="${h}" alt="${a2}" style="display:inline-block;vertical-align:middle;border-radius:2px" />`;
+}
+
 function flagName(code) {
   if (!code) return 'Unknown';
   const c = String(code).toUpperCase();
@@ -260,31 +277,47 @@ function installLayers() {
         ],
       },
     });
+    // MapLibre 4.x rejects data expressions on `line-dasharray`, so we split the
+    // single `zone-outline` layer into one layer per category (each carries a
+    // static dasharray). The first id stays `zone-outline` for back-compat with
+    // visibility toggles below.
     map.addLayer({
       id: 'zone-outline', type: 'line', source: 'zones',
       filter: ['all',
         ['==', ['geometry-type'], 'Polygon'],
+        ['==', ['get', 'category'], 'mpa'],
+      ],
+      paint: { 'line-color': '#ff3860', 'line-width': 1.6, 'line-dasharray': [1] },
+    });
+    map.addLayer({
+      id: 'zone-outline-buffer', type: 'line', source: 'zones',
+      filter: ['all',
+        ['==', ['geometry-type'], 'Polygon'],
+        ['==', ['get', 'category'], 'buffer_zone'],
+      ],
+      paint: { 'line-color': '#ffb020', 'line-width': 1.0, 'line-dasharray': [3, 2] },
+    });
+    map.addLayer({
+      id: 'zone-outline-subarea', type: 'line', source: 'zones',
+      filter: ['all',
+        ['==', ['geometry-type'], 'Polygon'],
+        ['==', ['get', 'category'], 'fishery_subarea'],
+      ],
+      paint: { 'line-color': '#3b82f6', 'line-width': 1.0, 'line-dasharray': [2, 2] },
+    });
+    map.addLayer({
+      id: 'zone-outline-other', type: 'line', source: 'zones',
+      filter: ['all',
+        ['==', ['geometry-type'], 'Polygon'],
+        ['!=', ['get', 'category'], 'mpa'],
+        ['!=', ['get', 'category'], 'buffer_zone'],
+        ['!=', ['get', 'category'], 'fishery_subarea'],
         ['!=', ['get', 'category'], 'penguin_buffer'],
       ],
       paint: {
-        'line-color': ['match', ['get', 'category'],
-          'mpa', '#ff3860',
-          'buffer_zone', '#ffb020',
-          'fishery_subarea', '#3b82f6',
-          'convention_area', '#475569',
-          '#888',
-        ],
-        'line-width': ['match', ['get', 'category'],
-          'mpa', 1.6,
-          'buffer_zone', 1.0,
-          'fishery_subarea', 1.0,
-          0.8,
-        ],
-        'line-dasharray': ['match', ['get', 'category'],
-          'mpa', ['literal', [1]],
-          'buffer_zone', ['literal', [3, 2]],
-          ['literal', [2, 2]],
-        ],
+        'line-color': ['match', ['get', 'category'], 'convention_area', '#475569', '#888'],
+        'line-width': 0.8,
+        'line-dasharray': [2, 2],
       },
     });
     map.addLayer({
@@ -295,14 +328,22 @@ function installLayers() {
         'fill-opacity': ['case', ['==', ['get', 'tier'], 'campaign'], 0.18, 0.08],
       },
     });
+    // Same constraint: split into campaign vs other tiers for static dasharrays.
     map.addLayer({
       id: 'penguin-buffer-outline', type: 'line', source: 'zones',
-      filter: ['==', ['get', 'category'], 'penguin_buffer'],
-      paint: {
-        'line-color': '#22d3ee',
-        'line-width': ['case', ['==', ['get', 'tier'], 'campaign'], 1.4, 0.8],
-        'line-dasharray': ['case', ['==', ['get', 'tier'], 'campaign'], ['literal', [1]], ['literal', [4, 3]]],
-      },
+      filter: ['all',
+        ['==', ['get', 'category'], 'penguin_buffer'],
+        ['==', ['get', 'tier'], 'campaign'],
+      ],
+      paint: { 'line-color': '#22d3ee', 'line-width': 1.4, 'line-dasharray': [1] },
+    });
+    map.addLayer({
+      id: 'penguin-buffer-outline-other', type: 'line', source: 'zones',
+      filter: ['all',
+        ['==', ['get', 'category'], 'penguin_buffer'],
+        ['!=', ['get', 'tier'], 'campaign'],
+      ],
+      paint: { 'line-color': '#22d3ee', 'line-width': 0.8, 'line-dasharray': [4, 3] },
     });
     map.addLayer({
       id: 'zone-label', type: 'symbol', source: 'zones',
@@ -1004,7 +1045,7 @@ function renderFleetList() {
       : '';
     return `
       <li class="fleet__row fleet__row--${sev} ${activeSlug === v.slug ? 'fleet__row--active' : ''}" data-slug="${escapeHtml(v.slug)}">
-        <span class="fleet__flag" title="${escapeHtml(flagName(v.flag))}">${flagEmoji(v.flag)}</span>
+        <span class="fleet__flag" title="${escapeHtml(flagName(v.flag))}">${flagImg(v.flag, 18)}</span>
         <div style="min-width:0">
           <div class="fleet__name">
             <span class="fleet__pulse fleet__pulse--${sev}"></span>${escapeHtml(v.name)}${ownerBadge}
@@ -1042,7 +1083,7 @@ async function renderDetail(slug) {
     data = await api(`/api/vessels/${slug}`);
   } catch (err) { console.error(err); return; }
   const s = data.summary;
-  const flag = flagEmoji(s.flag);
+  const flag = flagImg(s.flag, 22);
   $('#detail-name').innerHTML = `
     <span class="flag-emoji" title="${escapeHtml(flagName(s.flag))}">${flag}</span>
     <span>${escapeHtml(s.name)}</span>
@@ -1304,12 +1345,12 @@ function bindControls() {
           map.setLayoutProperty('graticule-line', 'visibility', 'visible');
         }
         if (!$('#toggle-zones').checked) {
-          ['zone-fill', 'zone-outline', 'zone-label'].forEach((id) =>
+          ['zone-fill', 'zone-outline', 'zone-outline-buffer', 'zone-outline-subarea', 'zone-outline-other', 'zone-label'].forEach((id) =>
             map.getLayer(id) && map.setLayoutProperty(id, 'visibility', 'none')
           );
         }
         if (!$('#toggle-d1mpa').checked) {
-          ['penguin-buffer-fill', 'penguin-buffer-outline', 'penguin-colony-dot', 'penguin-colony-label'].forEach((id) =>
+          ['penguin-buffer-fill', 'penguin-buffer-outline', 'penguin-buffer-outline-other', 'penguin-colony-dot', 'penguin-colony-label'].forEach((id) =>
             map.getLayer(id) && map.setLayoutProperty(id, 'visibility', 'none')
           );
         }
@@ -1327,14 +1368,14 @@ function bindControls() {
 
   $('#toggle-zones').addEventListener('change', (e) => {
     const vis = e.target.checked ? 'visible' : 'none';
-    ['zone-fill', 'zone-outline', 'zone-label'].forEach((id) => {
+    ['zone-fill', 'zone-outline', 'zone-outline-buffer', 'zone-outline-subarea', 'zone-outline-other', 'zone-label'].forEach((id) => {
       if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', vis);
     });
   });
 
   $('#toggle-d1mpa').addEventListener('change', (e) => {
     const vis = e.target.checked ? 'visible' : 'none';
-    ['penguin-buffer-fill', 'penguin-buffer-outline', 'penguin-colony-dot', 'penguin-colony-label'].forEach((id) => {
+    ['penguin-buffer-fill', 'penguin-buffer-outline', 'penguin-buffer-outline-other', 'penguin-colony-dot', 'penguin-colony-label'].forEach((id) => {
       if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', vis);
     });
   });
