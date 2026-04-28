@@ -3,8 +3,8 @@ id: P2-T04
 phase: 2
 wave: 2
 title: Intégration trail + scrubber dans /vessels/[slug]
-status: pending
-owner: ""
+status: in_progress
+owner: alpha
 depends_on: [P2-T02, P2-T03]
 parallelizable_with: [P2-T06, P2-T07]
 files_owned:
