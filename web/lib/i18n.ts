@@ -113,6 +113,21 @@ export type Dict = {
     contributing: string;
     license: string;
   };
+  vesselDetail: {
+    backLink: string;
+    liveData: string;
+    noEvents: string;
+    eventLogHeading: string;
+    windowLabel: string;
+    eventFilter: {
+      all: string;
+      zoneEntered: string;
+      zoneLeft: string;
+      aisGap: string;
+      aisSeen: string;
+      severityChanged: string;
+    };
+  };
   footer: {
     tagline: string;
     quickLinks: string;
@@ -254,6 +269,21 @@ const FR: Dict = {
     contributing: "Contribuer",
     license: "Licence",
   },
+  vesselDetail: {
+    backLink: "← Retour à la flotte",
+    liveData: "Données en direct via krill-watch",
+    noEvents: "Aucun événement dans cette période.",
+    eventLogHeading: "Journal d'événements",
+    windowLabel: "Fenêtre",
+    eventFilter: {
+      all: "Tout",
+      zoneEntered: "Entrée de zone",
+      zoneLeft: "Sortie de zone",
+      aisGap: "Coupure AIS",
+      aisSeen: "AIS repris",
+      severityChanged: "Niveau changé",
+    },
+  },
   footer: {
     tagline: "Le krill nourrit l'océan. Pas l'industrie.",
     quickLinks: "Liens rapides",
@@ -393,6 +423,21 @@ const EN: Dict = {
       "Every figure and status here cites a public source. Numbers are current to the best of our knowledge; flagging an error via a GitHub issue is the fastest way to fix it.",
     contributing: "Contribute",
     license: "License",
+  },
+  vesselDetail: {
+    backLink: "← Back to fleet",
+    liveData: "Live data via krill-watch",
+    noEvents: "No events in this period.",
+    eventLogHeading: "Event log",
+    windowLabel: "Window",
+    eventFilter: {
+      all: "All",
+      zoneEntered: "Zone entered",
+      zoneLeft: "Zone left",
+      aisGap: "AIS gap",
+      aisSeen: "AIS resumed",
+      severityChanged: "Severity change",
+    },
   },
   footer: {
     tagline: "Krill feeds the ocean. Not industry.",
