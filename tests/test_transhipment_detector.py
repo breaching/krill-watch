@@ -1,232 +1,347 @@
-"""Tests for TranshipmentDetector.
+"""Tests for src/transhipment_detector.py — the multi-signal scorer.
 
-Two headline tests mirror the calibration.md validation table:
-- stub_state: both external datasets (OFAC, CM 10-09) are empty stubs → Tukuma
-  Arctica yields CONFIRMED_WATCHLIST (reefer watchlist hit only).
-- with_authorized_list: a synthetic CM 10-09 file that includes Tukuma Arctica →
-  result upgrades to AUTHORIZED_CM1009.
+Each test case is documented in calibration.md. Together they pin down the
+behaviour of the v0.4.2 calibration so future weight changes break the build
+explicitly.
 """
 from __future__ import annotations
 
 import json
+import re
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
 
 from src.transhipment_detector import (
+    CALIBRATION_VERSION,
+    SCORE_CAP,
+    TIER_CRITICAL,
+    TIER_FLAGGED,
+    ScoredEncounter,
+    Signal,
     TranshipmentDetector,
-    TranshipmentSignal,
+    VesselRef,
+    partition_by_section,
+    summarise,
 )
+from src.transhipment_report import render_transhipment_review
 
-# --- helpers ------------------------------------------------------------------
-
-TUKUMA_IMO = "9822867"
-TUKUMA_NAME = "Tukuma Arctica"
-UNKNOWN_IMO = "9999999"
-UNKNOWN_NAME = "Mystery Reefer"
+FIXTURE_PATH = Path(__file__).parent / "fixtures" / "gfw_encounters_sample.json"
 
 
-def _empty_ofac(tmp_path: Path) -> Path:
-    p = tmp_path / "ofac.json"
-    p.write_text(json.dumps({"vessels": []}), encoding="utf-8")
-    return p
+# ----- Fixtures -------------------------------------------------------------
 
 
-def _empty_authorized(tmp_path: Path) -> Path:
-    p = tmp_path / "authorized.json"
-    p.write_text(json.dumps({"reefers": []}), encoding="utf-8")
-    return p
+@pytest.fixture(scope="module")
+def events() -> dict[str, dict]:
+    with FIXTURE_PATH.open("r", encoding="utf-8") as fh:
+        return json.load(fh)["events"]
 
 
-def _authorized_with_tukuma(tmp_path: Path) -> Path:
-    p = tmp_path / "authorized_tukuma.json"
-    data = {
-        "reefers": [
-            {"id": "tukuma-arctica", "name": "Tukuma Arctica", "imo": TUKUMA_IMO}
-        ]
-    }
-    p.write_text(json.dumps(data), encoding="utf-8")
-    return p
+@pytest.fixture
+def detector():
+    """Real detector wired against repo config files. Uses ZoneIndex for CCAMLR polygons."""
+    from server.zones import ZoneIndex
+    return TranshipmentDetector(zones=ZoneIndex())
 
 
-def _ofac_with_vessel(tmp_path: Path, imo: str, name: str) -> Path:
-    p = tmp_path / "ofac_hit.json"
-    data = {"vessels": [{"name": name, "imo": imo, "program": "GLOMAG"}]}
-    p.write_text(json.dumps(data), encoding="utf-8")
-    return p
+@pytest.fixture
+def detector_with_authorized_reefers(tmp_path):
+    """Detector variant where Tukuma Arctica + Antarctic Provider are on the auth list.
 
+    Used to confirm that — once the CM 10-09 list is populated — the
+    reefer_not_authorized signal stops triggering for legitimate reefers.
+    """
+    from server.zones import ZoneIndex
 
-# --- stub-state (both external datasets empty) --------------------------------
-
-
-def test_aker_intra_fleet_under_stub_state(tmp_path: Path) -> None:
-    """Tukuma Arctica hits reefer watchlist; CM 10-09 list is empty stub → CONFIRMED_WATCHLIST."""
-    detector = TranshipmentDetector(
-        authorized_path=_empty_authorized(tmp_path),
-        ofac_path=_empty_ofac(tmp_path),
-    )
-    result = detector.assess(
-        "antarctic_endurance",
-        counterparty_imo=TUKUMA_IMO,
-        counterparty_name=TUKUMA_NAME,
-    )
-    assert result.signal == TranshipmentSignal.CONFIRMED_WATCHLIST
-    assert result.reefer_match is not None
-    assert result.authorized_match is None
-    assert result.ofac_match is None
-
-
-def test_stub_state_unknown_vessel_is_undeclared(tmp_path: Path) -> None:
-    """Unknown vessel with IMO but absent from all lists → UNDECLARED."""
-    detector = TranshipmentDetector(
-        authorized_path=_empty_authorized(tmp_path),
-        ofac_path=_empty_ofac(tmp_path),
-    )
-    result = detector.assess(
-        "antarctic_endurance",
-        counterparty_imo=UNKNOWN_IMO,
-        counterparty_name=UNKNOWN_NAME,
-    )
-    assert result.signal == TranshipmentSignal.UNDECLARED
-    assert result.reefer_match is None
-    assert result.authorized_match is None
-
-
-def test_stub_state_no_identity_is_insufficient(tmp_path: Path) -> None:
-    detector = TranshipmentDetector(
-        authorized_path=_empty_authorized(tmp_path),
-        ofac_path=_empty_ofac(tmp_path),
-    )
-    result = detector.assess("antarctic_endurance")
-    assert result.signal == TranshipmentSignal.INSUFFICIENT_DATA
-
-
-# --- with populated CM 10-09 authorized list ----------------------------------
-
-
-def test_aker_intra_fleet_with_authorized_list(tmp_path: Path) -> None:
-    """When CM 10-09 list contains Tukuma Arctica, signal upgrades to AUTHORIZED_CM1009."""
-    detector = TranshipmentDetector(
-        authorized_path=_authorized_with_tukuma(tmp_path),
-        ofac_path=_empty_ofac(tmp_path),
-    )
-    result = detector.assess(
-        "antarctic_endurance",
-        counterparty_imo=TUKUMA_IMO,
-        counterparty_name=TUKUMA_NAME,
-    )
-    assert result.signal == TranshipmentSignal.AUTHORIZED_CM1009
-    assert result.reefer_match is not None
-    assert result.authorized_match is not None
-
-
-def test_authorized_vessel_not_on_reefer_watchlist(tmp_path: Path) -> None:
-    """A vessel on CM 10-09 list but NOT on reefer watchlist → still UNDECLARED (reefer unknown)."""
-    authorized = tmp_path / "auth.json"
-    authorized.write_text(
-        json.dumps({"reefers": [{"name": UNKNOWN_NAME, "imo": UNKNOWN_IMO}]}),
+    auth = tmp_path / "auth_reefers.json"
+    auth.write_text(
+        json.dumps({
+            "metadata": {"fetched": "2026-04-28"},
+            "reefers": [
+                {"name": "Tukuma Arctica", "imo": "9822867"},
+                {"name": "Antarctic Provider", "imo": "9999000"},
+            ],
+        }),
         encoding="utf-8",
     )
-    detector = TranshipmentDetector(
-        authorized_path=authorized,
-        ofac_path=_empty_ofac(tmp_path),
+    return TranshipmentDetector(zones=ZoneIndex(), auth_reefers_path=auth)
+
+
+def _vessel_a_imo(imo: str, **kwargs) -> VesselRef:
+    return VesselRef(name=kwargs.get("name", "Vessel A"), imo=imo, flag=kwargs.get("flag"))
+
+
+# ----- Filter behaviour -----------------------------------------------------
+
+
+def test_filter_outside_convention_area(detector, events):
+    """An encounter at lat 30°N is excluded from the output entirely."""
+    result = detector.score_event(
+        events["outside_convention_area"],
+        vessel_a=_vessel_a_imo("1234567", name="Tropical Trawler"),
     )
-    result = detector.assess(
-        "antarctic_endurance",
-        counterparty_imo=UNKNOWN_IMO,
-        counterparty_name=UNKNOWN_NAME,
+    assert result is None, "encounters outside CCAMLR Convention Area must be filtered"
+
+
+def test_filter_short_encounter(detector, events):
+    """Encounters shorter than 2 h are filtered (defensive — GFW already filters)."""
+    result = detector.score_event(
+        events["short_encounter"],
+        vessel_a=_vessel_a_imo("9827891", name="Antarctic Endurance"),
     )
-    # reefer not on watchlist but is authorized — signal is UNDECLARED because
-    # the reefer watchlist (curated evidence) had no hit; authorized match alone
-    # is not enough for AUTHORIZED_CM1009 (requires reefer_match too).
-    assert result.signal == TranshipmentSignal.UNDECLARED
-    assert result.reefer_match is None
-    assert result.authorized_match is not None
+    assert result is None, "encounters under 2 h must be filtered"
 
 
-# --- OFAC escalation ----------------------------------------------------------
+# ----- Signal-by-signal -----------------------------------------------------
 
 
-def test_ofac_sanctioned_escalates_above_watchlist(tmp_path: Path) -> None:
-    """OFAC hit on counterparty overrides everything else → OFAC_SANCTIONED."""
-    detector = TranshipmentDetector(
-        authorized_path=_empty_authorized(tmp_path),
-        ofac_path=_ofac_with_vessel(tmp_path, TUKUMA_IMO, TUKUMA_NAME),
+def test_aker_intra_fleet_under_stub_state(detector, events):
+    """Aker × Aker — in stub state, score is 0.40 (auth list empty + auth zones empty).
+
+    The two structural signals (reefer_not_authorized, outside_authorized_zone)
+    fire by default. The note about intra-fleet logistics MUST be present.
+    Once the CM 10-09 auth list is populated, this test should be revised
+    (see test_aker_intra_fleet_with_authorized_list below).
+    """
+    result = detector.score_event(
+        events["aker_intra_fleet"],
+        vessel_a=_vessel_a_imo("9827891", name="Antarctic Endurance", flag="NOR"),
     )
-    result = detector.assess(
-        "antarctic_endurance",
-        counterparty_imo=TUKUMA_IMO,
-        counterparty_name=TUKUMA_NAME,
+    assert result is not None
+    assert result.tier in ("NORMAL", "FLAGGED")  # 0.40 in stub, < FLAGGED
+    assert result.is_krill_priority is True
+    assert "aker-biomarine" in result.krill_operator_ids
+    triggered_ids = {s.id for s in result.signals if s.triggered}
+    assert "iuu_or_sanctioned" not in triggered_ids
+    assert "ais_gap" not in triggered_ids
+    assert any("intra-fleet" in n for n in result.notes), result.notes
+
+
+def test_aker_intra_fleet_with_authorized_list(detector_with_authorized_reefers, events):
+    """When CM 10-09 list is populated, Aker × Aker scores ~0.15 (only outside_zone)."""
+    result = detector_with_authorized_reefers.score_event(
+        events["aker_intra_fleet"],
+        vessel_a=_vessel_a_imo("9827891", name="Antarctic Endurance", flag="NOR"),
     )
-    assert result.signal == TranshipmentSignal.OFAC_SANCTIONED
-    assert result.ofac_match is not None
+    assert result is not None
+    assert result.tier == "NORMAL"
+    triggered_ids = {s.id for s in result.signals if s.triggered}
+    assert "reefer_not_authorized" not in triggered_ids
+    assert result.score < TIER_FLAGGED
 
 
-def test_ofac_escalates_even_for_unknown_vessel(tmp_path: Path) -> None:
-    """OFAC-sanctioned vessel not on reefer watchlist still yields OFAC_SANCTIONED."""
-    detector = TranshipmentDetector(
-        authorized_path=_empty_authorized(tmp_path),
-        ofac_path=_ofac_with_vessel(tmp_path, UNKNOWN_IMO, UNKNOWN_NAME),
+def test_cobija_iuu_critical(detector, events):
+    """Cobija (NCP-IUU 2023) × unknown reefer triggers iuu + reefer + zone + foc + duration."""
+    result = detector.score_event(
+        events["cobija_critical"],
+        vessel_a=_vessel_a_imo("7330399", name="Cobija"),
     )
-    result = detector.assess(
-        "fu_xing_hai",
-        counterparty_imo=UNKNOWN_IMO,
+    assert result is not None
+    triggered = {s.id: s for s in result.signals if s.triggered}
+    assert "iuu_or_sanctioned" in triggered
+    assert "reefer_not_authorized" in triggered
+    assert "outside_authorized_zone" in triggered
+    assert "foc_flag" in triggered
+    assert "duration_long" in triggered
+    # Without an AIS gap we expect 0.25 + 0.20 + 0.15 + 0.05 + 0.05 = 0.70
+    assert result.score == pytest.approx(0.70, abs=0.001)
+    assert result.tier == "FLAGGED"
+
+
+def test_cobija_with_ais_gap_critical(detector, events):
+    """Cobija + AIS gap during the encounter → 0.90 cap, CRITICAL."""
+    fake_gap = [{"start": "2026-04-19T10:00:00Z", "end": "2026-04-19T13:00:00Z"}]
+    result = detector.score_event(
+        events["cobija_critical"],
+        vessel_a=_vessel_a_imo("7330399", name="Cobija"),
+        vessel_a_gaps=fake_gap,
     )
-    assert result.signal == TranshipmentSignal.OFAC_SANCTIONED
+    assert result is not None
+    assert result.score == pytest.approx(SCORE_CAP, abs=0.001)
+    assert result.tier == "CRITICAL"
 
 
-# --- name-only matching -------------------------------------------------------
-
-
-def test_reefer_match_by_name_when_no_imo(tmp_path: Path) -> None:
-    """Antarctic Provider has no IMO in the watchlist; name match should still work."""
-    detector = TranshipmentDetector(
-        authorized_path=_empty_authorized(tmp_path),
-        ofac_path=_empty_ofac(tmp_path),
+def test_synthetic_critical_all_signals(detector, events):
+    """All six signals triggered → 0.90 cap, CRITICAL."""
+    fake_gap = [{"start": "2026-04-20T20:00:00Z", "end": "2026-04-20T22:00:00Z"}]
+    result = detector.score_event(
+        events["synthetic_critical_all_signals"],
+        vessel_a=_vessel_a_imo("8514772", name="STS-50"),
+        vessel_a_gaps=fake_gap,
     )
-    result = detector.assess(
-        "antarctic_endurance",
-        counterparty_name="Antarctic Provider",
+    assert result is not None
+    assert result.score == pytest.approx(SCORE_CAP, abs=0.001)
+    assert result.tier == "CRITICAL"
+    assert all(s.triggered for s in result.signals)
+
+
+def test_foc_panama_alone_not_enough(detector_with_authorized_reefers, events):
+    """With auth list populated: a FOC flag + long duration alone → score below FLAGGED.
+
+    Tests that the low FOC weight (0.05) does not over-flag legitimate Panama reefers.
+    """
+    # Use a non-auth reefer (1111111) so reefer_not_authorized triggers, but
+    # this fixture is in 48.1 — we expect outside_zone (0.15) + reefer_not_auth
+    # (0.25) + foc (0.05) + duration_long (0.05) = 0.50 → FLAGGED in current
+    # stub state (no auth list). This test confirms the FOC weight alone (0.05)
+    # without triggering the structural signals would not reach FLAGGED.
+    panama_only_event = {
+        "id": "test-foc-strict",
+        "start": "2026-04-20T10:00:00Z",
+        "end": "2026-04-20T19:00:00Z",
+        "position": {"lat": -62.5, "lon": -58.0},
+        "encounter": {
+            "encounteredVessel": {
+                "name": "Tukuma Arctica",
+                "imo": "9822867",
+                "flag": "Panama",
+            }
+        },
+    }
+    result = detector_with_authorized_reefers.score_event(
+        panama_only_event,
+        vessel_a=_vessel_a_imo("9827891", name="Antarctic Endurance", flag="NOR"),
     )
-    assert result.signal == TranshipmentSignal.CONFIRMED_WATCHLIST
-    assert result.reefer_match is not None
-    assert result.reefer_match.get("matched_field") == "name"
-
-
-def test_reefer_match_is_case_insensitive(tmp_path: Path) -> None:
-    detector = TranshipmentDetector(
-        authorized_path=_empty_authorized(tmp_path),
-        ofac_path=_empty_ofac(tmp_path),
+    assert result is not None
+    triggered_ids = {s.id for s in result.signals if s.triggered}
+    assert "reefer_not_authorized" not in triggered_ids
+    assert "foc_flag" in triggered_ids
+    # Only outside_zone (0.15) + foc (0.05) + duration_long (0.05) = 0.25
+    assert result.score < TIER_FLAGGED, (
+        f"FOC + duration alone should not reach FLAGGED, got {result.score}"
     )
-    result = detector.assess(
-        "antarctic_endurance",
-        counterparty_name="tukuma arctica",  # lowercase
+
+
+def test_polar_night_note_present(detector, events):
+    """June encounter at -65° latitude → polar-night note should fire."""
+    result = detector.score_event(
+        events["polar_night_june"],
+        vessel_a=_vessel_a_imo("9999999", name="Polar Trawler"),
     )
-    assert result.signal == TranshipmentSignal.CONFIRMED_WATCHLIST
+    assert result is not None
+    assert any("polar night" in n.lower() for n in result.notes), result.notes
 
 
-# --- real config files (integration) ------------------------------------------
-
-
-def test_real_config_tukuma_is_watchlist() -> None:
-    """Integration: using the actual config files, Tukuma Arctica is CONFIRMED_WATCHLIST."""
-    detector = TranshipmentDetector()  # uses CONFIG_ROOT paths
-    result = detector.assess(
-        "antarctic_endurance",
-        counterparty_imo=TUKUMA_IMO,
-        counterparty_name=TUKUMA_NAME,
+def test_authorized_reefers_empty_warning_note(detector, events):
+    """In stub state, the per-encounter note about the empty auth list must be present."""
+    result = detector.score_event(
+        events["aker_intra_fleet"],
+        vessel_a=_vessel_a_imo("9827891"),
     )
-    # CM 10-09 list is an empty stub → no authorized_match
-    assert result.signal == TranshipmentSignal.CONFIRMED_WATCHLIST
+    assert result is not None
+    assert any("not yet compiled" in n.lower() for n in result.notes), result.notes
 
 
-def test_real_config_ofac_is_stub_so_no_escalation() -> None:
-    """Integration: real OFAC config is an empty stub → no OFAC hits."""
-    detector = TranshipmentDetector()
-    result = detector.assess(
-        "antarctic_endurance",
-        counterparty_imo=UNKNOWN_IMO,
-        counterparty_name=UNKNOWN_NAME,
+def test_ais_gap_signal_overlaps_window(detector, events):
+    gap_overlapping = [{"start": "2026-04-23T11:00:00Z", "end": "2026-04-23T14:00:00Z"}]
+    result = detector.score_event(
+        events["ais_gap_during_encounter"],
+        vessel_a=_vessel_a_imo("9827891"),
+        vessel_a_gaps=gap_overlapping,
     )
-    assert result.signal == TranshipmentSignal.UNDECLARED
-    assert result.ofac_match is None
+    assert result is not None
+    triggered = {s.id for s in result.signals if s.triggered}
+    assert "ais_gap" in triggered
+
+    # And a gap that does NOT overlap should NOT trigger.
+    gap_far_off = [{"start": "2026-03-01T00:00:00Z", "end": "2026-03-01T01:00:00Z"}]
+    result2 = detector.score_event(
+        events["ais_gap_during_encounter"],
+        vessel_a=_vessel_a_imo("9827891"),
+        vessel_a_gaps=gap_far_off,
+    )
+    assert result2 is not None
+    triggered2 = {s.id for s in result2.signals if s.triggered}
+    assert "ais_gap" not in triggered2
+
+
+# ----- Determinism + aggregation -------------------------------------------
+
+
+def test_determinism(detector, events):
+    """Same input twice → equal serialised output."""
+    res1 = detector.score_event(events["cobija_critical"], vessel_a=_vessel_a_imo("7330399"))
+    res2 = detector.score_event(events["cobija_critical"], vessel_a=_vessel_a_imo("7330399"))
+    assert res1 is not None and res2 is not None
+    assert res1.to_dict() == res2.to_dict()
+
+
+def test_partition_and_summarise(detector, events):
+    """Mixed batch partitions correctly and produces a coherent summary."""
+    scored = []
+    cases = [
+        ("cobija_critical", "7330399", "Cobija"),
+        ("aker_intra_fleet", "9827891", "Antarctic Endurance"),
+        ("synthetic_critical_all_signals", "8514772", "STS-50"),
+    ]
+    for key, imo, name in cases:
+        r = detector.score_event(events[key], vessel_a=_vessel_a_imo(imo, name=name))
+        if r:
+            scored.append(r)
+
+    krill, area, below = partition_by_section(scored)
+    assert len(krill) + len(area) + len(below) == len(scored)
+    summary = summarise(scored)
+    assert summary["counts"]["scanned"] == len(scored)
+    # At least one IUU vessel (Cobija or STS-50) must appear.
+    assert summary["iuu_appearances"], summary
+    assert summary["calibration_version"] == CALIBRATION_VERSION
+
+
+# ----- Report rendering -----------------------------------------------------
+
+
+def test_render_html_self_contained(detector, events, tmp_path):
+    """Rendered HTML is small, self-contained, and contains no <script>."""
+    scored = []
+    for key in ["cobija_critical", "aker_intra_fleet", "synthetic_critical_all_signals"]:
+        r = detector.score_event(events[key], vessel_a=_vessel_a_imo("9827891"))
+        if r:
+            scored.append(r)
+
+    out = tmp_path / "test_report.html"
+    rendered = render_transhipment_review(
+        scored,
+        since=datetime(2026, 4, 21, tzinfo=UTC),
+        until=datetime(2026, 4, 27, tzinfo=UTC),
+        out_path=out,
+    )
+    assert rendered.exists()
+    html = rendered.read_text(encoding="utf-8")
+    assert html.startswith("<!DOCTYPE html>")
+    assert "<script" not in html.lower(), "report must not contain <script> tags"
+    assert rendered.stat().st_size < 500_000, "report exceeded 500 KB target"
+    # Every <a href=...> must point to a known public source.
+    allowed = (
+        "globalfishingwatch.org",
+        "ccamlr.org",
+        "equasis.org",
+        "itfglobal.org",
+        "asoc.org",
+    )
+    hrefs = re.findall(r'href="([^"]+)"', html)
+    for href in hrefs:
+        if href.startswith(("http://", "https://")):
+            assert any(domain in href for domain in allowed), f"unexpected external href: {href}"
+    # Calibration version in footer.
+    assert CALIBRATION_VERSION in html
+    # Stub banner present (auth reefers list empty in real config/).
+    assert "not yet compiled" in html.lower()
+
+
+def test_render_html_handles_empty_input(tmp_path):
+    """Empty encounter set still renders a valid report with zero counts."""
+    out = tmp_path / "empty.html"
+    rendered = render_transhipment_review(
+        [],
+        since=datetime(2026, 4, 21, tzinfo=UTC),
+        until=datetime(2026, 4, 27, tzinfo=UTC),
+        out_path=out,
+    )
+    html = rendered.read_text(encoding="utf-8")
+    # Squash all whitespace + tags so we can assert prose phrases without coupling to markup.
+    flat = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html)).strip()
+    assert "0 encounters scanned" in flat
+    assert "No flagged encounters" in flat

@@ -27,6 +27,7 @@ from typing import Any
 logger = logging.getLogger(__name__)
 
 WATCHLIST_PATH = Path("config/watchlists.json")
+CCAMLR_IUU_PATH = Path("config/ccamlr_iuu_vessels.json")
 
 
 @dataclass(frozen=True)
@@ -54,9 +55,16 @@ class WatchlistHit:
 class Watchlist:
     """In-memory index of curated IUU + sanctions lists."""
 
-    def __init__(self, path: str | Path = WATCHLIST_PATH) -> None:
+    def __init__(
+        self,
+        path: str | Path = WATCHLIST_PATH,
+        *,
+        iuu_path: str | Path | None = CCAMLR_IUU_PATH,
+    ) -> None:
         self.path = Path(path)
+        self.iuu_path = Path(iuu_path) if iuu_path else None
         self.metadata: dict[str, Any] = {}
+        self.iuu_metadata: dict[str, Any] = {}
         self.iuu: list[dict[str, Any]] = []
         self.ofac: list[dict[str, Any]] = []
         self.uk: list[dict[str, Any]] = []
@@ -65,17 +73,37 @@ class Watchlist:
         self._load()
 
     def _load(self) -> None:
-        if not self.path.exists():
-            logger.warning("watchlist file %s missing — cross-checks disabled", self.path)
-            return
-        with self.path.open("r", encoding="utf-8") as fh:
-            data = json.load(fh)
-        self.metadata = data.get("metadata", {})
-        self.iuu = list(data.get("ccamlr_iuu") or [])
-        self.ofac = list(data.get("ofac_sdn_marine") or [])
-        self.uk = list(data.get("uk_sanctions_marine") or [])
-        self.eu = list(data.get("eu_sanctions_marine") or [])
-        self.operator_patterns = list(data.get("operator_red_flags") or [])
+        # Legacy + sanctions lists from watchlists.json (OFAC, UK, EU, operator red flags).
+        if self.path.exists():
+            with self.path.open("r", encoding="utf-8") as fh:
+                data = json.load(fh)
+            self.metadata = data.get("metadata", {})
+            self.ofac = list(data.get("ofac_sdn_marine") or [])
+            self.uk = list(data.get("uk_sanctions_marine") or [])
+            self.eu = list(data.get("eu_sanctions_marine") or [])
+            self.operator_patterns = list(data.get("operator_red_flags") or [])
+            # Back-compat: if the legacy ccamlr_iuu key is still present
+            # (e.g. an older deployment that hasn't migrated yet), fall back
+            # to it. The dedicated file below takes precedence when available.
+            legacy_iuu = data.get("ccamlr_iuu")
+            if legacy_iuu:
+                self.iuu = list(legacy_iuu)
+        else:
+            logger.warning("watchlist file %s missing — sanctions cross-checks disabled", self.path)
+
+        # Canonical CCAMLR-IUU list lives in its own file (since 2026-04-28).
+        if self.iuu_path and self.iuu_path.exists():
+            with self.iuu_path.open("r", encoding="utf-8") as fh:
+                iuu_data = json.load(fh)
+            self.iuu_metadata = iuu_data.get("metadata", {})
+            self.iuu = list(iuu_data.get("vessels") or [])
+        elif not self.iuu:
+            logger.warning(
+                "CCAMLR IUU vessel file %s missing and no legacy fallback in %s — "
+                "IUU cross-checks disabled",
+                self.iuu_path,
+                self.path,
+            )
 
     @property
     def all_sanctions(self) -> list[dict[str, Any]]:
@@ -102,17 +130,23 @@ class Watchlist:
         name: str | None,
         default_severity: str = "CRITICAL",
     ) -> WatchlistHit | None:
-        rec_imo = self._norm(record.get("imo"))
         my_imo = self._norm(imo)
-        if rec_imo and my_imo and rec_imo == my_imo:
-            return WatchlistHit(
-                list_name=record.get("list") or list_name,
-                record_name=record.get("name") or "—",
-                severity=default_severity,
-                reason=record.get("reason") or "Listed on " + (record.get("list") or list_name),
-                matched_field="imo",
-                matched_value=imo or "",
-            )
+        if my_imo:
+            candidate_imos = {self._norm(record.get("imo"))}
+            if record.get("imo_alt"):
+                candidate_imos.add(self._norm(record.get("imo_alt")))
+            candidate_imos.discard("")
+            if my_imo in candidate_imos:
+                return WatchlistHit(
+                    list_name=record.get("list") or list_name,
+                    record_name=record.get("name") or "—",
+                    severity=default_severity,
+                    reason=record.get("reason")
+                        or record.get("activity")
+                        or "Listed on " + (record.get("list") or list_name),
+                    matched_field="imo",
+                    matched_value=imo or "",
+                )
 
         my_name = self._norm(name)
         if my_name and my_name in self._name_set(record):
