@@ -5,13 +5,7 @@ export function Nav({ locale }: { locale: Locale }) {
   const t = getDict(locale);
   const other: Locale = locale === "fr" ? "en" : "fr";
 
-  const items = [
-    { href: `/${locale}/brands`, label: t.nav.brands },
-    { href: `/${locale}/act`, label: t.nav.act },
-    { href: `/${locale}/learn`, label: t.nav.learn },
-    { href: `/${locale}/vessels`, label: t.nav.vessels },
-    { href: `/${locale}/about`, label: t.nav.about },
-  ];
+  const items = [{ href: `/${locale}/vessels`, label: t.nav.vessels }];
 
   return (
     <header className="sticky top-0 z-30 backdrop-blur-md bg-[color:var(--color-bg)]/70 border-b border-[color:var(--color-border)]">
@@ -19,7 +13,7 @@ export function Nav({ locale }: { locale: Locale }) {
         <Link href={`/${locale}`} className="flex items-center gap-2 group">
           <KrillMark />
           <span className="font-[family-name:var(--font-display)] text-lg font-bold tracking-tight">
-            krill-<span className="text-[color:var(--color-accent)]">free</span>
+            krill-<span className="text-[color:var(--color-accent)]">watch</span>
           </span>
         </Link>
         <ul className="hidden md:flex items-center gap-6 text-sm text-[color:var(--color-text-muted)]">
@@ -42,16 +36,15 @@ export function Nav({ locale }: { locale: Locale }) {
             {other}
           </Link>
           <a
-            href="https://www.paulwatsonfoundation.org/donate"
+            href="https://github.com/breaching/krill-watch"
             target="_blank"
             rel="noreferrer"
-            className="btn btn-primary text-sm py-2 px-3 hidden sm:inline-flex"
+            className="text-xs font-mono uppercase tracking-wider text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text)] border border-[color:var(--color-border)] rounded-md px-2 py-1 hidden sm:inline-flex"
           >
-            {t.nav.donate}
+            GitHub
           </a>
         </div>
       </nav>
-      {/* Mobile-only horizontal chip row — visible below md breakpoint */}
       <div className="md:hidden flex overflow-x-auto gap-2 px-4 pb-2 scrollbar-none" aria-label="Navigation">
         {items.map((item) => (
           <Link
