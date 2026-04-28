@@ -7,7 +7,7 @@ export function Footer({ locale }: { locale: Locale }) {
 
   return (
     <footer className="border-t border-[color:var(--color-border)] mt-24">
-      <div className="mx-auto max-w-6xl px-5 py-10 grid gap-10 md:grid-cols-3 text-sm">
+      <div className="mx-auto max-w-6xl px-5 py-10 grid gap-10 md:grid-cols-4 text-sm">
         <div>
           <p className="font-[family-name:var(--font-display)] text-lg font-bold tracking-tight">
             krill-<span className="text-[color:var(--color-accent)]">watch</span>
@@ -33,6 +33,31 @@ export function Footer({ locale }: { locale: Locale }) {
               >
                 {t.home.secondarySource}
               </a>
+            </li>
+          </ul>
+        </div>
+        <div>
+          <h4 className="text-xs uppercase tracking-wider text-[color:var(--color-text-muted)] mb-3">
+            {locale === "fr" ? "Campagnes" : "Campaigns"}
+          </h4>
+          <ul className="space-y-1.5">
+            <li>
+              <Link href={`/${locale}/campagnes/krill`}>
+                {locale === "fr" ? "Krill antarctique" : "Antarctic krill"}
+              </Link>
+            </li>
+            <li>
+              <Link href={`/${locale}/campagnes/whaling`}>
+                {locale === "fr" ? "Chasse à la baleine" : "Commercial whaling"}
+              </Link>
+            </li>
+            <li>
+              <Link href={`/${locale}/campagnes/galapagos`}>Galápagos</Link>
+            </li>
+            <li>
+              <Link href={`/${locale}/campagnes/west-africa`}>
+                {locale === "fr" ? "Afrique de l'Ouest" : "West Africa"}
+              </Link>
             </li>
           </ul>
         </div>
