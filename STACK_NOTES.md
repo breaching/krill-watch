@@ -1,0 +1,133 @@
+# Stack Notes — krill-watch
+
+**Date:** 2026-04-28  
+**Scope:** Python FastAPI backend + Next.js 15 App Router frontend
+
+---
+
+## Architecture at a glance
+
+```
+FastAPI (uvicorn)          Next.js 15 (App Router)
+  DuckDB (single file)  ←→   web/lib/krill-watch.ts
+  Shapely (geospatial)       MapLibre GL JS (map)
+  pytest (92 tests)          TypeScript strict
+```
+
+**API surface** — 10 endpoints on the Python side:
+
+| Endpoint | Notes |
+|---|---|
+| `GET /api/health` | Schema version, GFW cache status |
+| `GET /api/zones` | GeoJSON FeatureCollection (CCAMLR areas) |
+| `GET /api/vessels` | Fleet list with severity |
+| `GET /api/vessels/{slug}` | Detail + recent events |
+| `GET /api/vessels/{slug}/track` | Position history |
+| `GET /api/positions/live` | Latest position per vessel |
+| `GET /api/positions/in-zone` | Positions inside a named CCAMLR zone |
+| `GET /api/events` | Event log (all vessels) |
+| `GET /api/incidents` | IUU incident summaries |
+| `GET /api/stats` | Fleet aggregate stats |
+| `GET /api/stream` | Server-Sent Events live position stream |
+
+---
+
+## Friction points (priority order)
+
+### 1. Schema drift between FastAPI and TypeScript — highest risk
+
+TypeScript types in `web/lib/krill-watch.ts` (`KrillWatchStats`, `VesselDetail`,
+`VesselEvent`, `LivePosition`) are manually maintained. FastAPI generates an
+OpenAPI spec at `/openapi.json` at runtime but nothing consumes it on the TS side.
+Any endpoint response shape change will silently break the frontend — TypeScript
+will not catch it because `res.json()` is cast with `as`.
+
+**Fix:** Add `openapi-typescript` to the web build step:
+```
+npx openapi-typescript http://localhost:8000/openapi.json -o web/lib/api-types.ts
+```
+Then import from `api-types.ts` in `krill-watch.ts` instead of hand-rolling
+interfaces. This should be a CI gate — generate types, then `tsc --noEmit`.
+
+### 2. DuckDB single-writer constraint
+
+DuckDB allows only one writer process at a time. The threading lock in
+`server/store.py` serialises writes inside uvicorn, but running any external
+script (`scripts/seed_synthetic.py`, `scripts/seed_for_screenshots.py`) while the
+server process holds the write connection will either block or raise a lock error,
+depending on DuckDB version and timeout settings.
+
+**Current workaround:** Run seed scripts before starting uvicorn.  
+**Better fix:** Seed scripts should open DuckDB with `read_only=False` and a
+connection timeout, or use the FastAPI server's own `/api/...` endpoints to POST
+seed data so everything goes through the single writer. Alternatively, switch seed
+scripts to write to a separate staging table and merge, using DuckDB's multi-reader
+safe mode.
+
+### 3. MapLibre GL JS — SSR incompatibility
+
+MapLibre accesses `window` and `document` at import time. In Next.js App Router,
+server components render on the server where neither exists. The workaround in
+`web/components/map/FleetMap.tsx` is a dynamic `import('maplibre-gl')` inside a
+`useEffect`, which works but means the map is not present in SSR output. Users on
+slow connections see a blank placeholder until JS hydrates.
+
+This is the standard pattern for MapLibre + Next.js and has no simple fix without
+switching to a server-safe wrapper. Acceptable as-is for the campaign site use case.
+
+### 4. i18n single-file dictionary
+
+`web/lib/i18n.ts` holds both EN and FR dictionaries in one ~300-line TypeScript
+file. The `Dict` type enforces structural parity between locales at compile time
+(a real strength), but adding new UI text requires editing a single large file.
+This is fine at the current scale (~50 keys). If the site expands to 10+ pages,
+consider splitting into `web/locales/en.ts` and `web/locales/fr.ts` with the
+shared `Dict` type in a third file.
+
+### 5. `/api/stream` SSE — no heartbeat
+
+The SSE endpoint (`server/app.py:385`) yields a position snapshot every 5 seconds
+but has no heartbeat ping and no server-side client-disconnect detection. Nginx
+or a load balancer with a 60s idle timeout will silently kill the connection; the
+browser will reconnect (EventSource auto-reconnects), but the gap is invisible to
+the app. Low urgency for a single-operator campaign tool.
+
+### 6. No frontend tests
+
+All 92 tests are Python. The Next.js side has zero component or integration tests.
+The `EventLogWithFilters` chip-filter component and `VesselsMapClient` toggle are
+the highest-value targets for a first Vitest + Testing Library pass — both have
+non-trivial state logic (`useState<FilterKey>`, URL sync via `useSearchParams`).
+
+---
+
+## API surface coherence assessment
+
+**Good:**
+- REST shape is consistent (`vessels`, `events`, `incidents`, `zones` as resources)
+- All list endpoints return `{<resource>: [...]}` envelopes — predictable
+- `slug` is the shared key between static `VESSELS` data and the API — no ID mismatch
+- GeoJSON from `/api/zones` is directly consumable by MapLibre without transformation
+
+**Rough edges:**
+- `/api/positions/live` and `/api/positions/in-zone` are parallel but inconsistently
+  named: one is `live`, the other is `in-zone` (different naming axis). Consider
+  `/api/positions?zone=&live=true` for consistency, though a rename now would break
+  the TS client.
+- `/api/stream` is SSE but is listed alongside REST endpoints. If a REST-to-event
+  gateway is ever added, the mixed protocol surface will need versioning.
+- No pagination on any list endpoint. `/api/events` could return thousands of rows
+  on a long-running deployment. Add `?limit=&offset=` before the database grows.
+
+---
+
+## Recommendation
+
+The stack is well-matched to the use case: a small team of investigators who need
+live AIS data, geospatial filtering, and a public-facing campaign site from a
+single repo. The Python/Next.js split earns its complexity only because the OSINT
+logic (Shapely, DuckDB, AIS stream parsing) would be painful in TypeScript.
+
+**Single highest-priority action:** Add `openapi-typescript` codegen to CI.
+Schema drift is the most likely source of a silent production bug, and it is
+completely preventable at near-zero cost.
