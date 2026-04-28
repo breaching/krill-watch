@@ -3,7 +3,7 @@ id: P1-T02
 phase: 1
 wave: 1
 title: Migration map tracker → composant React LiveTrackerMap
-status: in_progress
+status: completed
 owner: delta
 depends_on: [P1-T01]
 parallelizable_with: [P1-T03, P1-T04]
@@ -137,3 +137,6 @@ Supprimer la page de test avant le commit final.
 - Cette tâche ne crée pas la sidebar ni le drawer (tâches P1-T03 et P1-T04 en parallèle).
 - L'assemblage final dans `/live` est P1-T05 — qui consommera ce composant.
 - Si on découvre que les layers zones nécessitent un refactor de `config/zones/*.geojson`, on note dans `## Cross-task notes` mais on ne touche pas (hors `files_owned`).
+- **SSE event divergence (delta)** : la spec décrit un type `StreamEvent` client (`fleet_update | event | ambient | closures_changed | connection`). Le serveur (`server/app.py:690`) émet `hello | position | event | vessel`. `sse-client.ts` mappe : `position` → `fleet_update` (positions: [single]), `event` → `event`, `hello`/`onopen` → `connection: connected`, `onerror` → `connection: reconnecting`. Les types `ambient` et `closures_changed` sont définis mais inert tant que le serveur ne pousse pas ces kinds — extension prévue hors scope T02 (à activer côté `server/bus.py` + `server/app.py`).
+- **Type `LiveFleetVessel` (delta)** : la spec utilise `FleetPosition[]` pour `initialFleet`, mais `FleetPosition` (de `FleetMap.tsx`) est trop minimaliste (pas de severity/cog/zones). `LiveTrackerMap.tsx` exporte un type `LiveFleetVessel` plus riche, calqué sur le shape de `/api/vessels` (mmsi, slug, name, flag, severity, friendly, current_zones, last_position{lat,lon,ts,sog,cog}). À aligner si le DS phase-2 introduit un type fleet partagé.
+- **Vessels-flag layer (delta)** : porté tel quel depuis `frontend/app.js`, charge dynamiquement `flag-XX` depuis `flagcdn.com/w40/<lc>.png` via `Image()` puis `map.addImage()` au onload. Fallback `flag-XX` (gris avec `?`) rendu sur canvas pour les codes inconnus.
