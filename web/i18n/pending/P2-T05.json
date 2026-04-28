@@ -1,0 +1,10 @@
+{
+  "_note": "P2-T05 i18n strings live inline in CampaignHero / Hub components (locale STRINGS map). Move into this file under campaign.* when the JSON i18n loader lands.",
+  "campaign": {
+    "hub": {},
+    "fleet": {},
+    "timeline": {},
+    "season": {},
+    "sources": {}
+  }
+}
