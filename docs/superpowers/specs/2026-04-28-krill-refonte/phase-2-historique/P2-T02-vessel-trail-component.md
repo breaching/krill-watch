@@ -3,8 +3,8 @@ id: P2-T02
 phase: 2
 wave: 1
 title: <VesselTrail> composant trail cumulatif coloré
-status: pending
-owner: ""
+status: in_progress
+owner: alpha
 depends_on: [P2-T01]
 parallelizable_with: [P2-T03, P2-T05]
 files_owned:
