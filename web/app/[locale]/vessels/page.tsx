@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { VESSELS } from "@/data/vessels";
 import { isLocale, getDict, localized, type Locale } from "@/lib/i18n";
@@ -6,6 +7,10 @@ import { flagEmoji } from "@/lib/utils";
 import { LiveStatusBanner } from "@/components/LiveStatusBanner";
 import { watchUrl, fetchLivePositions, apiBaseUrl } from "@/lib/krill-watch";
 import { VesselsMapClient } from "@/components/map/VesselsMapClient";
+
+function slugify(name: string): string {
+  return name.toLowerCase().replace(/\s+/g, "_").replace(/[^a-z0-9_]/g, "");
+}
 
 export default async function VesselsPage({
   params,
@@ -55,33 +60,43 @@ export default async function VesselsPage({
         {t.fleetHeading}
       </h2>
       <ul className="grid gap-3">
-        {VESSELS.map((v) => (
-          <li
-            key={v.name}
-            className={`card p-4 flex flex-wrap items-start gap-4 justify-between ${
-              v.flag === "CPWF" ? "border-[color:var(--color-cpwf)]/40" : ""
-            }`}
-          >
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-lg" aria-hidden>
-                  {v.flag === "CPWF" ? "🦐" : flagEmoji(v.flag)}
-                </span>
-                <p className="font-bold">{v.name}</p>
-                <span className="text-xs font-mono uppercase tracking-wider text-[color:var(--color-text-muted)]">
-                  {v.flag}
-                </span>
-                {v.imo && (
-                  <span className="text-xs font-mono text-[color:var(--color-text-muted)]">
-                    IMO {v.imo}
-                  </span>
-                )}
-              </div>
-              <p className="text-sm text-[color:var(--color-text-muted)] mt-1">{v.operator}</p>
-              <p className="text-sm mt-2 max-w-2xl">{localized(v.notes, typed)}</p>
-            </div>
-          </li>
-        ))}
+        {VESSELS.map((v) => {
+          const slug = slugify(v.name);
+          const isCpwf = v.flag === "CPWF";
+          return (
+            <li key={v.name}>
+              <Link
+                href={`/${typed}/vessels/${slug}`}
+                className={`card p-4 flex flex-wrap items-start gap-4 justify-between hover:translate-y-[-2px] hover:border-[color:var(--color-accent)]/50 transition-all block ${
+                  isCpwf ? "border-[color:var(--color-cpwf)]/40" : ""
+                }`}
+              >
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-lg" aria-hidden>
+                      {isCpwf ? "🦐" : flagEmoji(v.flag)}
+                    </span>
+                    <p className="font-bold">{v.name}</p>
+                    <span className="text-xs font-mono uppercase tracking-wider text-[color:var(--color-text-muted)]">
+                      {v.flag}
+                    </span>
+                    {v.imo && (
+                      <span className="text-xs font-mono text-[color:var(--color-text-muted)]">
+                        IMO {v.imo}
+                      </span>
+                    )}
+                    {isCpwf && (
+                      <span className="tag tag-good text-xs">CPWF</span>
+                    )}
+                  </div>
+                  <p className="text-sm text-[color:var(--color-text-muted)] mt-1">{v.operator}</p>
+                  <p className="text-sm mt-2 max-w-2xl">{localized(v.notes, typed)}</p>
+                </div>
+                <span className="text-[color:var(--color-text-muted)] text-lg flex-shrink-0" aria-hidden>→</span>
+              </Link>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );

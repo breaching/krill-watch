@@ -155,12 +155,13 @@ def test_positions_in_zone_shape(client: TestClient) -> None:
 
 def test_positions_in_zone_exclude_fleet(client: TestClient) -> None:
     """exclude_fleet=true removes fleet MMSIs from results."""
-    from server.store import Store
     import os
+    from datetime import UTC, datetime, timedelta
+
+    from server.store import Store
 
     # Seed some fleet + ambient positions into the test DB
     store = Store(os.environ["KRILL_DB_PATH"])
-    from datetime import UTC, datetime, timedelta
 
     now = datetime.now(UTC)
     # Fleet MMSI (Antarctic Endurance)

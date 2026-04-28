@@ -1,0 +1,13 @@
+{
+  "metadata": {
+    "description": "CCAMLR Conservation Measure CM 10-09 authorized transhipment vessels (reefers). Vessels on this list are permitted to receive at-sea transhipments from licensed krill fishing vessels within CCAMLR Convention Area Subareas 48.1-48.4.",
+    "source": "CCAMLR transhipment notifications — https://www.ccamlr.org/en/compliance/transhipment-notifications",
+    "source_alt": "CCAMLR Data Portal — https://data.ccamlr.org",
+    "last_updated": "2026-04-28",
+    "fetch_status": "BLOCKED",
+    "fetch_notes": "CCAMLR.org transhipment notifications page returned HTTP 403 in sandbox. data.ccamlr.org also 403. CCAMLR member-state restricted content. Manual population requires member-state portal access or official CCAMLR secretariat data request. The curated reefer_watchlist.json contains Aker BioMarine's declared reefers (Tukuma Arctica, Antarctic Provider) which cross-reference CM 10-09 notifications.",
+    "cm_reference": "CCAMLR Conservation Measure 10-09 (2022) — Transhipment within the Convention Area",
+    "verification_needed": "Request current authorized reefer list from CCAMLR secretariat or a member-state CCAMLR contact."
+  },
+  "reefers": []
+}
