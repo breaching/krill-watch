@@ -3,7 +3,7 @@ id: P1-T06
 phase: 1
 wave: 2
 title: Hero hybride sur la home + agrégation i18n phase 1
-status: in_progress
+status: completed
 owner: alpha
 depends_on: [P1-T01]
 parallelizable_with: [P1-T05]
