@@ -4,11 +4,9 @@ import { isLocale, getDict, type Locale } from "@/lib/i18n";
 import { flagEmoji } from "@/lib/utils";
 import { fetchVesselDetail } from "@/lib/krill-watch";
 import { EventLogWithFilters } from "@/components/vessels/EventLogWithFilters";
+import { IncidentList } from "@/components/vessels/IncidentList";
 import { VESSELS } from "@/data/vessels";
-
-function slugify(name: string): string {
-  return name.toLowerCase().replace(/\s+/g, "_").replace(/[^a-z0-9_]/g, "");
-}
+import { slugify } from "@/lib/utils";
 
 export function generateStaticParams() {
   return VESSELS.flatMap((v) => [
@@ -56,6 +54,7 @@ export default async function VesselDetailPage({
   const lastSeen = live?.summary.last_seen ?? null;
   const lastPos = live?.summary.last_position ?? null;
   const events = live?.events ?? [];
+  const incidents = live?.incidents ?? [];
   const friendly = live?.summary.friendly ?? false;
 
   const severityColor = SEVERITY_TONE[severity] ?? SEVERITY_TONE.UNKNOWN;
@@ -178,6 +177,20 @@ export default async function VesselDetailPage({
           <EventLogWithFilters events={events} locale={typed} />
         </div>
       </div>
+
+      {live && (
+        <section className="mt-12">
+          <h2 className="text-xs uppercase tracking-wider text-[color:var(--color-text-muted)] mb-4">
+            {tv.incidentsHeading}
+            {incidents.length > 0 && (
+              <span className="ml-2 text-[color:var(--color-text-muted)]">
+                ({incidents.length})
+              </span>
+            )}
+          </h2>
+          <IncidentList incidents={incidents} locale={typed} />
+        </section>
+      )}
     </article>
   );
 }

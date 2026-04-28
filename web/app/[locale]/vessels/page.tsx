@@ -3,14 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { VESSELS, type VesselMission } from "@/data/vessels";
 import { isLocale, getDict, localized, type Locale } from "@/lib/i18n";
-import { flagEmoji } from "@/lib/utils";
+import { flagEmoji, slugify } from "@/lib/utils";
 import { LiveStatusBanner } from "@/components/LiveStatusBanner";
+import { MissionBadge } from "@/components/MissionBadge";
+import { Acronym } from "@/components/Acronym";
 import { watchUrl, fetchLivePositions, apiBaseUrl } from "@/lib/krill-watch";
 import { VesselsMapClient } from "@/components/map/VesselsMapClient";
-
-function slugify(name: string): string {
-  return name.toLowerCase().replace(/\s+/g, "_").replace(/[^a-z0-9_]/g, "");
-}
 
 const MISSION_ORDER: VesselMission[] = ["krill", "whaling", "iuu_fishing"];
 
@@ -77,7 +75,7 @@ export default async function VesselsPage({
         const vessels = VESSELS.filter((v) => v.mission === mission);
         if (vessels.length === 0) return null;
         return (
-          <div key={mission} className="mt-12">
+          <div key={mission} id={mission} className="mt-12 scroll-mt-24">
             <div className="flex items-baseline gap-3 mb-4">
               <h2
                 className="text-xs uppercase tracking-wider font-mono"
@@ -117,23 +115,14 @@ export default async function VesselsPage({
                           </span>
                           {v.imo && (
                             <span className="text-xs font-mono text-[color:var(--color-text-muted)]">
-                              IMO {v.imo}
+                              <Acronym term="IMO" locale={typed}>IMO</Acronym> {v.imo}
                             </span>
                           )}
                           {isCpwf && (
                             <span className="tag tag-good text-xs">CPWF</span>
                           )}
                           {mission === "whaling" && (
-                            <span
-                              className="text-xs font-mono uppercase tracking-wider px-2 py-0.5 rounded-full"
-                              style={{
-                                background: "color-mix(in srgb, var(--color-danger) 15%, transparent)",
-                                color: "var(--color-danger)",
-                                border: "1px solid color-mix(in srgb, var(--color-danger) 40%, transparent)",
-                              }}
-                            >
-                              {t.missionWhaling}
-                            </span>
+                            <MissionBadge mission="whaling" locale={typed} />
                           )}
                         </div>
                         <p className="text-sm text-[color:var(--color-text-muted)] mt-1">{v.operator}</p>
