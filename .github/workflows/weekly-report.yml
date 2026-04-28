@@ -1,0 +1,90 @@
+name: Weekly transhipment review
+
+# Two purposes:
+# 1. CI self-test that the report pipeline keeps working
+# 2. Optional public artifact (downloadable from the run summary page) so a CPWF
+#    analyst with no production access can grab last week's review on demand.
+#
+# To deliver the report to a real channel (Discord/Slack/email) the operator
+# should additionally schedule scripts/run_weekly_report.sh on the production
+# server — see INVESTIGATOR_PLAYBOOK.md.
+
+on:
+  schedule:
+    # Monday 06:00 UTC. Adjust to taste — analysts in Europe will see it
+    # waiting for them when they open their laptop.
+    - cron: '0 6 * * 1'
+  workflow_dispatch:  # Manual trigger from the Actions tab.
+    inputs:
+      since:
+        description: "Window length (e.g. 7d, 14d) or ISO datetime"
+        required: false
+        default: "7d"
+
+jobs:
+  weekly-review:
+    name: Generate weekly review HTML
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install system dependencies (libgeos for shapely)
+        run: sudo apt-get update && sudo apt-get install -y libgeos-c1v5
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-core.txt
+
+      - name: Seed synthetic data (CI-only — no GFW key in CI)
+        run: |
+          mkdir -p data output
+          python scripts/seed_for_screenshots.py
+
+      - name: Generate the weekly review
+        env:
+          DISABLE_WORKERS: "1"
+          KRILL_DB_PATH: ${{ github.workspace }}/data/krill_watch.duckdb
+          PYTHONIOENCODING: utf-8
+        run: |
+          since="${{ github.event.inputs.since || '7d' }}"
+          python main.py --mode transhipment-review \
+            --since "$since" \
+            --out "output/weekly_review_$(date -u +%Y-W%V).html"
+
+      - name: Upload report as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekly-transhipment-review
+          path: output/weekly_review_*.html
+          retention-days: 90  # 3-month rolling history of reports
+          if-no-files-found: error
+
+      # Optional: send a Discord ping with a link back to the workflow run
+      # so analysts know a fresh report is ready to download.
+      - name: Notify Discord (if webhook configured)
+        if: env.DISCORD_WEBHOOK_URL_REPORTS != ''
+        env:
+          DISCORD_WEBHOOK_URL_REPORTS: ${{ secrets.DISCORD_WEBHOOK_URL_REPORTS }}
+        run: |
+          run_url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          payload=$(cat <<EOF
+          {
+            "content": "📊 **Weekly transhipment review** for $(date -u +%Y-W%V) is ready",
+            "embeds": [{
+              "title": "Download the HTML report",
+              "url": "$run_url",
+              "color": 4886754,
+              "description": "Generated from the last 7 days of synthetic CI data. For production data, run the report on the production VM (see INVESTIGATOR_PLAYBOOK.md)."
+            }]
+          }
+          EOF
+          )
+          curl -sS -H "Content-Type: application/json" -X POST \
+            -d "$payload" "$DISCORD_WEBHOOK_URL_REPORTS" || true
