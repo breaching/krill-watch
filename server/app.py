@@ -286,6 +286,64 @@ async def live_positions(hours: int = Query(24, ge=1, le=168)) -> dict[str, Any]
     }
 
 
+@app.get("/api/positions/in-zone")
+async def positions_in_zone(
+    zone: str = Query("convention_area", description="Zone id to filter by (e.g. convention_area, 48.1)"),
+    hours: int = Query(24, ge=1, le=168),
+    exclude_fleet: bool = Query(False, description="Exclude fleet MMSIs from results"),
+) -> dict[str, Any]:
+    """Latest AIS position per MMSI within a named CCAMLR zone polygon.
+
+    Uses the ZoneIndex to filter geographically. When exclude_fleet=true,
+    fleet MMSIs (from the authorised-vessels list) are removed, leaving only
+    ambient non-fleet traffic.
+    """
+    store: Store = app.state.store
+    zones: ZoneIndex = app.state.zones
+    fleet: Fleet = app.state.fleet
+
+    fleet_mmsis: set[str] = {v.mmsi for v in fleet.vessels if v.mmsi}
+    since = datetime.now(UTC) - timedelta(hours=hours)
+
+    # Map zone param to the zone id stored in the index
+    zone_id_map = {
+        "convention_area": "CCAMLR-AREA",
+        "ccamlr_area": "CCAMLR-AREA",
+        "48.1": "48.1", "48.2": "48.2", "48.3": "48.3", "48.4": "48.4",
+        "mpa_soiss": "MPA-SOISS",
+    }
+    target_zone_id = zone_id_map.get(zone.lower(), zone)
+
+    # Look up the target zone polygon
+    target_zone = next((z for z in zones.zones if z.id == target_zone_id), None)
+
+    all_positions = store.latest_positions(since=since)
+
+    results = []
+    for p in all_positions:
+        mmsi = p["mmsi"]
+        if exclude_fleet and mmsi in fleet_mmsis:
+            continue
+        lat, lon = p.get("lat"), p.get("lon")
+        if lat is None or lon is None:
+            continue
+        if target_zone is not None:
+            from shapely.geometry import Point
+            pt = Point(lon, lat)
+            if not target_zone.geometry.contains(pt):
+                continue
+        results.append(p)
+
+    return {
+        "generated_at": datetime.now(UTC).isoformat(),
+        "zone": zone,
+        "hours": hours,
+        "exclude_fleet": exclude_fleet,
+        "count": len(results),
+        "positions": results,
+    }
+
+
 @app.get("/api/events")
 async def events(
     vessel: str | None = None,

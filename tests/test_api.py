@@ -139,3 +139,49 @@ def test_stream_route_is_registered() -> None:
     paths = {r.path for r in app.routes if hasattr(r, "path")}
     assert "/api/stream" in paths
     assert "/api/stats" in paths
+
+
+def test_positions_in_zone_shape(client: TestClient) -> None:
+    """in-zone endpoint returns the expected response shape."""
+    r = client.get("/api/positions/in-zone?zone=convention_area&hours=168")
+    assert r.status_code == 200
+    body = r.json()
+    assert "positions" in body
+    assert isinstance(body["positions"], list)
+    assert "count" in body
+    assert body["exclude_fleet"] is False
+    assert body["zone"] == "convention_area"
+
+
+def test_positions_in_zone_exclude_fleet(client: TestClient) -> None:
+    """exclude_fleet=true removes fleet MMSIs from results."""
+    import os
+    from datetime import UTC, datetime, timedelta
+
+    from server.store import Store
+
+    # Seed some fleet + ambient positions into the test DB
+    store = Store(os.environ["KRILL_DB_PATH"])
+
+    now = datetime.now(UTC)
+    # Fleet MMSI (Antarctic Endurance)
+    store.insert_position(mmsi="257400000", ts=now - timedelta(hours=1),
+                          lat=-63.0, lon=-55.0, sog=3.0)
+    # Ambient MMSI
+    store.insert_position(mmsi="412201001", ts=now - timedelta(hours=1),
+                          lat=-63.0, lon=-55.0, sog=8.0)
+    store.close()
+
+    r_all = client.get("/api/positions/in-zone?zone=convention_area&hours=24&exclude_fleet=false")
+    r_excl = client.get("/api/positions/in-zone?zone=convention_area&hours=24&exclude_fleet=true")
+    assert r_all.status_code == 200
+    assert r_excl.status_code == 200
+
+    all_mmsis = {p["mmsi"] for p in r_all.json()["positions"]}
+    excl_mmsis = {p["mmsi"] for p in r_excl.json()["positions"]}
+
+    # Ambient vessel present in both
+    assert "412201001" in all_mmsis
+    assert "412201001" in excl_mmsis
+    # Fleet vessel excluded when flag is set
+    assert "257400000" not in excl_mmsis
