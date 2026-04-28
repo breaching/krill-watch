@@ -1,6 +1,6 @@
 # krill-watch
 
-**Maritime OSINT dashboard for the CCAMLR-licensed Antarctic krill fishing fleet.**
+**Maritime OSINT dashboard for CPWF-relevant fleets — Antarctic krill, commercial whaling, and IUU fishing.**
 
 [![CI](https://github.com/breaching/krill-watch/actions/workflows/ci.yml/badge.svg)](https://github.com/breaching/krill-watch/actions/workflows/ci.yml)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
@@ -11,9 +11,11 @@
 
 ## What it does
 
+- **Multi-mission vessel tracker** — four CPWF campaigns share the same pipeline: krill (CCAMLR-licensed Antarctic trawlers), whaling (Kangei Maru + Icelandic Hvalur), Galápagos (Chinese DWF squid jiggers), West Africa (Chinese + Russian super-trawlers in Senegal/Mauritania/Guinea EEZs). Vessels are grouped by mission on the catalogue page with mission-coloured badges.
 - **Live AIS triage dashboard** — a Next.js investigator UI at `web/` that aggregates fleet positions, zone transitions, and severity alerts on a per-vessel basis. Home page surfaces CRITICAL and SUSPICIOUS vessels immediately; vessel detail shows a full-bleed MapLibre track with a configurable time window (24 h → 90 d).
+- **Live alerting** — Discord and Slack webhooks fire on CRITICAL events (zone entry into MPA / IWC sanctuary / EEZ, severity escalation). Rich embeds carry a clickable deep link straight to the vessel detail page. Per-mission webhook routing supported (whaling alerts → separate channel from krill).
 - **Multi-signal transhipment scorer** — for every GFW encounter event in a rolling window, six weighted signals (unauthorized reefer, AIS gap, IUU/sanctions hit, spatial anomaly, FOC flag, long duration) are evaluated and summed into a 0.00–0.90 score. Calibration frozen at **v0.4.2** — see [`calibration.md`](calibration.md) for the weight justifications and validation cases.
-- **Weekly HTML review report** — a self-contained three-section report (§1 krill-priority operators, §2 broader CCAMLR area, §3 below-threshold transparency table) that can be forwarded as an email attachment or published as an investigative exhibit.
+- **Weekly HTML review report** — a self-contained three-section report (§1 CRITICAL, §2 FLAGGED, §3 transparency) that can be forwarded as an email attachment. Generated automatically every Monday by GitHub Actions and (in production) by `scripts/run_weekly_report.sh` on the deployment VM.
 - **FastAPI backend with DuckDB persistence** — positions, zone-transition events, and vessel status land in a local DuckDB file. No external database required. A background SSE stream (`/api/stream`) pushes live updates to connected UIs.
 
 ---
