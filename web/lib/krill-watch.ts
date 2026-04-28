@@ -45,3 +45,50 @@ export async function fetchLiveStats(): Promise<KrillWatchStats | null> {
 export function watchUrl(): string {
   return baseUrl() ?? "https://github.com/dubusalexispro/krill-watch";
 }
+
+export type VesselEvent = {
+  id: number;
+  vessel_slug: string;
+  vessel_name: string | null;
+  mmsi: string | null;
+  ts: string;
+  event_type: string;
+  zone_id: string | null;
+  zone_name: string | null;
+  severity: string | null;
+  lat: number | null;
+  lon: number | null;
+  payload: Record<string, unknown> | null;
+};
+
+export type VesselDetail = {
+  summary: {
+    slug: string;
+    name: string;
+    imo: string | null;
+    mmsi: string | null;
+    flag: string | null;
+    operator: string | null;
+    severity: string;
+    current_zones: string[];
+    last_position: { lat: number; lon: number; ts: string } | null;
+    last_seen: string | null;
+    friendly: boolean;
+  };
+  events: VesselEvent[];
+};
+
+export async function fetchVesselDetail(slug: string): Promise<VesselDetail | null> {
+  const base = baseUrl();
+  if (!base) return null;
+  try {
+    const res = await fetch(`${base}/api/vessels/${slug}`, {
+      next: { revalidate: 60, tags: [`vessel-${slug}`] },
+      headers: { accept: "application/json" },
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as VesselDetail;
+  } catch {
+    return null;
+  }
+}

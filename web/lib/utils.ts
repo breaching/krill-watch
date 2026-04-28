@@ -27,6 +27,32 @@ export function statusTone(status: BrandStatus): "danger" | "warn" | "good" | "i
   }
 }
 
+export type EventType =
+  | "ZONE_ENTERED"
+  | "ZONE_LEFT"
+  | "AIS_GAP_OPENED"
+  | "AIS_GAP_CLOSED"
+  | "AIS_SEEN"
+  | "SEVERITY_CHANGED";
+
+export function eventTone(eventType: string): "danger" | "warn" | "good" | "info" {
+  switch (eventType) {
+    case "ZONE_ENTERED":
+      return "danger";
+    case "SEVERITY_CHANGED":
+      return "warn";
+    case "AIS_GAP_OPENED":
+      return "warn";
+    case "ZONE_LEFT":
+      return "good";
+    case "AIS_GAP_CLOSED":
+    case "AIS_SEEN":
+      return "info";
+    default:
+      return "info";
+  }
+}
+
 export function executivesForBrand(brandSlug: string): Executive[] {
   const brand = BRANDS.find((b) => b.slug === brandSlug);
   if (!brand?.executiveIds) return [];
