@@ -1,0 +1,14 @@
+{
+  "_note": "P1-T04 i18n strings live inline in web/components/live/VesselDrawer.tsx and each tab component (per-locale dispatch in STRINGS / LABELS maps). When the JSON-driven i18n system is wired (P1-T05+), move these into this file under the live.drawer.* and live.tabs.* namespaces per CONVENTIONS.md §5.",
+  "live": {
+    "drawer": {},
+    "tabs": {
+      "identity": {},
+      "activity": {},
+      "alerts": {},
+      "incidents": {},
+      "closures": {},
+      "events": {}
+    }
+  }
+}
