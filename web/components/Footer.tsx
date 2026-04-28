@@ -6,34 +6,12 @@ export function Footer({ locale }: { locale: Locale }) {
 
   return (
     <footer className="border-t border-[color:var(--color-border)] mt-24">
-      <div className="mx-auto max-w-6xl px-5 py-10 grid gap-10 md:grid-cols-3 text-sm">
+      <div className="mx-auto max-w-6xl px-5 py-10 grid gap-10 md:grid-cols-2 text-sm">
         <div>
           <p className="font-[family-name:var(--font-display)] text-lg font-bold tracking-tight">
             krill-<span className="text-[color:var(--color-accent)]">free</span>
           </p>
           <p className="text-[color:var(--color-text-muted)] mt-2 max-w-xs">{t.footer.tagline}</p>
-        </div>
-        <div>
-          <h4 className="text-xs uppercase tracking-wider text-[color:var(--color-text-muted)] mb-3">
-            {t.footer.quickLinks}
-          </h4>
-          <ul className="space-y-1.5">
-            <li>
-              <Link href={`/${locale}/brands`}>{t.nav.brands}</Link>
-            </li>
-            <li>
-              <Link href={`/${locale}/act`}>{t.nav.act}</Link>
-            </li>
-            <li>
-              <Link href={`/${locale}/learn`}>{t.nav.learn}</Link>
-            </li>
-            <li>
-              <Link href={`/${locale}/vessels`}>{t.nav.vessels}</Link>
-            </li>
-            <li>
-              <Link href={`/${locale}/about`}>{t.nav.about}</Link>
-            </li>
-          </ul>
         </div>
         <div>
           <h4 className="text-xs uppercase tracking-wider text-[color:var(--color-text-muted)] mb-3">
