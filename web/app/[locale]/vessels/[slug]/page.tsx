@@ -2,9 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale, getDict, type Locale } from "@/lib/i18n";
 import { Flag } from "@/components/Flag";
-import { fetchVesselDetail } from "@/lib/krill-watch";
+import { fetchVesselDetail, apiBaseUrl } from "@/lib/krill-watch";
 import { EventLogWithFilters } from "@/components/vessels/EventLogWithFilters";
 import { IncidentList } from "@/components/vessels/IncidentList";
+import { VesselDetailClient } from "./VesselDetailClient";
 import { VESSELS } from "@/data/vessels";
 import { slugify } from "@/lib/utils";
 
@@ -109,6 +110,14 @@ export default async function VesselDetailPage({
           )}
         </div>
       </header>
+
+      <div className="mt-10">
+        <VesselDetailClient
+          slug={slug}
+          apiBase={apiBaseUrl() ?? ""}
+          locale={typed}
+        />
+      </div>
 
       <div className="mt-10 grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Left: vessel identity + position */}
