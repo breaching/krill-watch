@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useCallback } from "react";
 import type { Map, Popup } from "maplibre-gl";
+import "maplibre-gl/dist/maplibre-gl.css";
 import { connectStream, type StreamEvent } from "@/lib/sse-client";
 import {
   addZoneSource,
