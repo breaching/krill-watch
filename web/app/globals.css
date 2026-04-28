@@ -89,6 +89,27 @@ body {
 .card:hover {
   border-color: rgba(255, 107, 61, 0.45);
 }
+/* Static cards (methodology, mission tiles, about): no orange hover affordance */
+.card-static:hover {
+  border-color: var(--color-border);
+}
+
+/* Acronym affordance: dotted underline + cursor:help; turns solid orange on
+   hover/focus to confirm the click goes to the glossary. */
+abbr.acronym {
+  border-bottom: 1px dotted color-mix(in srgb, var(--color-text-muted) 60%, transparent);
+  cursor: help;
+  text-decoration: none;
+}
+a.acronym {
+  text-decoration: none;
+  color: inherit;
+}
+a.acronym:hover abbr.acronym,
+a.acronym:focus-visible abbr.acronym {
+  border-bottom-color: var(--color-accent);
+  border-bottom-style: solid;
+}
 
 /* Heading display font */
 h1,

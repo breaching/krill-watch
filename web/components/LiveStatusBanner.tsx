@@ -1,11 +1,14 @@
 import { fetchLiveStats, watchUrl } from "@/lib/krill-watch";
 import { type Locale } from "@/lib/i18n";
+import { Acronym } from "@/components/Acronym";
+import { OfflineBanner } from "@/components/OfflineBanner";
 
-// Server component — silently renders nothing if KRILL_WATCH_API is unset
-// or unreachable. The dashboard can go down without taking the site with it.
+// Server component. When the OSINT API is unreachable we fall back to a
+// quiet "offline" pill rather than rendering nothing — the dashboard role
+// is upfront about what it sees and what it doesn't.
 export async function LiveStatusBanner({ locale }: { locale: Locale }) {
   const stats = await fetchLiveStats();
-  if (!stats) return null;
+  if (!stats) return <OfflineBanner locale={locale} />;
   const url = watchUrl();
 
   const critical = stats.by_severity.CRITICAL ?? 0;
@@ -19,7 +22,8 @@ export async function LiveStatusBanner({ locale }: { locale: Locale }) {
     ? {
         live: "EN DIRECT",
         tracked: "navires suivis",
-        inMpa: "dans des MPA",
+        inMpaPrefix: "dans des ",
+        inMpaSuffix: "",
         inBuffer: "dans une zone manchot",
         critical: "alertes CRITIQUES",
         suspicious: "alertes suspectes",
@@ -31,7 +35,8 @@ export async function LiveStatusBanner({ locale }: { locale: Locale }) {
     : {
         live: "LIVE",
         tracked: "vessels tracked",
-        inMpa: "in MPAs",
+        inMpaPrefix: "in ",
+        inMpaSuffix: "s",
         inBuffer: "in penguin buffer",
         critical: "CRITICAL alerts",
         suspicious: "suspicious alerts",
@@ -61,7 +66,17 @@ export async function LiveStatusBanner({ locale }: { locale: Locale }) {
         {critical > 0 && <Cell value={critical} label={labels.critical} tone="danger" />}
         {suspicious > 0 && <Cell value={suspicious} label={labels.suspicious} tone="warn" />}
         {watching > 0 && <Cell value={watching} label={labels.watch} tone="info" />}
-        <Cell value={stats.in_mpa} label={labels.inMpa} tone="danger" />
+        <Cell
+          value={stats.in_mpa}
+          label={
+            <>
+              {labels.inMpaPrefix}
+              <Acronym term="MPA" locale={locale}>MPA</Acronym>
+              {labels.inMpaSuffix}
+            </>
+          }
+          tone="danger"
+        />
         <Cell value={stats.in_penguin_buffer} label={labels.inBuffer} tone="warn" />
       </div>
       {ago && (
@@ -79,7 +94,7 @@ function Cell({
   tone,
 }: {
   value: number;
-  label: string;
+  label: React.ReactNode;
   tone: "info" | "warn" | "danger";
 }) {
   const color = {

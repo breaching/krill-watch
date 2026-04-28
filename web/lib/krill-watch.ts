@@ -94,6 +94,18 @@ export type VesselEvent = {
   payload: Record<string, unknown> | null;
 };
 
+export type Incident = {
+  id: string;
+  date: string;
+  vessel_slug: string | null;
+  incident_type: string;
+  title: string;
+  summary: string;
+  source_urls: string[];
+  confidence: "HIGH" | "MEDIUM" | "LOW" | string;
+  tags: string[];
+};
+
 export type VesselDetail = {
   summary: {
     slug: string;
@@ -109,7 +121,114 @@ export type VesselDetail = {
     friendly: boolean;
   };
   events: VesselEvent[];
+  incidents?: Incident[];
 };
+
+export type VesselSummary = {
+  slug: string;
+  name: string;
+  mmsi: string | null;
+  imo: string | null;
+  flag: string | null;
+  severity: string;
+  current_zones: string[];
+  last_position: { lat: number; lon: number; ts: string } | null;
+  last_seen: string | null;
+  friendly: boolean;
+};
+
+// Best-effort wrapper around /api/vessels — the dashboard returns either
+// a bare array or an envelope `{ vessels: [...] }` depending on backend
+// version. We accept both, drop anything malformed.
+export async function fetchVesselSummaries(): Promise<VesselSummary[]> {
+  const base = baseUrl();
+  if (!base) return [];
+  try {
+    const res = await fetch(`${base}/api/vessels`, {
+      next: { revalidate: 60, tags: ["krill-watch-vessels"] },
+      headers: { accept: "application/json" },
+    });
+    if (!res.ok) return [];
+    const raw = (await res.json()) as unknown;
+    const list = Array.isArray(raw)
+      ? raw
+      : Array.isArray((raw as { vessels?: unknown }).vessels)
+      ? ((raw as { vessels: unknown[] }).vessels)
+      : [];
+    return list.filter(
+      (v): v is VesselSummary =>
+        !!v && typeof v === "object" && typeof (v as VesselSummary).slug === "string",
+    );
+  } catch {
+    return [];
+  }
+}
+
+const SEVERITY_ORDER: Record<string, number> = {
+  CRITICAL: 0,
+  SUSPICIOUS: 1,
+  WATCH: 2,
+  NORMAL: 3,
+};
+
+// Excluded from "active alerts": NORMAL is fine, CPWF is the friendly campaign
+// vessel (never an alert), UNKNOWN means severity hasn't been computed yet.
+const NON_ALERT_SEVERITIES = new Set(["NORMAL", "CPWF", "UNKNOWN", ""]);
+
+export async function fetchTopAlerts(n: number): Promise<VesselSummary[]> {
+  const all = await fetchVesselSummaries();
+  return all
+    .filter((v) => v.severity && !NON_ALERT_SEVERITIES.has(v.severity) && !v.friendly)
+    .sort((a, b) => {
+      const ai = SEVERITY_ORDER[a.severity] ?? 99;
+      const bi = SEVERITY_ORDER[b.severity] ?? 99;
+      if (ai !== bi) return ai - bi;
+      // Tie-break: most recent last_seen first
+      const at = a.last_seen ? Date.parse(a.last_seen) : 0;
+      const bt = b.last_seen ? Date.parse(b.last_seen) : 0;
+      return bt - at;
+    })
+    .slice(0, n);
+}
+
+export type KrillWatchHealth = {
+  status: string;
+  ts: string;
+  version: string;
+  schema_version: number;
+  ais_stream: { configured: boolean };
+  gfw: {
+    snapshot_at: string | null;
+    next_refresh_at: string | null;
+    cache: {
+      has_api_key: boolean;
+      cache_only_mode: boolean;
+      entries: number;
+      newest_age_seconds: number | null;
+      stale_entries: number;
+    };
+  };
+  workers_disabled: boolean;
+};
+
+// Health check is short-lived: 30s revalidate so the freshness pill in the
+// footer reflects the current state of the OSINT box without polling.
+export async function fetchHealth(): Promise<KrillWatchHealth | null> {
+  const base = baseUrl();
+  if (!base) return null;
+  try {
+    const res = await fetch(`${base}/api/health`, {
+      next: { revalidate: 30, tags: ["krill-watch-health"] },
+      headers: { accept: "application/json" },
+    });
+    if (!res.ok) return null;
+    const json = (await res.json()) as KrillWatchHealth;
+    if (typeof json.status !== "string") return null;
+    return json;
+  } catch {
+    return null;
+  }
+}
 
 export async function fetchVesselDetail(slug: string): Promise<VesselDetail | null> {
   const base = baseUrl();
