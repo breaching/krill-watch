@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale, getDict, type Locale } from "@/lib/i18n";
-import { flagEmoji } from "@/lib/utils";
+import { Flag } from "@/components/Flag";
 import { fetchVesselDetail } from "@/lib/krill-watch";
 import { EventLogWithFilters } from "@/components/vessels/EventLogWithFilters";
 import { IncidentList } from "@/components/vessels/IncidentList";
@@ -71,11 +71,7 @@ export default async function VesselDetailPage({
       <header className="mt-6 flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-3 flex-wrap">
-            {flag && (
-              <span className="text-2xl" aria-hidden>
-                {flag === "CPWF" ? "🦐" : flagEmoji(flag)}
-              </span>
-            )}
+            {flag && <Flag code={flag} size="lg" />}
             <h1 className="text-3xl md:text-5xl font-bold tracking-tight">{name}</h1>
             {friendly && (
               <span className="tag tag-good text-xs">CPWF</span>
