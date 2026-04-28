@@ -3,8 +3,8 @@ id: P1-T07
 phase: 1
 wave: 3
 title: Layouts mobile responsive pour /live
-status: pending
-owner: ""
+status: in_progress
+owner: alpha
 depends_on: [P1-T05]
 parallelizable_with: [P1-T08]
 files_owned:
