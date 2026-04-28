@@ -87,7 +87,7 @@ export default async function HomePage({
           {t.home.timelineLead}
         </p>
         <ol className="relative border-l border-[color:var(--color-border)] pl-6 space-y-6">
-          {TIMELINE.map((event) => (
+          {TIMELINE.slice(0, 4).map((event) => (
             <li key={event.date}>
               <span
                 className="absolute -left-[5px] mt-2 w-2.5 h-2.5 rounded-full"
@@ -122,6 +122,16 @@ export default async function HomePage({
             </li>
           ))}
         </ol>
+        {TIMELINE.length > 4 && (
+          <Link
+            href={`/${typed}/learn`}
+            className="inline-block mt-6 text-sm font-mono uppercase tracking-wider text-[color:var(--color-accent)]/80 hover:text-[color:var(--color-accent)]"
+          >
+            {locale === "fr"
+              ? `Voir les ${TIMELINE.length - 4} autres événements →`
+              : `See ${TIMELINE.length - 4} more events →`}
+          </Link>
+        )}
       </section>
 
       {/* ACT CARDS */}
