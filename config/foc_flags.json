@@ -1,0 +1,53 @@
+{
+  "metadata": {
+    "source": "ITF (International Transport Workers' Federation) — Flags of Convenience list",
+    "source_url": "https://www.itfglobal.org/en/sector/seafarers/flags-of-convenience",
+    "fetched": "2026-04-28",
+    "next_review": "2027-04-28",
+    "purpose": "Used by transhipment_detector.py for the foc_flag signal (weight 0.05). Match is performed case-insensitively against either flag name (English) or ISO 3166-1 alpha-2 / alpha-3 code as reported by GFW vessel records.",
+    "notes": [
+      "Weight is intentionally low (0.05) because the majority of legitimate world reefers use FOC flags (Panama, Liberia, Bahamas dominate global tonnage). A higher weight would systematically false-positive.",
+      "Some entries are International Ship Registers (FIS, GIS, FAS) with no ISO2 — match by name only."
+    ]
+  },
+  "flags": [
+    {"name": "Antigua and Barbuda", "iso2": "AG", "iso3": "ATG"},
+    {"name": "Bahamas", "iso2": "BS", "iso3": "BHS"},
+    {"name": "Barbados", "iso2": "BB", "iso3": "BRB"},
+    {"name": "Belize", "iso2": "BZ", "iso3": "BLZ"},
+    {"name": "Bermuda", "iso2": "BM", "iso3": "BMU"},
+    {"name": "Bolivia", "iso2": "BO", "iso3": "BOL"},
+    {"name": "Cambodia", "iso2": "KH", "iso3": "KHM"},
+    {"name": "Cayman Islands", "iso2": "KY", "iso3": "CYM"},
+    {"name": "Comoros", "iso2": "KM", "iso3": "COM"},
+    {"name": "Curaçao", "iso2": "CW", "iso3": "CUW"},
+    {"name": "Cyprus", "iso2": "CY", "iso3": "CYP"},
+    {"name": "Equatorial Guinea", "iso2": "GQ", "iso3": "GNQ"},
+    {"name": "Faroe Islands (FAS)", "iso2": "FO", "iso3": "FRO"},
+    {"name": "French International Ship Register (FIS)", "iso2": null, "iso3": null},
+    {"name": "Georgia", "iso2": "GE", "iso3": "GEO"},
+    {"name": "German International Ship Register (GIS)", "iso2": null, "iso3": null},
+    {"name": "Gibraltar", "iso2": "GI", "iso3": "GIB"},
+    {"name": "Honduras", "iso2": "HN", "iso3": "HND"},
+    {"name": "Jamaica", "iso2": "JM", "iso3": "JAM"},
+    {"name": "Lebanon", "iso2": "LB", "iso3": "LBN"},
+    {"name": "Liberia", "iso2": "LR", "iso3": "LBR"},
+    {"name": "Madeira (MAR)", "iso2": null, "iso3": null},
+    {"name": "Malta", "iso2": "MT", "iso3": "MLT"},
+    {"name": "Marshall Islands", "iso2": "MH", "iso3": "MHL"},
+    {"name": "Mauritius", "iso2": "MU", "iso3": "MUS"},
+    {"name": "Moldova", "iso2": "MD", "iso3": "MDA"},
+    {"name": "Mongolia", "iso2": "MN", "iso3": "MNG"},
+    {"name": "Myanmar", "iso2": "MM", "iso3": "MMR"},
+    {"name": "North Korea", "iso2": "KP", "iso3": "PRK"},
+    {"name": "Palau", "iso2": "PW", "iso3": "PLW"},
+    {"name": "Panama", "iso2": "PA", "iso3": "PAN"},
+    {"name": "Sao Tome and Principe", "iso2": "ST", "iso3": "STP"},
+    {"name": "Sri Lanka", "iso2": "LK", "iso3": "LKA"},
+    {"name": "St Vincent and the Grenadines", "iso2": "VC", "iso3": "VCT"},
+    {"name": "Tanzania (Zanzibar)", "iso2": "TZ", "iso3": "TZA"},
+    {"name": "Togo", "iso2": "TG", "iso3": "TGO"},
+    {"name": "Tonga", "iso2": "TO", "iso3": "TON"},
+    {"name": "Vanuatu", "iso2": "VU", "iso3": "VUT"}
+  ]
+}
