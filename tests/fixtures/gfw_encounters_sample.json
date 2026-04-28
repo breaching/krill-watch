@@ -1,0 +1,64 @@
+{
+  "metadata": {
+    "purpose": "Synthetic + curated GFW encounter event fixtures used by tests/test_transhipment_detector.py. Mimics the v3 encounters dataset payload.",
+    "do_not_use_for_calibration": "These positions/timestamps are synthetic (rounded coords, mid-range timestamps) — they are not real-world calibration cases. Real calibration uses GFW Carrier Portal datasets."
+  },
+  "events": {
+    "outside_convention_area": {
+      "id": "test-outside-1",
+      "start": "2026-04-15T08:00:00Z",
+      "end": "2026-04-15T13:00:00Z",
+      "position": {"lat": 30.0, "lon": -40.0},
+      "encounter": {"encounteredVessel": {"name": "Tropical Reefer", "imo": "9999100", "flag": "Panama"}}
+    },
+    "short_encounter": {
+      "id": "test-short-1",
+      "start": "2026-04-15T08:00:00Z",
+      "end": "2026-04-15T08:45:00Z",
+      "position": {"lat": -62.5, "lon": -58.0},
+      "encounter": {"encounteredVessel": {"name": "Tukuma Arctica", "imo": "9822867", "flag": "NOR"}}
+    },
+    "aker_intra_fleet": {
+      "id": "test-aker-1",
+      "start": "2026-04-22T14:00:00Z",
+      "end": "2026-04-22T17:00:00Z",
+      "position": {"lat": -62.5, "lon": -58.0},
+      "encounter": {"encounteredVessel": {"name": "Tukuma Arctica", "imo": "9822867", "flag": "NOR"}}
+    },
+    "cobija_critical": {
+      "id": "test-cobija-1",
+      "start": "2026-04-19T08:00:00Z",
+      "end": "2026-04-19T15:30:00Z",
+      "position": {"lat": -57.0, "lon": -55.0},
+      "encounter": {"encounteredVessel": {"name": "Mystery Reefer", "imo": "9999991", "flag": "Panama"}}
+    },
+    "synthetic_critical_all_signals": {
+      "id": "test-all-signals-1",
+      "start": "2026-04-20T18:00:00Z",
+      "end": "2026-04-21T03:00:00Z",
+      "position": {"lat": -60.0, "lon": -55.0},
+      "encounter": {"encounteredVessel": {"name": "Bad Actor Reefer", "imo": "9999992", "flag": "Liberia"}}
+    },
+    "polar_night_june": {
+      "id": "test-polar-1",
+      "start": "2026-06-15T22:00:00Z",
+      "end": "2026-06-16T06:00:00Z",
+      "position": {"lat": -65.0, "lon": -58.0},
+      "encounter": {"encounteredVessel": {"name": "Winter Reefer", "imo": "9999993", "flag": "Liberia"}}
+    },
+    "foc_panama_only": {
+      "id": "test-foc-1",
+      "start": "2026-04-20T10:00:00Z",
+      "end": "2026-04-20T19:00:00Z",
+      "position": {"lat": -62.5, "lon": -58.0},
+      "encounter": {"encounteredVessel": {"name": "Generic Reefer", "imo": "1111111", "flag": "Panama"}}
+    },
+    "ais_gap_during_encounter": {
+      "id": "test-gap-1",
+      "start": "2026-04-23T10:00:00Z",
+      "end": "2026-04-23T17:00:00Z",
+      "position": {"lat": -62.5, "lon": -58.0},
+      "encounter": {"encounteredVessel": {"name": "Stealthy Reefer", "imo": "1111122", "flag": "NOR"}}
+    }
+  }
+}

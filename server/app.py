@@ -42,8 +42,18 @@ except ImportError:
     pass
 
 from src.ccamlr_scraper import CcamlrClosureFile, load_closures
+from src.gfw_client import GFWClient
 from src.gfw_client import cache_status as gfw_cache_status
 from src.incidents import IncidentTimeline, load_incidents
+from src.transhipment_detector import (
+    TIER_CRITICAL,
+    TIER_FLAGGED,
+    TranshipmentDetector,
+    score_fleet_window_async,
+)
+from src.transhipment_detector import (
+    summarise as transhipment_summarise,
+)
 from src.vessel_db import Fleet, load_fleet
 
 from .bus import EventBus
@@ -248,17 +258,143 @@ async def get_vessel(slug: str) -> dict[str, Any]:
     }
 
 
+def _resolve_track_window(
+    hours: int | None,
+    since_iso: str | None,
+    until_iso: str | None,
+) -> tuple[datetime, datetime]:
+    """Coalesce ``hours`` and explicit ISO range into a (since, until) pair.
+
+    Range inputs take precedence over ``hours``. ``until`` defaults to now.
+    Caps the total window at 90 days to bound DuckDB scan and JSON payload.
+    """
+    now = datetime.now(UTC)
+    if since_iso:
+        try:
+            since = datetime.fromisoformat(since_iso.replace("Z", "+00:00"))
+            if since.tzinfo is None:
+                since = since.replace(tzinfo=UTC)
+        except ValueError as exc:
+            raise HTTPException(422, f"invalid 'since': {exc}") from exc
+        if until_iso:
+            try:
+                until = datetime.fromisoformat(until_iso.replace("Z", "+00:00"))
+                if until.tzinfo is None:
+                    until = until.replace(tzinfo=UTC)
+            except ValueError as exc:
+                raise HTTPException(422, f"invalid 'until': {exc}") from exc
+        else:
+            until = now
+        if since >= until:
+            raise HTTPException(422, "'since' must be earlier than 'until'")
+        if (until - since).days > 90:
+            raise HTTPException(422, "window exceeds 90-day cap")
+        return since, until
+    # Fallback: hours-based window (24h default if neither provided).
+    h = hours if hours is not None else 24
+    return now - timedelta(hours=h), now
+
+
 @app.get("/api/vessels/{slug}/track")
-async def get_track(slug: str, hours: int = Query(24, ge=1, le=720)) -> dict[str, Any]:
+async def get_track(
+    slug: str,
+    hours: int | None = Query(None, ge=1, le=2160, description="window length in hours (legacy)"),
+    since: str | None = Query(None, description="ISO 8601 datetime — start of window"),
+    until: str | None = Query(None, description="ISO 8601 datetime — end of window (default now)"),
+    max_points: int = Query(5000, ge=100, le=50000, description="decimation cap"),
+) -> dict[str, Any]:
+    """AIS track for one vessel.
+
+    Backward-compatible: ``?hours=24`` keeps working. New range mode accepts
+    ``?since=ISO&until=ISO`` (ISO 8601) up to a 90-day cap. When the result
+    exceeds ``max_points``, uniform-stride decimation is applied and
+    ``decimated: true`` is returned alongside ``raw_count``.
+    """
+    from .decimation import decimate
+
     fleet: Fleet = app.state.fleet
     store: Store = app.state.store
     vessel = next((v for v in fleet.vessels if _slug(v.name) == slug), None)
     if not vessel:
         raise HTTPException(404, f"Unknown vessel slug: {slug}")
+    since_dt, until_dt = _resolve_track_window(hours, since, until)
     if not vessel.mmsi:
-        return {"slug": slug, "points": []}
-    since = datetime.now(UTC) - timedelta(hours=hours)
-    return {"slug": slug, "points": store.track(vessel.mmsi, since)}
+        return {
+            "slug": slug,
+            "since": since_dt.isoformat(),
+            "until": until_dt.isoformat(),
+            "points": [],
+            "decimated": False,
+            "raw_count": 0,
+        }
+    raw_points = store.track_range(vessel.mmsi, since_dt, until_dt)
+    points, decimated = decimate(raw_points, max_points=max_points)
+    return {
+        "slug": slug,
+        "since": since_dt.isoformat(),
+        "until": until_dt.isoformat(),
+        "points": points,
+        "decimated": decimated,
+        "raw_count": len(raw_points),
+    }
+
+
+@app.get("/api/vessels/{slug}/timeline")
+async def get_vessel_timeline(
+    slug: str,
+    hours: int | None = Query(None, ge=1, le=2160),
+    since: str | None = Query(None),
+    until: str | None = Query(None),
+    max_points: int = Query(5000, ge=100, le=50000),
+) -> dict[str, Any]:
+    """Aggregated payload for the vessel-detail map: positions + events.
+
+    Returns one JSON envelope so the frontend issues a single request when
+    rendering a vessel's track + event markers in the same window.
+    """
+    from .decimation import decimate
+
+    fleet: Fleet = app.state.fleet
+    store: Store = app.state.store
+    vessel = next((v for v in fleet.vessels if _slug(v.name) == slug), None)
+    if not vessel:
+        raise HTTPException(404, f"Unknown vessel slug: {slug}")
+    since_dt, until_dt = _resolve_track_window(hours, since, until)
+
+    raw_points = store.track_range(vessel.mmsi, since_dt, until_dt) if vessel.mmsi else []
+    points, decimated = decimate(raw_points, max_points=max_points)
+
+    # The store keeps events on the slug (vessel_slug column). recent_events
+    # sorts DESC; we filter to the requested window after the fact rather
+    # than threading another store helper. Window <= 90d so payload is small.
+    all_events = store.recent_events(vessel_slug=slug, limit=2000)
+    events_in_window: list[dict[str, Any]] = []
+    for ev in all_events:
+        ts = ev.get("ts")
+        try:
+            ts_dt = datetime.fromisoformat(str(ts).replace("Z", "+00:00")) if ts else None
+        except ValueError:
+            ts_dt = None
+        if ts_dt and ts_dt.tzinfo is None:
+            ts_dt = ts_dt.replace(tzinfo=UTC)
+        if ts_dt and since_dt <= ts_dt <= until_dt:
+            events_in_window.append(ev)
+    events_in_window.sort(key=lambda e: str(e.get("ts") or ""))
+
+    return {
+        "slug": slug,
+        "vessel_name": vessel.name,
+        "mmsi": vessel.mmsi,
+        "imo": vessel.imo,
+        "flag": vessel.flag,
+        "since": since_dt.isoformat(),
+        "until": until_dt.isoformat(),
+        "positions": points,
+        "events": events_in_window,
+        "decimated": decimated,
+        "raw_count": len(raw_points),
+        "generated_at": datetime.now(UTC).isoformat(),
+    }
 
 
 @app.get("/api/positions/live")
@@ -305,7 +441,6 @@ async def positions_in_zone(
     fleet_mmsis: set[str] = {v.mmsi for v in fleet.vessels if v.mmsi}
     since = datetime.now(UTC) - timedelta(hours=hours)
 
-    # Map zone param to the zone id stored in the index
     zone_id_map = {
         "convention_area": "CCAMLR-AREA",
         "ccamlr_area": "CCAMLR-AREA",
@@ -313,8 +448,6 @@ async def positions_in_zone(
         "mpa_soiss": "MPA-SOISS",
     }
     target_zone_id = zone_id_map.get(zone.lower(), zone)
-
-    # Look up the target zone polygon
     target_zone = next((z for z in zones.zones if z.id == target_zone_id), None)
 
     all_positions = store.latest_positions(since=since)
@@ -436,6 +569,68 @@ async def stats() -> dict[str, Any]:
         "ownership_pending": ownership_pending,
         "last_position_seen_at": last_seen,
         "gfw_snapshot_at": gen_at.isoformat() if gen_at else None,
+        "generated_at": datetime.now(UTC).isoformat(),
+    }
+
+
+@app.get("/api/transhipments")
+async def transhipments(
+    days: int = Query(7, ge=1, le=90, description="lookback window in days"),
+    tier: str | None = Query(
+        None,
+        pattern="^(NORMAL|FLAGGED|CRITICAL)$",
+        description="optional tier filter",
+    ),
+    subarea: str | None = Query(
+        None,
+        description="optional CCAMLR subarea filter (e.g. '48.1')",
+    ),
+) -> dict[str, Any]:
+    """Run the transhipment detector live over the krill fleet.
+
+    Mirrors the CLI ``--mode transhipment-review`` but returns JSON for the
+    investigator UI. Underlying GFW fetches are cached by GFWClient (TTL set
+    by ``CACHE_TTL_SECONDS`` env, default 6h), so repeated calls within the
+    TTL are fast.
+    """
+    fleet: Fleet = app.state.fleet
+    until = datetime.now(UTC)
+    since = until - timedelta(days=days)
+
+    # Lazy-init the detector once per app process; it's stateless besides
+    # config files loaded on construction.
+    detector = getattr(app.state, "transhipment_detector", None)
+    if detector is None:
+        from server.zones import ZoneIndex
+        detector = TranshipmentDetector(zones=ZoneIndex())
+        app.state.transhipment_detector = detector
+
+    async with GFWClient(cache_ttl_seconds=int(os.getenv("CACHE_TTL_SECONDS", "21600"))) as client:
+        scored = await score_fleet_window_async(
+            detector,
+            fleet.vessels,
+            search_vessel=client.search_vessel,
+            get_encounters=client.get_encounters,
+            get_ais_gaps=client.get_ais_gaps,
+            since=since,
+            until=until,
+        )
+
+    # Apply optional client-side filters before serialisation.
+    filtered = scored
+    if tier:
+        filtered = [s for s in filtered if s.tier == tier]
+    if subarea:
+        filtered = [s for s in filtered if s.subarea == subarea]
+
+    return {
+        "since": since.isoformat(),
+        "until": until.isoformat(),
+        "days": days,
+        "filters": {"tier": tier, "subarea": subarea},
+        "summary": transhipment_summarise(scored),
+        "encounters": [s.to_dict() for s in filtered],
+        "thresholds": {"flagged": TIER_FLAGGED, "critical": TIER_CRITICAL},
         "generated_at": datetime.now(UTC).isoformat(),
     }
 

@@ -13,61 +13,10 @@
     "notes": [
       "Lists are intentionally small and curated to avoid false positives.",
       "Match logic favours IMO > MMSI > flag+operator > exact vessel name. We never fuzzy-match on operator names alone — that produces too many false positives.",
-      "If a krill-watch vessel matches one of these lists, severity is forced to SUSPICIOUS or CRITICAL and an alert is surfaced in the UI."
+      "If a krill-watch vessel matches one of these lists, severity is forced to SUSPICIOUS or CRITICAL and an alert is surfaced in the UI.",
+      "The CCAMLR-IUU NCP list previously embedded here under key 'ccamlr_iuu' has been migrated to its own canonical file: config/ccamlr_iuu_vessels.json (since 2026-04-28). src/watchlist.py loads it from there."
     ]
   },
-  "ccamlr_iuu": [
-    {
-      "name": "ASIAN WARRIOR",
-      "aliases": ["KUNLUN", "TAISHAN", "DORITA", "BAVARO"],
-      "imo": "9042001",
-      "flag_history": ["EQG", "TZA", "KIR", "IDN"],
-      "list": "CCAMLR-NCP-IUU",
-      "listed_since": "2003-11",
-      "reason": "Repeatedly seen taking toothfish in Subarea 88.1 / 48.3 with switched-off AIS."
-    },
-    {
-      "name": "STS-50",
-      "aliases": ["AYDA", "ANDREY DOLGOV", "STD No. 2", "SEA BREEZ", "AURORA"],
-      "imo": "8514772",
-      "flag_history": ["TGO", "RUS", "CMR", "BLZ", "NAM"],
-      "list": "CCAMLR-NCP-IUU",
-      "listed_since": "2017-10",
-      "reason": "Multi-flag history, illegal toothfish operations."
-    },
-    {
-      "name": "ULIANA",
-      "aliases": [],
-      "imo": "8607890",
-      "flag_history": ["TGO"],
-      "list": "CCAMLR-NCP-IUU",
-      "listed_since": "2018-10"
-    },
-    {
-      "name": "PERLON",
-      "aliases": ["TCHING YE No. 6", "RAY", "KILY"],
-      "imo": "8721595",
-      "flag_history": ["EQG", "KOR"],
-      "list": "CCAMLR-NCP-IUU",
-      "listed_since": "2003-11"
-    },
-    {
-      "name": "TIANTAI",
-      "aliases": [],
-      "imo": "9505994",
-      "flag_history": ["KIR"],
-      "list": "CCAMLR-NCP-IUU",
-      "listed_since": "2014-10"
-    },
-    {
-      "name": "ARSENAL",
-      "aliases": [],
-      "imo": null,
-      "flag_history": ["TGO"],
-      "list": "CCAMLR-NCP-IUU",
-      "listed_since": "2024-10"
-    }
-  ],
   "ofac_sdn_marine": [
     {
       "name": "EXAMPLE_MARITIME_OPERATOR",
