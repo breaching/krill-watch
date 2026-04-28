@@ -1,13 +1,11 @@
 import { fetchLiveStats, watchUrl } from "@/lib/krill-watch";
-import { getDict, type Locale } from "@/lib/i18n";
+import { type Locale } from "@/lib/i18n";
 
 // Server component — silently renders nothing if KRILL_WATCH_API is unset
-// or unreachable. The OSINT box can go down without taking the campaign
-// site with it.
+// or unreachable. The dashboard can go down without taking the site with it.
 export async function LiveStatusBanner({ locale }: { locale: Locale }) {
   const stats = await fetchLiveStats();
   if (!stats) return null;
-  const t = getDict(locale);
   const url = watchUrl();
 
   const critical = stats.by_severity.CRITICAL ?? 0;
