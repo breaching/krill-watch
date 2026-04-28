@@ -3,8 +3,8 @@ id: P2-T07
 phase: 2
 wave: 2
 title: Glossaire enrichi (dark fleet, FOC, transhipment…)
-status: pending
-owner: ""
+status: in_progress
+owner: alpha
 depends_on: []
 parallelizable_with: [P2-T04, P2-T06]
 files_owned:
