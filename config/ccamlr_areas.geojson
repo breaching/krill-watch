@@ -2280,6 +2280,191 @@
           ]
         ]
       }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "GMR-GALAPAGOS",
+        "name": "Gal\u00e1pagos Marine Reserve (incl. Hermandad)",
+        "description": "Combined GMR (1998) + Hermandad Reserve (2022). Foreign-flag commercial fishing prohibited. Simplified bounding box \u2014 operator should refine with the official UNESCO polygon.",
+        "category": "marine_reserve",
+        "legal_basis": "Ecuador Decree 14-3-1998; Decree 319 (Hermandad, 14-1-2022)"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -92.5,
+              2.5
+            ],
+            [
+              -88.0,
+              2.5
+            ],
+            [
+              -88.0,
+              -2.5
+            ],
+            [
+              -92.5,
+              -2.5
+            ],
+            [
+              -92.5,
+              2.5
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "EEZ-GALAPAGOS-BUFFER",
+        "name": "Gal\u00e1pagos EEZ buffer (Ecuador 200 nm)",
+        "description": "Ecuador 200-nm EEZ around Gal\u00e1pagos \u2014 Chinese DWF squid-jigger fleet repeatedly congregates at this boundary. Simplified bounding box.",
+        "category": "eez_buffer",
+        "legal_basis": "UNCLOS Art. 57"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -95.0,
+              5.0
+            ],
+            [
+              -85.0,
+              5.0
+            ],
+            [
+              -85.0,
+              -5.0
+            ],
+            [
+              -95.0,
+              -5.0
+            ],
+            [
+              -95.0,
+              5.0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "EEZ-SENEGAL",
+        "name": "Senegal EEZ (200 nm)",
+        "description": "Senegal Exclusive Economic Zone. Chinese + Russian DWF over-fishing has collapsed local artisanal fisheries (EJF, Greenpeace reporting). Simplified bounding box.",
+        "category": "eez",
+        "legal_basis": "UNCLOS Art. 57"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -21.0,
+              17.0
+            ],
+            [
+              -15.0,
+              17.0
+            ],
+            [
+              -15.0,
+              12.0
+            ],
+            [
+              -21.0,
+              12.0
+            ],
+            [
+              -21.0,
+              17.0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "EEZ-MAURITANIA",
+        "name": "Mauritania EEZ (200 nm)",
+        "description": "Mauritania EEZ. One of the most over-fished stretches of West Africa. Simplified bounding box.",
+        "category": "eez",
+        "legal_basis": "UNCLOS Art. 57"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -21.0,
+              21.0
+            ],
+            [
+              -15.0,
+              21.0
+            ],
+            [
+              -15.0,
+              16.0
+            ],
+            [
+              -21.0,
+              16.0
+            ],
+            [
+              -21.0,
+              21.0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "EEZ-GUINEA",
+        "name": "Guinea EEZ (200 nm)",
+        "description": "Guinea EEZ. Documented IUU activity by Chinese trawler fleet. Simplified bounding box.",
+        "category": "eez",
+        "legal_basis": "UNCLOS Art. 57"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -18.0,
+              12.0
+            ],
+            [
+              -13.0,
+              12.0
+            ],
+            [
+              -13.0,
+              9.0
+            ],
+            [
+              -18.0,
+              9.0
+            ],
+            [
+              -18.0,
+              12.0
+            ]
+          ]
+        ]
+      }
     }
   ]
 }
