@@ -1,0 +1,6 @@
+{
+  "_note": "P2-T03 i18n strings live inline in web/components/timeline/TimelineScrubber.tsx (locale dispatch in STRINGS map). Move into this file under timeline.scrubber.* when the JSON i18n loader lands.",
+  "timeline": {
+    "scrubber": {}
+  }
+}
