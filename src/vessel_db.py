@@ -13,10 +13,18 @@ from typing import Literal
 from pydantic import BaseModel, Field, field_validator
 
 VesselStatus = Literal["active", "verify", "placeholder", "friendly"]
+VesselMission = Literal["krill", "whaling", "iuu_fishing"]
 
 
 class Vessel(BaseModel):
-    """A single krill-fishery vessel record."""
+    """A single tracked vessel record.
+
+    The ``mission`` tag is what distinguishes which CPWF campaign this vessel
+    belongs to. Default ``krill`` keeps the original krill-fishery semantics;
+    ``whaling`` covers Japanese / Icelandic / Norwegian factory whalers and
+    chasers; ``iuu_fishing`` covers Chinese super-trawlers in West Africa /
+    Galápagos and other IUU campaigns.
+    """
 
     name: str
     imo: str | None = None
@@ -28,6 +36,7 @@ class Vessel(BaseModel):
     built: int | None = None
     vessel_type: str | None = None
     status: VesselStatus = "active"
+    mission: VesselMission = "krill"
     friendly: bool = False
     notes: str | None = None
 

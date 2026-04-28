@@ -188,8 +188,51 @@
       "built": null,
       "vessel_type": "Direct-action campaign vessel",
       "status": "friendly",
+      "mission": "krill",
       "friendly": true,
       "notes": "CPWF campaign vessel (St Kitts and Nevis flag). Struck Antarctic Sea on 31 March 2026. Tracked separately on the dashboard."
+    },
+    {
+      "name": "Kangei Maru",
+      "imo": null,
+      "mmsi": null,
+      "flag": "JPN",
+      "operator": "Kyodo Senpaku Kaisha",
+      "registered_owner": "Kyodo Senpaku Kaisha",
+      "length_m": 113,
+      "built": 2024,
+      "vessel_type": "Factory whaler / processor",
+      "status": "verify",
+      "mission": "whaling",
+      "notes": "Replacement for the retired Nisshin Maru. Launched May 2024 in Shimonoseki by Kyodo Senpaku. Capable of catching and processing fin whales. IMO and MMSI are PENDING — operator must populate from MarineTraffic / Equasis before deployment. Tracked because Japan resumed commercial whaling in 2019 after withdrawing from the IWC; the IWC sanctuaries (Indian Ocean / Southern Ocean) are still recognised internationally and any incursion is the headline signal for this campaign."
+    },
+    {
+      "name": "Hvalur 8",
+      "imo": null,
+      "mmsi": null,
+      "flag": "ISL",
+      "operator": "Hvalur hf",
+      "registered_owner": "Hvalur hf",
+      "length_m": null,
+      "built": null,
+      "vessel_type": "Whale catcher",
+      "status": "verify",
+      "mission": "whaling",
+      "notes": "Icelandic fin-whaling catcher operating June-September from Hvalfjörður. IMO and MMSI PENDING — operator must populate from MarineTraffic / Equasis before deployment. Iceland is one of three nations still conducting commercial whaling outside the IWC moratorium."
+    },
+    {
+      "name": "Hvalur 9",
+      "imo": null,
+      "mmsi": null,
+      "flag": "ISL",
+      "operator": "Hvalur hf",
+      "registered_owner": "Hvalur hf",
+      "length_m": null,
+      "built": null,
+      "vessel_type": "Whale catcher",
+      "status": "verify",
+      "mission": "whaling",
+      "notes": "Sister vessel to Hvalur 8. Same season and operational pattern. IMO and MMSI PENDING."
     }
   ]
 }
