@@ -28,6 +28,9 @@ export type Dict = {
     embedBody: string;
     embedCta: string;
     fleetHeading: string;
+    missionKrill: string;
+    missionWhaling: string;
+    missionIuuFishing: string;
   };
   vesselDetail: {
     backLink: string;
@@ -73,13 +76,16 @@ const FR: Dict = {
       "krill-watch est conçu pour les analystes : ONG de conservation, secrétariat CCAMLR, journalistes d'investigation. La même logique tourne en serveur cloud léger ou hors-ligne sur Raspberry Pi + RTL-SDR pour la capture RF AIS directe depuis un navire de campagne en mer. Code source GPL-3, données et calibration auditables.",
   },
   vessels: {
-    title: "Flotte krill antarctique",
-    lead: "Chaque navire industriel actuellement licencié à pêcher le krill antarctique sous CCAMLR. Le statut, les zones et les positions live sont fournis par le service OSINT companion krill-watch.",
+    title: "Navires suivis",
+    lead: "Chaque navire industriel suivi par krill-watch dans le cadre des campagnes CPWF. Le statut, les zones et les positions live sont fournis par le service OSINT companion.",
     embedTitle: "Tracker live",
     embedBody:
       "La carte interactive ci-dessus est alimentée par krill-watch. Cliquez sur un navire pour son suivi détaillé, son journal d'événements et ses signalements de zone.",
     embedCta: "Ouvrir le tracker complet →",
     fleetHeading: "Navires suivis",
+    missionKrill: "Pêche au krill (CCAMLR)",
+    missionWhaling: "Chasse à la baleine (sanctuaires CBI)",
+    missionIuuFishing: "Pêche INN",
   },
   vesselDetail: {
     backLink: "← Retour à la flotte",
@@ -126,13 +132,16 @@ const EN: Dict = {
       "krill-watch is built for analysts: conservation NGOs, the CCAMLR secretariat, investigative journalists. The same logic runs on a lightweight cloud VM or offline on a Raspberry Pi + RTL-SDR for direct RF AIS capture from a campaign vessel at sea. GPL-3 source, auditable data and calibration.",
   },
   vessels: {
-    title: "Antarctic krill fleet",
-    lead: "Every industrial vessel currently licensed under CCAMLR to fish for Antarctic krill. Status, zones and live positions are provided by the companion krill-watch OSINT service.",
+    title: "Tracked vessels",
+    lead: "Every industrial vessel currently tracked by krill-watch across CPWF campaigns. Status, zones and live positions are provided by the companion OSINT service.",
     embedTitle: "Live tracker",
     embedBody:
       "The interactive map above is powered by krill-watch. Click any vessel for its detailed track, event log and zone alerts.",
     embedCta: "Open the full tracker →",
     fleetHeading: "Tracked vessels",
+    missionKrill: "Krill fishing (CCAMLR)",
+    missionWhaling: "Commercial whaling (IWC sanctuaries)",
+    missionIuuFishing: "IUU fishing",
   },
   vesselDetail: {
     backLink: "← Back to fleet",

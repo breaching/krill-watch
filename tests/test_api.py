@@ -63,6 +63,19 @@ def test_vessels_lists_full_fleet(client: TestClient) -> None:
         assert "name" in v and "slug" in v
         assert "severity" in v
         assert "current_zones" in v
+        assert "mission" in v
+
+
+def test_vessels_includes_whaling_mission(client: TestClient) -> None:
+    """Sibling missions (e.g. Kangei Maru / Hvalur) are exposed alongside krill."""
+    r = client.get("/api/vessels")
+    body = r.json()
+    by_mission: dict[str, list[str]] = {}
+    for v in body["vessels"]:
+        by_mission.setdefault(v["mission"], []).append(v["name"])
+    assert "krill" in by_mission, "Krill mission must be present"
+    assert "whaling" in by_mission, "Whaling mission must be present (Kangei Maru / Hvalur)"
+    assert "Kangei Maru" in by_mission["whaling"]
 
 
 def test_vessel_detail_has_summary_and_events(client: TestClient) -> None:

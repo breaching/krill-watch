@@ -98,6 +98,7 @@ def _vessel_summary(vessel, status: dict[str, Any] | None) -> dict[str, Any]:
         "registered_owner": vessel.registered_owner,
         "ownership_pending": vessel.ownership_pending,
         "vessel_type": vessel.vessel_type,
+        "mission": vessel.mission,
         "friendly": bool(vessel.friendly),
         "severity": (status or {}).get("severity") or ("CPWF" if vessel.friendly else "UNKNOWN"),
         "current_zones": (status or {}).get("current_zones") or [],
