@@ -9,8 +9,10 @@ Endpoints
 ``GET  /api/vessels/{slug}/track``         — recent AIS track points.
 ``GET  /api/positions/live``               — latest position per MMSI.
 ``GET  /api/events``                       — vessel status-change log.
-``GET  /``                                 — serves the SPA (index.html).
-``GET  /assets/*``                         — static frontend assets.
+``GET  /``                                 — 302 redirect to ``WEB_BASE_URL``
+                                              (or ``/docs`` when unset). The
+                                              Next.js cockpit at ``web/`` is
+                                              the canonical UI.
 
 The app spawns two background tasks on startup:
     * AISStream WebSocket subscriber  (live positions)
@@ -32,8 +34,7 @@ from typing import Any
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
-from fastapi.staticfiles import StaticFiles
+from fastapi.responses import JSONResponse, RedirectResponse, StreamingResponse
 
 try:  # python-dotenv is optional in production but very nice in dev.
     from dotenv import load_dotenv
@@ -68,7 +69,6 @@ logging.basicConfig(
 )
 
 ROOT = Path(__file__).resolve().parent.parent
-FRONTEND_DIR = ROOT / "frontend"
 ZONES_PATH = ROOT / "config" / "ccamlr_areas.geojson"
 FLEET_PATH = ROOT / "config" / "krill_fleet.json"
 INCIDENTS_PATH = ROOT / "config" / "incidents.json"
@@ -725,26 +725,13 @@ async def stream(request: Request) -> StreamingResponse:
     )
 
 
-# ---------- Static frontend ---------------------------------------------
+# ---------- Root redirect ------------------------------------------------
+# The Next.js cockpit at WEB_BASE_URL is now the canonical UI. The FastAPI
+# service stays headless (only /api/* + /docs). Hitting / forwards there
+# in dev, falls back to the OpenAPI page when WEB_BASE_URL is unset.
 
 
-if (FRONTEND_DIR / "assets").exists():
-    app.mount("/assets", StaticFiles(directory=FRONTEND_DIR / "assets"), name="assets")
-
-
-@app.get("/")
-async def index() -> FileResponse:
-    index_html = FRONTEND_DIR / "index.html"
-    if not index_html.exists():
-        raise HTTPException(503, "Frontend not built — see frontend/index.html")
-    return FileResponse(index_html)
-
-
-@app.get("/style.css")
-async def style() -> FileResponse:
-    return FileResponse(FRONTEND_DIR / "style.css")
-
-
-@app.get("/app.js")
-async def appjs() -> FileResponse:
-    return FileResponse(FRONTEND_DIR / "app.js")
+@app.get("/", include_in_schema=False)
+async def root_redirect() -> RedirectResponse:
+    target = os.getenv("WEB_BASE_URL", "").strip().rstrip("/") or "/docs"
+    return RedirectResponse(url=target, status_code=302)

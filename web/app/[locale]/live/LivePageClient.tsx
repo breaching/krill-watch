@@ -6,6 +6,10 @@ import { LiveTrackerMap, type LiveFleetVessel } from "@/components/map/LiveTrack
 import { FleetSidebar } from "@/components/live/FleetSidebar";
 import { VesselDrawer } from "@/components/live/VesselDrawer";
 import {
+  LiveMobileLayout,
+  LiveLayoutSwitch,
+} from "@/components/live/LiveMobileLayout";
+import {
   liveStateToUrl,
   readLiveState,
   type LayerVisibility,
@@ -138,7 +142,7 @@ export function LivePageClient({
     setVessels(fleet.map(toVesselSummary));
   }, [fleet]);
 
-  return (
+  const desktop = (
     <div className="fixed inset-0 top-[var(--nav-height,56px)] flex bg-[color:var(--color-bg)]">
       <div className="hidden md:block shrink-0 h-full overflow-hidden border-r border-[color:var(--color-border)]">
         <FleetSidebar
@@ -177,6 +181,21 @@ export function LivePageClient({
       />
     </div>
   );
+
+  const mobile = (
+    <LiveMobileLayout
+      vessels={vessels}
+      initialFleet={initialFleet}
+      selectedSlug={state.selectedSlug}
+      onSelect={handleSelect}
+      layers={state.layers}
+      onLayerChange={handleLayerChange}
+      apiBase={apiBase}
+      locale={locale}
+    />
+  );
+
+  return <LiveLayoutSwitch desktop={desktop} mobile={mobile} />;
 }
 
 export default LivePageClient;
