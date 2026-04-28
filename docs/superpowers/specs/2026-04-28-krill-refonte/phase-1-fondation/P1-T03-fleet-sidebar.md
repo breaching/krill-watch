@@ -3,7 +3,7 @@ id: P1-T03
 phase: 1
 wave: 1
 title: FleetSidebar — filtres + recherche + liste fleet
-status: in_progress
+status: completed
 owner: beta
 depends_on: [P1-T01]
 parallelizable_with: [P1-T02, P1-T04]
