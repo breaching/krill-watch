@@ -3,8 +3,8 @@ id: P1-T02
 phase: 1
 wave: 1
 title: Migration map tracker → composant React LiveTrackerMap
-status: pending
-owner: ""
+status: in_progress
+owner: delta
 depends_on: [P1-T01]
 parallelizable_with: [P1-T03, P1-T04]
 files_owned:
