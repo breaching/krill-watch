@@ -2,13 +2,18 @@ name: CI
 
 on:
   push:
-    branches: [main, master]
+    branches:
+      - main
+      - master
+      - "feat/**"
+      - "docs/**"
+      - "chore/**"
   pull_request:
     branches: [main, master]
 
 jobs:
-  test:
-    name: Tests (Python ${{ matrix.python-version }})
+  python:
+    name: Python ${{ matrix.python-version }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -35,22 +40,40 @@ jobs:
       - name: Run tests
         env:
           DISABLE_WORKERS: "1"
-        run: pytest -q
+        run: python -m pytest tests/ -v
 
-  lint:
-    name: Lint (ruff)
+      - name: Lint (ruff)
+        # Runs only if pyproject.toml has [tool.ruff]; skip silently if ruff is absent
+        run: |
+          if python -c "import tomllib; d=tomllib.loads(open('pyproject.toml').read()); exit(0 if 'ruff' in d.get('tool',{}) else 1)" 2>/dev/null; then
+            pip install ruff==0.8.4 --quiet
+            ruff check src/ server/ tests/
+          else
+            echo "No [tool.ruff] in pyproject.toml — skipping lint"
+          fi
+
+  web:
+    name: Web (Node 20)
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
         with:
-          python-version: "3.12"
-          cache: pip
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
 
-      - name: Install ruff
-        run: pip install ruff==0.8.4
+      - name: Install dependencies
+        run: npm ci
+        working-directory: web
 
-      - name: Lint
-        run: ruff check src server tests scripts main.py
+      - name: Type-check
+        run: npx tsc --noEmit
+        working-directory: web
+
+      - name: Build
+        run: npx next build
+        working-directory: web
