@@ -141,7 +141,7 @@ async def send_live_alert(
 
     key = (event.get("vessel_slug", ""), event.get("zone_id", "") or "", kind)
     now = time.monotonic()
-    last = _LAST_FIRED.get(key, 0.0)
+    last = _LAST_FIRED.get(key, float("-inf"))
     if now - last < COOLDOWN_S:
         logger.debug("notifier cooldown skip for %s", key)
         return False
