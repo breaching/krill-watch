@@ -3,7 +3,7 @@ id: P2-T06
 phase: 2
 wave: 2
 title: Contenu éditorial 4 campagnes FR + EN
-status: in_progress
+status: completed
 owner: alpha
 depends_on: [P2-T05]
 parallelizable_with: [P2-T04, P2-T07]
