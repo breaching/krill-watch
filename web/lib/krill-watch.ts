@@ -45,3 +45,36 @@ export async function fetchLiveStats(): Promise<KrillWatchStats | null> {
 export function watchUrl(): string {
   return baseUrl() ?? "https://github.com/dubusalexispro/krill-watch";
 }
+
+export function apiBaseUrl(): string | null {
+  return baseUrl();
+}
+
+export type LivePosition = {
+  mmsi: string;
+  ts: string | null;
+  lat: number | null;
+  lon: number | null;
+  sog_knots: number | null;
+  cog_deg: number | null;
+  name?: string;
+  slug?: string;
+  flag?: string;
+  friendly?: boolean;
+};
+
+export async function fetchLivePositions(): Promise<LivePosition[]> {
+  const base = baseUrl();
+  if (!base) return [];
+  try {
+    const res = await fetch(`${base}/api/positions/live?hours=24`, {
+      next: { revalidate: 60, tags: ["krill-watch-positions"] },
+      headers: { accept: "application/json" },
+    });
+    if (!res.ok) return [];
+    const data = (await res.json()) as { positions: LivePosition[] };
+    return data.positions ?? [];
+  } catch {
+    return [];
+  }
+}

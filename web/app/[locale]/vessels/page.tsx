@@ -1,9 +1,11 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { VESSELS } from "@/data/vessels";
 import { isLocale, getDict, localized, type Locale } from "@/lib/i18n";
 import { flagEmoji } from "@/lib/utils";
 import { LiveStatusBanner } from "@/components/LiveStatusBanner";
-import { watchUrl } from "@/lib/krill-watch";
+import { watchUrl, fetchLivePositions, apiBaseUrl } from "@/lib/krill-watch";
+import { VesselsMapClient } from "@/components/map/VesselsMapClient";
 
 export default async function VesselsPage({
   params,
@@ -15,12 +17,24 @@ export default async function VesselsPage({
   const typed: Locale = locale;
   const t = getDict(typed).vessels;
 
+  const [livePositions] = await Promise.all([fetchLivePositions()]);
+  const base = apiBaseUrl();
+
   return (
     <section className="px-5 py-16 max-w-5xl mx-auto">
       <h1 className="text-3xl md:text-5xl font-bold">{t.title}</h1>
       <p className="text-[color:var(--color-text-muted)] mt-3 max-w-3xl">{t.lead}</p>
 
       <LiveStatusBanner locale={typed} />
+
+      {/* Fleet map with ambient traffic toggle */}
+      <Suspense fallback={<div className="mt-6 h-[480px] rounded-xl bg-[color:var(--color-surface)] border border-[color:var(--color-border)] animate-pulse" />}>
+        <VesselsMapClient
+          fleet={livePositions}
+          apiBase={base}
+          locale={typed}
+        />
+      </Suspense>
 
       <div className="card p-6 mt-10 bg-gradient-to-br from-[color:var(--color-info)]/10 to-transparent border-[color:var(--color-info)]/30">
         <p className="text-xs uppercase tracking-wider text-[color:var(--color-info)] mb-2">
