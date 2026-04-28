@@ -1,0 +1,209 @@
+{
+  "metadata": {
+    "source": "https://www.ccamlr.org/en/compliance/non-contracting-party-iuu-vessel-list",
+    "ccamlr_meeting": "CCAMLR-44 (2025-11)",
+    "list_published": "2025-11-12",
+    "fetched": "2026-04-28",
+    "list_type": "NCP-IUU 2025/26",
+    "next_review": "2026-11-15",
+    "ccamlr_measure": "CM 10-07",
+    "completeness": "transcribed-from-concept-doc",
+    "verification_status": "Not yet cross-checked vessel-by-vessel against Equasis Public. Some IMOs (notably Asian Warrior 7322897) conflict with prior internal records (watchlists.json had 9042001 attributed to Asian Warrior — concept doc attributes that to Atlantic Wind). Reconciliation required before locking calibration v0.5.0.",
+    "cp_iuu_pending": true,
+    "cp_iuu_source": "https://www.ccamlr.org/en/compliance/contracting-party-iuu-vessel-list",
+    "notes": [
+      "These 18 vessels activate the iuu_or_sanctioned signal (weight 0.20) automatically when they appear in a GFW encounter event.",
+      "flag: null when the vessel is currently flag-stateless or its flag is unknown; CCAMLR's authoritative list does not always publish a flag column.",
+      "This list supersedes the partial 6-vessel ccamlr_iuu section previously embedded in config/watchlists.json. The latter has been removed in this migration."
+    ]
+  },
+  "vessels": [
+    {
+      "name": "Amorinn",
+      "aliases": [],
+      "imo": "7036345",
+      "flag": null,
+      "list": "CCAMLR-NCP-IUU",
+      "listed_since": "2003-11",
+      "activity": "Sightings 58.4.2 / 58.5.1",
+      "ccamlr_measure": "CM 10-07"
+    },
+    {
+      "name": "Antony",
+      "aliases": [],
+      "imo": "7236634",
+      "flag": null,
+      "list": "CCAMLR-NCP-IUU",
+      "listed_since": "2016-10",
+      "activity": "Support to IUU vessels",
+      "ccamlr_measure": "CM 10-07"
+    },
+    {
+      "name": "Asian Warrior",
+      "aliases": ["Kunlun", "Taishan", "Dorita", "Bavaro"],
+      "imo": "7322897",
+      "imo_alt": "9042001",
+      "imo_alt_note": "Internal watchlists.json previously listed Asian Warrior under IMO 9042001 (concept doc attributes that IMO to Atlantic Wind). Reconcile via Equasis before locking calibration.",
+      "flag": null,
+      "list": "CCAMLR-NCP-IUU",
+      "listed_since": "2003-11",
+      "activity": "Multiple sightings 2004-2015, repeated AIS-off toothfish operations",
+      "ccamlr_measure": "CM 10-07"
+    },
+    {
+      "name": "Atlantic Wind",
+      "aliases": [],
+      "imo": "9042001",
+      "flag": null,
+      "list": "CCAMLR-NCP-IUU",
+      "listed_since": "2004-11",
+      "activity": "Fishing in unauthorised areas + non-documented landings",
+      "ccamlr_measure": "CM 10-07"
+    },
+    {
+      "name": "Baroon",
+      "aliases": [],
+      "imo": "9037537",
+      "flag": null,
+      "list": "CCAMLR-NCP-IUU",
+      "listed_since": "2007-10",
+      "activity": "Fishing 58.4.1 (March 2007)",
+      "ccamlr_measure": "CM 10-07"
+    },
+    {
+      "name": "Challenge",
+      "aliases": [],
+      "imo": "6622642",
+      "flag": null,
+      "list": "CCAMLR-NCP-IUU",
+      "listed_since": "2006-11",
+      "activity": "Sightings 58.4.3b 2006-2008",
+      "ccamlr_measure": "CM 10-07"
+    },
+    {
+      "name": "Cobija",
+      "aliases": [],
+      "imo": "7330399",
+      "flag": null,
+      "list": "CCAMLR-NCP-IUU",
+      "listed_since": "2023-10",
+      "activity": "Fishing without authorisation 58.4.3b 2017-2020",
+      "ccamlr_measure": "CM 10-07",
+      "calibration_priority": true
+    },
+    {
+      "name": "Good Hope",
+      "aliases": [],
+      "imo": "7020126",
+      "flag": "NGA",
+      "list": "CCAMLR-NCP-IUU",
+      "listed_since": "2007-10",
+      "activity": "Resupply IUU vessels area 51",
+      "ccamlr_measure": "CM 10-07"
+    },
+    {
+      "name": "Heavy Sea",
+      "aliases": [],
+      "imo": "7322926",
+      "flag": null,
+      "list": "CCAMLR-NCP-IUU",
+      "listed_since": "2004-11",
+      "activity": "Fishing area 57; 58.5.1",
+      "ccamlr_measure": "CM 10-07"
+    },
+    {
+      "name": "Jinzhang",
+      "aliases": [],
+      "imo": "6607666",
+      "flag": null,
+      "list": "CCAMLR-NCP-IUU",
+      "listed_since": "2006-11",
+      "activity": "Fishing 58.4.3b / 58.4.2",
+      "ccamlr_measure": "CM 10-07"
+    },
+    {
+      "name": "Koosha 4",
+      "aliases": [],
+      "imo": "7905443",
+      "flag": "IRN",
+      "list": "CCAMLR-NCP-IUU",
+      "listed_since": "2011-10",
+      "activity": "Sightings 58.4.1",
+      "ccamlr_measure": "CM 10-07"
+    },
+    {
+      "name": "Limpopo",
+      "aliases": [],
+      "imo": "7388267",
+      "flag": null,
+      "list": "CCAMLR-NCP-IUU",
+      "listed_since": "2003-11",
+      "activity": "Fishing 58.4.3b / 58.5.x",
+      "ccamlr_measure": "CM 10-07"
+    },
+    {
+      "name": "Nika",
+      "aliases": [],
+      "imo": "8808654",
+      "flag": null,
+      "list": "CCAMLR-NCP-IUU",
+      "listed_since": "2020-10",
+      "activity": "Fishing without authorisation (June 2019)",
+      "ccamlr_measure": "CM 10-07",
+      "calibration_priority": true
+    },
+    {
+      "name": "Northern Warrior",
+      "aliases": [],
+      "imo": "8808903",
+      "flag": "AGO",
+      "list": "CCAMLR-NCP-IUU",
+      "listed_since": "2016-10",
+      "activity": "Support to IUU vessels",
+      "ccamlr_measure": "CM 10-07"
+    },
+    {
+      "name": "Perlon",
+      "aliases": ["Tching Ye No. 6", "Ray", "Kily"],
+      "imo": "5062479",
+      "imo_alt": "8721595",
+      "imo_alt_note": "Internal watchlists.json previously listed Perlon under IMO 8721595. Concept doc transcribes 5062479. Verify via Equasis.",
+      "flag": null,
+      "list": "CCAMLR-NCP-IUU",
+      "listed_since": "2003-11",
+      "activity": "Extensive sightings 2002-2015",
+      "ccamlr_measure": "CM 10-07"
+    },
+    {
+      "name": "Pescacisne 1",
+      "aliases": ["Pescacisne 2"],
+      "imo": "9319856",
+      "flag": null,
+      "list": "CCAMLR-NCP-IUU",
+      "listed_since": "2008-10",
+      "activity": "Fishing + support to IUU vessels",
+      "ccamlr_measure": "CM 10-07"
+    },
+    {
+      "name": "Sea Urchin",
+      "aliases": [],
+      "imo": "7424891",
+      "flag": null,
+      "list": "CCAMLR-NCP-IUU",
+      "listed_since": "2007-10",
+      "activity": "Fishing 58.4.4b (Nov 2006)",
+      "ccamlr_measure": "CM 10-07"
+    },
+    {
+      "name": "STS-50",
+      "aliases": ["Ayda", "Andrey Dolgov", "STD No. 2", "Sea Breez", "Aurora"],
+      "imo": "8514772",
+      "flag": null,
+      "list": "CCAMLR-NCP-IUU",
+      "listed_since": "2016-10",
+      "activity": "8 successive aliases, IUU fishing with banned gillnets",
+      "ccamlr_measure": "CM 10-07",
+      "calibration_priority": true
+    }
+  ]
+}
