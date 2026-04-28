@@ -3,8 +3,8 @@ id: P2-T03
 phase: 2
 wave: 1
 title: <TimelineScrubber> composant slider temporel a11y
-status: pending
-owner: ""
+status: in_progress
+owner: alpha
 depends_on: []
 parallelizable_with: [P2-T02, P2-T05]
 files_owned:
