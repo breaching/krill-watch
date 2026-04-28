@@ -340,6 +340,40 @@ async def get_track(
     }
 
 
+@app.get("/api/vessels/{slug}/positions")
+async def get_vessel_positions(
+    slug: str,
+    days: int = Query(30, ge=1, le=90, description="lookback window in days"),
+    downsample: int = Query(
+        15, ge=1, le=60, description="downsample bucket in minutes when > 1000 points"
+    ),
+) -> JSONResponse:
+    """Historical positions + scrubber events for the timeline UI (P2-T03/T04).
+
+    Returns a downsampled track over the past ``days`` along with key events
+    (zone enter/leave, AIS gap open/close, severity changes) for the same
+    window. Cached one minute since the worker writes new rows on a much
+    longer cadence than the human eye distinguishes on a 30-day trail.
+    """
+    from .services.positions_history import get_positions_history
+
+    store: Store = app.state.store
+    zones: ZoneIndex = app.state.zones
+    history = get_positions_history(
+        store=store,
+        zones=zones,
+        slug=slug,
+        days=days,
+        downsample_minutes=downsample,
+    )
+    if history is None:
+        raise HTTPException(404, f"Unknown vessel slug: {slug}")
+    return JSONResponse(
+        content=history.to_dict(),
+        headers={"Cache-Control": "public, max-age=60"},
+    )
+
+
 @app.get("/api/vessels/{slug}/timeline")
 async def get_vessel_timeline(
     slug: str,
