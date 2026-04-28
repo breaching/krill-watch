@@ -100,9 +100,10 @@ export function LivePageClient({
     (patch: Partial<LiveState>) => {
       setState((prev) => {
         const next: LiveState = {
-          selectedSlug: patch.selectedSlug ?? prev.selectedSlug,
-          filter: patch.filter ?? prev.filter,
-          layers: patch.layers ?? prev.layers,
+          selectedSlug:
+            "selectedSlug" in patch ? patch.selectedSlug ?? null : prev.selectedSlug,
+          filter: "filter" in patch && patch.filter ? patch.filter : prev.filter,
+          layers: "layers" in patch && patch.layers ? patch.layers : prev.layers,
         };
         writeUrl(next);
         return next;
