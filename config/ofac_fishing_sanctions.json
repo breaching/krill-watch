@@ -1,0 +1,12 @@
+{
+  "metadata": {
+    "description": "OFAC SDN fishing vessel designations. Primary target: December 2022 batch (press release JY1154) under GLOMAG program (Global Magnitsky Act), targeting IUU fishing in the South Atlantic / Antarctic.",
+    "source": "US Treasury OFAC SDN list — https://www.treasury.gov/ofac/downloads/sdn.xml",
+    "source_alt": "OFAC press release JY1154 — https://home.treasury.gov/news/press-releases/jy1154",
+    "last_updated": "2026-04-28",
+    "fetch_status": "BLOCKED",
+    "fetch_notes": "sdn.xml returned HTTP 403 in sandbox environment. sdn_advanced.xml also 403. OFAC sanctions list search (sanctionslistsearch.ofac.treas.gov) returned ECONNREFUSED. Manual population required: download sdn.xml locally, filter sdnType='Vessel' + program='GLOMAG' or designationDate='12/9/2022', run scripts/populate_ofac.py.",
+    "verification_needed": "Human review required — cross-check extracted IMOs against GFW vessel identity dataset."
+  },
+  "vessels": []
+}
