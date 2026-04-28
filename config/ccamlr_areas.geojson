@@ -4,7 +4,7 @@
     "generator": "scripts/build_zones.py",
     "source": "Hand-curated from CCAMLR Conservation Measures and public colony surveys.",
     "warning": "These polygons are simplified envelopes intended for monitoring. For legal or scientific use, source the official shapefiles from data.ccamlr.org.",
-    "license": "CC0 — coordinates from public conservation measures."
+    "license": "CC0 \u00e2\u20ac\u201d coordinates from public conservation measures."
   },
   "features": [
     {
@@ -12,7 +12,7 @@
       "properties": {
         "id": "CCAMLR-AREA",
         "name": "CCAMLR Convention Area",
-        "description": "Antarctic waters south of 50°S — area of CCAMLR jurisdiction.",
+        "description": "Antarctic waters south of 50\u00c2\u00b0S \u00e2\u20ac\u201d area of CCAMLR jurisdiction.",
         "category": "convention_area"
       },
       "geometry": {
@@ -48,7 +48,7 @@
       "properties": {
         "id": "48.1",
         "name": "CCAMLR Subarea 48.1",
-        "description": "Antarctic Peninsula — primary krill fishery zone",
+        "description": "Antarctic Peninsula \u00e2\u20ac\u201d primary krill fishery zone",
         "category": "fishery_subarea"
       },
       "geometry": {
@@ -236,11 +236,11 @@
       "type": "Feature",
       "properties": {
         "id": "BUFFER-HOPE_BAY_ESPERANZA",
-        "name": "Penguin buffer · Hope Bay (Esperanza)",
-        "description": "8.0 km heightened-monitoring buffer around Hope Bay (Esperanza) (Adélie).",
+        "name": "Penguin buffer \u00c2\u00b7 Hope Bay (Esperanza)",
+        "description": "8.0 km heightened-monitoring buffer around Hope Bay (Esperanza) (Ad\u00c3\u00a9lie).",
         "category": "buffer_zone",
         "colony": "Hope Bay (Esperanza)",
-        "species": "Adélie",
+        "species": "Ad\u00c3\u00a9lie",
         "radius_km": 8.0
       },
       "geometry": {
@@ -323,11 +323,11 @@
       "type": "Feature",
       "properties": {
         "id": "BUFFER-BROWN_BLUFF",
-        "name": "Penguin buffer · Brown Bluff",
-        "description": "5.0 km heightened-monitoring buffer around Brown Bluff (Adélie).",
+        "name": "Penguin buffer \u00c2\u00b7 Brown Bluff",
+        "description": "5.0 km heightened-monitoring buffer around Brown Bluff (Ad\u00c3\u00a9lie).",
         "category": "buffer_zone",
         "colony": "Brown Bluff",
-        "species": "Adélie",
+        "species": "Ad\u00c3\u00a9lie",
         "radius_km": 5.0
       },
       "geometry": {
@@ -410,11 +410,11 @@
       "type": "Feature",
       "properties": {
         "id": "BUFFER-PAULET_ISLAND",
-        "name": "Penguin buffer · Paulet Island",
-        "description": "6.0 km heightened-monitoring buffer around Paulet Island (Adélie).",
+        "name": "Penguin buffer \u00c2\u00b7 Paulet Island",
+        "description": "6.0 km heightened-monitoring buffer around Paulet Island (Ad\u00c3\u00a9lie).",
         "category": "buffer_zone",
         "colony": "Paulet Island",
-        "species": "Adélie",
+        "species": "Ad\u00c3\u00a9lie",
         "radius_km": 6.0
       },
       "geometry": {
@@ -497,11 +497,11 @@
       "type": "Feature",
       "properties": {
         "id": "BUFFER-PETERMANN_ISLAND",
-        "name": "Penguin buffer · Petermann Island",
-        "description": "5.0 km heightened-monitoring buffer around Petermann Island (Adélie+Gentoo).",
+        "name": "Penguin buffer \u00c2\u00b7 Petermann Island",
+        "description": "5.0 km heightened-monitoring buffer around Petermann Island (Ad\u00c3\u00a9lie+Gentoo).",
         "category": "buffer_zone",
         "colony": "Petermann Island",
-        "species": "Adélie+Gentoo",
+        "species": "Ad\u00c3\u00a9lie+Gentoo",
         "radius_km": 5.0
       },
       "geometry": {
@@ -584,11 +584,11 @@
       "type": "Feature",
       "properties": {
         "id": "BUFFER-ANVERS___PALMER",
-        "name": "Penguin buffer · Anvers / Palmer",
-        "description": "8.0 km heightened-monitoring buffer around Anvers / Palmer (Adélie+Gentoo).",
+        "name": "Penguin buffer \u00c2\u00b7 Anvers / Palmer",
+        "description": "8.0 km heightened-monitoring buffer around Anvers / Palmer (Ad\u00c3\u00a9lie+Gentoo).",
         "category": "buffer_zone",
         "colony": "Anvers / Palmer",
-        "species": "Adélie+Gentoo",
+        "species": "Ad\u00c3\u00a9lie+Gentoo",
         "radius_km": 8.0
       },
       "geometry": {
@@ -671,7 +671,7 @@
       "type": "Feature",
       "properties": {
         "id": "BUFFER-CUVERVILLE_ISLAND",
-        "name": "Penguin buffer · Cuverville Island",
+        "name": "Penguin buffer \u00c2\u00b7 Cuverville Island",
         "description": "5.0 km heightened-monitoring buffer around Cuverville Island (Gentoo).",
         "category": "buffer_zone",
         "colony": "Cuverville Island",
@@ -758,7 +758,7 @@
       "type": "Feature",
       "properties": {
         "id": "BUFFER-HALF_MOON_ISLAND",
-        "name": "Penguin buffer · Half Moon Island",
+        "name": "Penguin buffer \u00c2\u00b7 Half Moon Island",
         "description": "5.0 km heightened-monitoring buffer around Half Moon Island (Chinstrap).",
         "category": "buffer_zone",
         "colony": "Half Moon Island",
@@ -845,7 +845,7 @@
       "type": "Feature",
       "properties": {
         "id": "BUFFER-AITCHO_ISLANDS",
-        "name": "Penguin buffer · Aitcho Islands",
+        "name": "Penguin buffer \u00c2\u00b7 Aitcho Islands",
         "description": "5.0 km heightened-monitoring buffer around Aitcho Islands (Chinstrap+Gentoo).",
         "category": "buffer_zone",
         "colony": "Aitcho Islands",
@@ -954,8 +954,8 @@
       "type": "Feature",
       "properties": {
         "id": "D1MPA-CAP_SHIRREFF-30KM",
-        "name": "D1MPA campaign ring · Cap Shirreff (Livingston Island)",
-        "description": "30 km precautionary monitoring ring around Cap Shirreff (Livingston Island). Cited in the ASOC D1MPA proposal (CCAMLR-44) as the heightened-attention distance during chick-rearing. Not legally binding — surfaced for narrative parity with the campaign.",
+        "name": "D1MPA campaign ring \u00c2\u00b7 Cap Shirreff (Livingston Island)",
+        "description": "30 km precautionary monitoring ring around Cap Shirreff (Livingston Island). Cited in the ASOC D1MPA proposal (CCAMLR-44) as the heightened-attention distance during chick-rearing. Not legally binding \u00e2\u20ac\u201d surfaced for narrative parity with the campaign.",
         "category": "penguin_buffer",
         "colony": "Cap Shirreff (Livingston Island)",
         "species": [
@@ -1047,7 +1047,7 @@
       "type": "Feature",
       "properties": {
         "id": "D1MPA-CAP_SHIRREFF-40KM",
-        "name": "D1MPA legal buffer · Cap Shirreff (Livingston Island)",
+        "name": "D1MPA legal buffer \u00c2\u00b7 Cap Shirreff (Livingston Island)",
         "description": "40 km buffer matching the legal MPA distance proposed in the D1MPA package. Surrounds the 30 km campaign ring.",
         "category": "penguin_buffer",
         "colony": "Cap Shirreff (Livingston Island)",
@@ -1141,7 +1141,7 @@
       "properties": {
         "id": "COLONY-ANVERS_PALMER",
         "name": "Anvers Island / Palmer Station",
-        "description": "Priority D1MPA colony (Adelie+Gentoo). Adélie population in steep decline since 1990s; LTER reference site.",
+        "description": "Priority D1MPA colony (Adelie+Gentoo). Ad\u00c3\u00a9lie population in steep decline since 1990s; LTER reference site.",
         "category": "penguin_colony",
         "colony": "Anvers Island / Palmer Station",
         "species": [
@@ -1162,8 +1162,8 @@
       "type": "Feature",
       "properties": {
         "id": "D1MPA-ANVERS_PALMER-30KM",
-        "name": "D1MPA campaign ring · Anvers Island / Palmer Station",
-        "description": "30 km precautionary monitoring ring around Anvers Island / Palmer Station. Cited in the ASOC D1MPA proposal (CCAMLR-44) as the heightened-attention distance during chick-rearing. Not legally binding — surfaced for narrative parity with the campaign.",
+        "name": "D1MPA campaign ring \u00c2\u00b7 Anvers Island / Palmer Station",
+        "description": "30 km precautionary monitoring ring around Anvers Island / Palmer Station. Cited in the ASOC D1MPA proposal (CCAMLR-44) as the heightened-attention distance during chick-rearing. Not legally binding \u00e2\u20ac\u201d surfaced for narrative parity with the campaign.",
         "category": "penguin_buffer",
         "colony": "Anvers Island / Palmer Station",
         "species": [
@@ -1255,7 +1255,7 @@
       "type": "Feature",
       "properties": {
         "id": "D1MPA-ANVERS_PALMER-40KM",
-        "name": "D1MPA legal buffer · Anvers Island / Palmer Station",
+        "name": "D1MPA legal buffer \u00c2\u00b7 Anvers Island / Palmer Station",
         "description": "40 km buffer matching the legal MPA distance proposed in the D1MPA package. Surrounds the 30 km campaign ring.",
         "category": "penguin_buffer",
         "colony": "Anvers Island / Palmer Station",
@@ -1349,7 +1349,7 @@
       "properties": {
         "id": "COLONY-HOPE_BAY",
         "name": "Hope Bay (Esperanza)",
-        "description": "Priority D1MPA colony (Adelie). One of the largest Adélie rookeries on the Antarctic Peninsula (>120 000 breeding pairs).",
+        "description": "Priority D1MPA colony (Adelie). One of the largest Ad\u00c3\u00a9lie rookeries on the Antarctic Peninsula (>120 000 breeding pairs).",
         "category": "penguin_colony",
         "colony": "Hope Bay (Esperanza)",
         "species": [
@@ -1369,8 +1369,8 @@
       "type": "Feature",
       "properties": {
         "id": "D1MPA-HOPE_BAY-30KM",
-        "name": "D1MPA campaign ring · Hope Bay (Esperanza)",
-        "description": "30 km precautionary monitoring ring around Hope Bay (Esperanza). Cited in the ASOC D1MPA proposal (CCAMLR-44) as the heightened-attention distance during chick-rearing. Not legally binding — surfaced for narrative parity with the campaign.",
+        "name": "D1MPA campaign ring \u00c2\u00b7 Hope Bay (Esperanza)",
+        "description": "30 km precautionary monitoring ring around Hope Bay (Esperanza). Cited in the ASOC D1MPA proposal (CCAMLR-44) as the heightened-attention distance during chick-rearing. Not legally binding \u00e2\u20ac\u201d surfaced for narrative parity with the campaign.",
         "category": "penguin_buffer",
         "colony": "Hope Bay (Esperanza)",
         "species": [
@@ -1461,7 +1461,7 @@
       "type": "Feature",
       "properties": {
         "id": "D1MPA-HOPE_BAY-40KM",
-        "name": "D1MPA legal buffer · Hope Bay (Esperanza)",
+        "name": "D1MPA legal buffer \u00c2\u00b7 Hope Bay (Esperanza)",
         "description": "40 km buffer matching the legal MPA distance proposed in the D1MPA package. Surrounds the 30 km campaign ring.",
         "category": "penguin_buffer",
         "colony": "Hope Bay (Esperanza)",
@@ -1554,7 +1554,7 @@
       "properties": {
         "id": "COLONY-PAULET",
         "name": "Paulet Island",
-        "description": "Priority D1MPA colony (Adelie). Major Adélie colony; entrance to the Erebus and Terror Gulf foraging grounds.",
+        "description": "Priority D1MPA colony (Adelie). Major Ad\u00c3\u00a9lie colony; entrance to the Erebus and Terror Gulf foraging grounds.",
         "category": "penguin_colony",
         "colony": "Paulet Island",
         "species": [
@@ -1574,8 +1574,8 @@
       "type": "Feature",
       "properties": {
         "id": "D1MPA-PAULET-30KM",
-        "name": "D1MPA campaign ring · Paulet Island",
-        "description": "30 km precautionary monitoring ring around Paulet Island. Cited in the ASOC D1MPA proposal (CCAMLR-44) as the heightened-attention distance during chick-rearing. Not legally binding — surfaced for narrative parity with the campaign.",
+        "name": "D1MPA campaign ring \u00c2\u00b7 Paulet Island",
+        "description": "30 km precautionary monitoring ring around Paulet Island. Cited in the ASOC D1MPA proposal (CCAMLR-44) as the heightened-attention distance during chick-rearing. Not legally binding \u00e2\u20ac\u201d surfaced for narrative parity with the campaign.",
         "category": "penguin_buffer",
         "colony": "Paulet Island",
         "species": [
@@ -1666,7 +1666,7 @@
       "type": "Feature",
       "properties": {
         "id": "D1MPA-PAULET-40KM",
-        "name": "D1MPA legal buffer · Paulet Island",
+        "name": "D1MPA legal buffer \u00c2\u00b7 Paulet Island",
         "description": "40 km buffer matching the legal MPA distance proposed in the D1MPA package. Surrounds the 30 km campaign ring.",
         "category": "penguin_buffer",
         "colony": "Paulet Island",
@@ -1780,8 +1780,8 @@
       "type": "Feature",
       "properties": {
         "id": "D1MPA-STRANGER_POINT-30KM",
-        "name": "D1MPA campaign ring · Stranger Point (King George Island)",
-        "description": "30 km precautionary monitoring ring around Stranger Point (King George Island). Cited in the ASOC D1MPA proposal (CCAMLR-44) as the heightened-attention distance during chick-rearing. Not legally binding — surfaced for narrative parity with the campaign.",
+        "name": "D1MPA campaign ring \u00c2\u00b7 Stranger Point (King George Island)",
+        "description": "30 km precautionary monitoring ring around Stranger Point (King George Island). Cited in the ASOC D1MPA proposal (CCAMLR-44) as the heightened-attention distance during chick-rearing. Not legally binding \u00e2\u20ac\u201d surfaced for narrative parity with the campaign.",
         "category": "penguin_buffer",
         "colony": "Stranger Point (King George Island)",
         "species": [
@@ -1873,7 +1873,7 @@
       "type": "Feature",
       "properties": {
         "id": "D1MPA-STRANGER_POINT-40KM",
-        "name": "D1MPA legal buffer · Stranger Point (King George Island)",
+        "name": "D1MPA legal buffer \u00c2\u00b7 Stranger Point (King George Island)",
         "description": "40 km buffer matching the legal MPA distance proposed in the D1MPA package. Surrounds the 30 km campaign ring.",
         "category": "penguin_buffer",
         "colony": "Stranger Point (King George Island)",
@@ -1988,8 +1988,8 @@
       "type": "Feature",
       "properties": {
         "id": "D1MPA-PETERMANN-30KM",
-        "name": "D1MPA campaign ring · Petermann Island",
-        "description": "30 km precautionary monitoring ring around Petermann Island. Cited in the ASOC D1MPA proposal (CCAMLR-44) as the heightened-attention distance during chick-rearing. Not legally binding — surfaced for narrative parity with the campaign.",
+        "name": "D1MPA campaign ring \u00c2\u00b7 Petermann Island",
+        "description": "30 km precautionary monitoring ring around Petermann Island. Cited in the ASOC D1MPA proposal (CCAMLR-44) as the heightened-attention distance during chick-rearing. Not legally binding \u00e2\u20ac\u201d surfaced for narrative parity with the campaign.",
         "category": "penguin_buffer",
         "colony": "Petermann Island",
         "species": [
@@ -2081,7 +2081,7 @@
       "type": "Feature",
       "properties": {
         "id": "D1MPA-PETERMANN-40KM",
-        "name": "D1MPA legal buffer · Petermann Island",
+        "name": "D1MPA legal buffer \u00c2\u00b7 Petermann Island",
         "description": "40 km buffer matching the legal MPA distance proposed in the D1MPA package. Surrounds the 30 km campaign ring.",
         "category": "penguin_buffer",
         "colony": "Petermann Island",
@@ -2165,6 +2165,117 @@
             [
               -64.142,
               -64.8093
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "IWC-SOUTHERN-SANCTUARY-W",
+        "name": "IWC Southern Ocean Sanctuary (Western hemisphere)",
+        "description": "Simplified polygon south of 40\u00b0S in the western hemisphere. Established 1994 (IWC Schedule 7(b)). Commercial whaling prohibited.",
+        "category": "whale_sanctuary",
+        "legal_basis": "IWC Schedule paragraph 7(b)"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -180.0,
+              -40.0
+            ],
+            [
+              0.0,
+              -40.0
+            ],
+            [
+              0.0,
+              -85.0
+            ],
+            [
+              -180.0,
+              -85.0
+            ],
+            [
+              -180.0,
+              -40.0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "IWC-SOUTHERN-SANCTUARY-E",
+        "name": "IWC Southern Ocean Sanctuary (Eastern hemisphere)",
+        "description": "Simplified polygon south of 40\u00b0S in the eastern hemisphere. Established 1994 (IWC Schedule 7(b)). Commercial whaling prohibited.",
+        "category": "whale_sanctuary",
+        "legal_basis": "IWC Schedule paragraph 7(b)"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              0.0,
+              -40.0
+            ],
+            [
+              180.0,
+              -40.0
+            ],
+            [
+              180.0,
+              -85.0
+            ],
+            [
+              0.0,
+              -85.0
+            ],
+            [
+              0.0,
+              -40.0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "IWC-INDIAN-SANCTUARY",
+        "name": "IWC Indian Ocean Sanctuary",
+        "description": "Indian Ocean north of 55\u00b0S, between 20\u00b0E and 130\u00b0E. Established 1979 (IWC Schedule 7(a)). Commercial whaling prohibited.",
+        "category": "whale_sanctuary",
+        "legal_basis": "IWC Schedule paragraph 7(a)"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              20.0,
+              30.0
+            ],
+            [
+              130.0,
+              30.0
+            ],
+            [
+              130.0,
+              -55.0
+            ],
+            [
+              20.0,
+              -55.0
+            ],
+            [
+              20.0,
+              30.0
             ]
           ]
         ]
