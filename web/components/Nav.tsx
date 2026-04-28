@@ -5,7 +5,17 @@ export function Nav({ locale }: { locale: Locale }) {
   const t = getDict(locale);
   const other: Locale = locale === "fr" ? "en" : "fr";
 
-  const items = [{ href: `/${locale}/vessels`, label: t.nav.vessels }];
+  const items = [
+    { href: `/${locale}/vessels`, label: t.nav.vessels },
+    {
+      href: `/${locale}/campagnes`,
+      label: locale === "fr" ? "Campagnes" : "Campaigns",
+    },
+    {
+      href: `/${locale}/about`,
+      label: locale === "fr" ? "À propos" : "About",
+    },
+  ];
 
   return (
     <header className="sticky top-0 z-30 backdrop-blur-md bg-[color:var(--color-bg)]/70 border-b border-[color:var(--color-border)]">

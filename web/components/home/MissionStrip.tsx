@@ -29,10 +29,17 @@ function countFor(key: TileKey): number {
   ).length;
 }
 
-function anchorFor(key: TileKey): string {
-  if (key === "krill") return "krill";
-  if (key === "whaling") return "whaling";
-  return "iuu_fishing";
+// Campaign slug for the new /campagnes/<slug> hubs (P2-T05/T06).
+function campaignHrefFor(locale: Locale, key: TileKey): string {
+  const slug =
+    key === "krill"
+      ? "krill"
+      : key === "whaling"
+        ? "whaling"
+        : key === "iuuGalapagos"
+          ? "galapagos"
+          : "west-africa";
+  return `/${locale}/campagnes/${slug}`;
 }
 
 function toneFor(key: TileKey): string {
@@ -59,8 +66,8 @@ export function MissionStrip({ locale }: { locale: Locale }) {
           return (
             <li key={key}>
               <Link
-                href={`/${locale}/vessels#${anchorFor(key)}`}
-                className="card card-static p-5 block h-full transition-colors"
+                href={campaignHrefFor(locale, key)}
+                className="card p-5 block h-full transition-all hover:scale-[1.01]"
                 style={{
                   borderColor: `color-mix(in srgb, ${tone} 25%, var(--color-border))`,
                 }}
