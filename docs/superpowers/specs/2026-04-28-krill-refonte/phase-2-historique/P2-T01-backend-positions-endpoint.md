@@ -3,7 +3,7 @@ id: P2-T01
 phase: 2
 wave: 0
 title: Backend endpoint historical positions /api/vessels/<slug>/positions
-status: in_progress
+status: completed
 owner: alpha
 depends_on: []
 parallelizable_with: []
