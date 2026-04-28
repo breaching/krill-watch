@@ -51,6 +51,18 @@ export function Nav({ locale }: { locale: Locale }) {
           </a>
         </div>
       </nav>
+      {/* Mobile-only horizontal chip row — visible below md breakpoint */}
+      <div className="md:hidden flex overflow-x-auto gap-2 px-4 pb-2 scrollbar-none" aria-label="Navigation">
+        {items.map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            className="flex-shrink-0 text-xs font-mono uppercase tracking-wider px-3 py-1.5 rounded-full border border-[color:var(--color-border)] text-[color:var(--color-text-muted)] hover:border-[color:var(--color-accent)]/60 hover:text-[color:var(--color-text)] transition-colors"
+          >
+            {item.label}
+          </Link>
+        ))}
+      </div>
     </header>
   );
 }
