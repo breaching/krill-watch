@@ -124,6 +124,18 @@ export function LivePageClient({
     [updateState],
   );
 
+  const handleSearchChange = React.useCallback(
+    (text: string) =>
+      updateState({ filter: { ...state.filter, text } }),
+    [updateState, state.filter],
+  );
+
+  const handleBucketChange = React.useCallback(
+    (bucket: import("@/lib/fleet-filtering").FleetBucket) =>
+      updateState({ filter: { ...state.filter, bucket } }),
+    [updateState, state.filter],
+  );
+
   const handleAlertClick = React.useCallback((lat: number, lon: number) => {
     // P2-T03 will wire this to an imperative flyTo on the map. For now keep
     // the drawer open and surface the click in the console for verification.
@@ -152,6 +164,10 @@ export function LivePageClient({
           onSelect={handleSelect}
           layers={state.layers}
           onLayerChange={handleLayerChange}
+          searchValue={state.filter.text}
+          onSearchChange={handleSearchChange}
+          bucket={state.filter.bucket}
+          onBucketChange={handleBucketChange}
           locale={locale}
         />
       </div>
@@ -191,6 +207,10 @@ export function LivePageClient({
       onSelect={handleSelect}
       layers={state.layers}
       onLayerChange={handleLayerChange}
+      searchValue={state.filter.text}
+      onSearchChange={handleSearchChange}
+      bucket={state.filter.bucket}
+      onBucketChange={handleBucketChange}
       apiBase={apiBase}
       locale={locale}
     />

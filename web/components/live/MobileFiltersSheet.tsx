@@ -4,6 +4,7 @@ import * as React from "react";
 import { BottomSheet } from "@/components/ui";
 import type { VesselSummary } from "@/lib/krill-watch";
 import type { LayerVisibility } from "@/lib/live-url-state";
+import type { FleetBucket } from "@/lib/fleet-filtering";
 import { FleetSidebar } from "./FleetSidebar";
 
 type Locale = "fr" | "en";
@@ -14,6 +15,10 @@ type Props = {
   onSelect: (slug: string | null) => void;
   layers: LayerVisibility;
   onLayerChange: (next: LayerVisibility) => void;
+  searchValue?: string;
+  onSearchChange?: (next: string) => void;
+  bucket?: FleetBucket;
+  onBucketChange?: (next: FleetBucket) => void;
   locale: Locale;
   // The sheet is always rendered when /live mounts on mobile — open is
   // permanently true. The snap state is owned by this component so a vessel
@@ -29,6 +34,10 @@ export function MobileFiltersSheet({
   onSelect,
   layers,
   onLayerChange,
+  searchValue,
+  onSearchChange,
+  bucket,
+  onBucketChange,
   locale,
   initialSnap = 0,
 }: Props) {
@@ -61,6 +70,10 @@ export function MobileFiltersSheet({
         onSelect={onSelect}
         layers={layers}
         onLayerChange={onLayerChange}
+        searchValue={searchValue}
+        onSearchChange={onSearchChange}
+        bucket={bucket}
+        onBucketChange={onBucketChange}
         locale={locale}
         className="h-full md:w-full !w-full !border-r-0"
       />

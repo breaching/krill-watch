@@ -4,6 +4,7 @@ import * as React from "react";
 import { LiveTrackerMap, type LiveFleetVessel } from "@/components/map/LiveTrackerMap";
 import type { VesselSummary } from "@/lib/krill-watch";
 import type { LayerVisibility } from "@/lib/live-url-state";
+import type { FleetBucket } from "@/lib/fleet-filtering";
 import { useBreakpoint } from "@/hooks/useBreakpoint";
 import { MobileTopBar } from "./MobileTopBar";
 import { MobileSatelliteFAB } from "./MobileSatelliteFAB";
@@ -19,6 +20,10 @@ type Props = {
   onSelect: (slug: string | null) => void;
   layers: LayerVisibility;
   onLayerChange: (next: LayerVisibility) => void;
+  searchValue?: string;
+  onSearchChange?: (next: string) => void;
+  bucket?: FleetBucket;
+  onBucketChange?: (next: FleetBucket) => void;
   apiBase: string;
   locale: Locale;
 };
@@ -33,6 +38,10 @@ export function LiveMobileLayout({
   onSelect,
   layers,
   onLayerChange,
+  searchValue,
+  onSearchChange,
+  bucket,
+  onBucketChange,
   apiBase,
   locale,
 }: Props) {
@@ -76,6 +85,10 @@ export function LiveMobileLayout({
         onSelect={onSelect}
         layers={layers}
         onLayerChange={onLayerChange}
+        searchValue={searchValue}
+        onSearchChange={onSearchChange}
+        bucket={bucket}
+        onBucketChange={onBucketChange}
         locale={locale}
       />
 
