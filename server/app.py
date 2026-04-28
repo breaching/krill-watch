@@ -478,6 +478,57 @@ async def positions_in_zone(
     }
 
 
+@app.post("/api/_dev/test-alert")
+async def dev_test_alert(
+    vessel: str = Query(..., description="Vessel slug (e.g. antarctic_endurance)"),
+    zone: str = Query("MPA-SOISS", description="Zone id to attribute the synthetic event to"),
+    severity: str = Query("CRITICAL", description="Severity tier (only CRITICAL fires)"),
+    event_type: str = Query("ZONE_ENTERED", description="ZONE_ENTERED or SEVERITY_CHANGED"),
+) -> dict[str, Any]:
+    """Fire a synthetic event through the live notifier — dev-only.
+
+    Disabled outside ``DISABLE_WORKERS=1`` mode unless ``KRILL_ALLOW_DEV_ENDPOINTS=1``
+    is also set. Lets you verify webhook delivery + embed rendering without
+    waiting for a real AIS event.
+    """
+    if os.getenv("DISABLE_WORKERS") != "1" and os.getenv("KRILL_ALLOW_DEV_ENDPOINTS") != "1":
+        raise HTTPException(403, "dev endpoints disabled in production mode")
+
+    fleet: Fleet = app.state.fleet
+    zones: ZoneIndex = app.state.zones
+    v = next((vessel_ for vessel_ in fleet.vessels if _slug(vessel_.name) == vessel), None)
+    if v is None:
+        raise HTTPException(404, f"unknown vessel slug: {vessel}")
+    z = next((zone_ for zone_ in zones.zones if zone_.id == zone), None)
+
+    from src.notifier import send_live_alert
+
+    payload: dict[str, Any] = {
+        "vessel_slug": vessel,
+        "vessel_name": v.name,
+        "mission": v.mission,
+        "ts": datetime.now(UTC).isoformat(),
+        "event_type": event_type,
+        "zone_id": zone,
+        "zone_name": z.name if z else zone,
+        "severity": severity,
+        "lat": -62.5,
+        "lon": -45.0,
+    }
+    if event_type == "SEVERITY_CHANGED":
+        payload["payload"] = {"from": "WATCH", "to": severity}
+
+    dispatched = await send_live_alert(payload)
+    return {
+        "dispatched": dispatched,
+        "event": payload,
+        "note": (
+            "If dispatched=false: check DISCORD_WEBHOOK_URL or SLACK_WEBHOOK_URL is set, "
+            "or that you are not on cooldown (10-min window per vessel/zone/kind)."
+        ),
+    }
+
+
 @app.get("/api/events")
 async def events(
     vessel: str | None = None,

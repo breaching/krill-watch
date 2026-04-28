@@ -153,6 +153,7 @@ async def _process_position(
         logger.info("event ZONE_ENTERED %s -> %s", vessel.name, zid)
         _broadcast_event({
             "vessel_slug": slug, "vessel_name": vessel.name,
+            "mission": vessel.mission,
             "ts": ts.isoformat(), "event_type": "ZONE_ENTERED",
             "zone_id": zid, "zone_name": name_by_id.get(zid, zid),
             "severity": severity, "lat": lat, "lon": lon,
@@ -174,6 +175,7 @@ async def _process_position(
         logger.info("event ZONE_LEFT %s <- %s", vessel.name, zid)
         _broadcast_event({
             "vessel_slug": slug, "vessel_name": vessel.name,
+            "mission": vessel.mission,
             "ts": ts.isoformat(), "event_type": "ZONE_LEFT",
             "zone_id": zid, "zone_name": name_by_id.get(zid, zid),
             "severity": severity, "lat": lat, "lon": lon,
@@ -194,6 +196,7 @@ async def _process_position(
         )
         _broadcast_event({
             "vessel_slug": slug, "vessel_name": vessel.name,
+            "mission": vessel.mission,
             "ts": ts.isoformat(), "event_type": "SEVERITY_CHANGED",
             "severity": severity, "lat": lat, "lon": lon,
             "payload": {"from": prev["severity"], "to": severity},
