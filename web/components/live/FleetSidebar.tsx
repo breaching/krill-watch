@@ -119,6 +119,13 @@ type Props = {
   onLayerChange: (next: LayerVisibility) => void;
   severityVisibility?: SeverityVisibility;
   onSeverityVisibilityChange?: (next: SeverityVisibility) => void;
+  // Controlled-mode filter inputs. When provided, the parent owns the value
+  // (used by /live to round-trip ?q + ?bucket through the URL). When omitted,
+  // the sidebar keeps its own local state for backward compat.
+  searchValue?: string;
+  onSearchChange?: (next: string) => void;
+  bucket?: FleetBucket;
+  onBucketChange?: (next: FleetBucket) => void;
   locale?: Locale;
   className?: string;
 };
@@ -131,12 +138,26 @@ export function FleetSidebar({
   onLayerChange,
   severityVisibility,
   onSeverityVisibilityChange,
+  searchValue,
+  onSearchChange,
+  bucket: bucketProp,
+  onBucketChange,
   locale = "fr",
   className,
 }: Props) {
   const t = STRINGS[locale];
-  const [search, setSearch] = React.useState("");
-  const [bucket, setBucket] = React.useState<FleetBucket>("all");
+  const [searchInternal, setSearchInternal] = React.useState("");
+  const [bucketInternal, setBucketInternal] = React.useState<FleetBucket>("all");
+  const search = searchValue ?? searchInternal;
+  const bucket = bucketProp ?? bucketInternal;
+  const setSearch = (next: string) => {
+    if (onSearchChange) onSearchChange(next);
+    else setSearchInternal(next);
+  };
+  const setBucket = (next: FleetBucket) => {
+    if (onBucketChange) onBucketChange(next);
+    else setBucketInternal(next);
+  };
   const [legendOpen, setLegendOpen] = React.useState(true);
   const [layersOpen, setLayersOpen] = React.useState(true);
   const [internalSeverityVis, setInternalSeverityVis] =

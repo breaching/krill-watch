@@ -86,6 +86,41 @@ remonté pendant la phase).
 5. **Lighthouse** : à mesurer avant merge (cf. plus haut). Si rouge,
    issue dédiée.
 
+## Bug fixes post-livraison (UAT manuelle 2026-04-28)
+
+Trois régressions détectées en UAT après les commits initiaux des 8
+tâches, corrigées sur la même branche :
+
+- **`fix(P1-T02,P1-T05)` `20b426c`** — drawer close & ESC laissaient
+  `?v=` en URL (`patch.selectedSlug ?? prev` ne distinguait pas
+  `null` de `undefined`) ; `maplibre-gl.css` n'était pas importé donc
+  les controls MapLibre s'empilaient en bas du conteneur.
+- **`fix(P1-T01,P1-T03,P1-T05)` next** — search `?q=` et chips
+  `?bucket=` n'étaient pas synchronisés à l'URL (state local
+  `FleetSidebar`). `FleetSidebar` accepte maintenant un mode contrôlé
+  optionnel (`searchValue`/`onSearchChange`/`bucket`/`onBucketChange`)
+  ; `LivePageClient` pousse les changements via `updateState({filter})`
+  et hydrate au mount/reload depuis `searchParams`. Mobile path
+  (`LiveMobileLayout` → `MobileFiltersSheet`) propage les mêmes props.
+  Padding des `Tabs.Trigger` réduit de `px-4` → `px-2.5` pour que les
+  6 onglets FR du `VesselDrawer` (Identité / Activité / Alertes /
+  Incidents / Fermetures / Journal) tiennent dans 420 px.
+
+Vérifié manuellement via Chrome MCP : `?v=` clear sur close, ESC ferme
+le drawer, controls map visibles top-right + bottom-right + scale +
+attribution, `?q=antarctic&bucket=at-risk` round-trip après hard reload.
+
+## Pas testé / à valider manuellement avant merge → main
+
+- **Mobile 360×800** : `resize_window` MCP n'affecte pas le viewport
+  HTML (reste 1920). À tester via Chrome DevTools device emulation.
+  Le code mobile est shippé et passe build prod ; comportement non
+  garanti tant qu'un humain n'a pas vérifié.
+- **SSE positions live** : fenêtre d'observation trop courte pour
+  valider les updates en cours de session.
+- **Lighthouse mobile + desktop** sur `/`, `/live`, `/vessels` :
+  commande dans la section "Lighthouse — non exécuté en CI" ci-dessus.
+
 ## Prochain pas
 
 Phase 2 (`phase-2-historique/`) : 8 tâches définies, toutes `pending`.
