@@ -91,11 +91,65 @@ You send the package with a clear header: **"Investigative lead — not for publ
 
 ---
 
+## 4. Multi-mission monitoring
+
+*Beyond Krill Wars: krill-watch tracks four CPWF-relevant maritime missions in parallel.*
+
+The vessel catalogue is grouped by mission on the `/vessels` page. Each card carries a coloured badge so you can scan-read the mission at a glance.
+
+| Mission | Targets | Headline signal | Tracked zones |
+|---------|---------|-----------------|----------------|
+| **Krill** (CCAMLR) | 14 licensed trawlers + Bandero | AIS gap inside MPA-SOISS or D1MPA buffers; transhipment scoring | CCAMLR Convention Area subareas 48.1–48.4, MPA-SOISS, penguin colony buffers |
+| **Whaling** (IWC sanctuaries) | Kangei Maru (JP), Hvalur 8/9 (IS) | Incursion into IWC Indian Ocean / Southern Ocean Sanctuary, especially with AIS gap | IWC-INDIAN-SANCTUARY, IWC-SOUTHERN-SANCTUARY-W/E |
+| **IUU fishing — Galápagos** | Fu Yuan Yu Leng 999, Long Da 001, Hai Feng 718 (CN) | Incursion into GMR (foreign-flag commercial fishing prohibited); AIS gap in EEZ buffer Aug-Nov | GMR-GALAPAGOS, EEZ-GALAPAGOS-BUFFER |
+| **IUU fishing — West Africa** | Lurong Yuanyu 956/988 (CN), Saltic Atlas (RU) | AIS gap inside Senegal/Mauritania/Guinea EEZ (vessel went dark while presumably trawling) | EEZ-SENEGAL, EEZ-MAURITANIA, EEZ-GUINEA |
+
+The detection pipeline (zones, AIS gaps, severity, events) is the same code path for every mission. Adding a fifth campaign — say, Mediterranean bluefin tuna or Chukchi-Sea bowhead whaling — is two file edits: a new `mission` value on a vessel entry, and one or more polygons in `config/ccamlr_areas.geojson`.
+
+### Per-mission alert routing
+
+Webhook URLs can be specialised so that whaling alerts land in a different Discord channel than krill alerts. Add per-mission variants to `.env` (or to `/etc/krill-watch.env` in production):
+
+```
+DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/...generic...
+DISCORD_WEBHOOK_URL_WHALING=https://discord.com/api/webhooks/...whaling-channel...
+DISCORD_WEBHOOK_URL_IUU_FISHING=https://discord.com/api/webhooks/...iuu-channel...
+```
+
+If no per-mission URL is set, the alert falls back to the generic `DISCORD_WEBHOOK_URL`. If neither is set, the alert is dropped silently (the notifier is a no-op without a destination).
+
+### Smoke-testing alerts without waiting for a real event
+
+In dev mode, fire a synthetic event through the live notifier path:
+
+```bash
+DISABLE_WORKERS=1 npm run dev:api &
+curl -X POST "http://127.0.0.1:8000/api/_dev/test-alert?vessel=kangei_maru&zone=IWC-SOUTHERN-SANCTUARY-W&severity=CRITICAL"
+```
+
+You should see the rich embed in the configured Discord/Slack channel, with a clickable deep link to `/{locale}/vessels/kangei_maru`.
+
+---
+
+## 5. Weekly operational rhythm
+
+The Monday-morning triage from §1 is now backed by an automated weekly pipeline:
+
+- **CI cron** (`.github/workflows/weekly-report.yml`) runs every Monday 06:00 UTC against synthetic seed data and uploads the HTML report as a 90-day artifact. Useful as a smoke-test (the pipeline keeps working) and as a fallback for analysts without production access.
+- **Production cron** (`scripts/run_weekly_report.sh`) runs against the real DuckDB on the deployment VM. Posts a Discord notification with a deep link to the report when `DISCORD_WEBHOOK_URL_REPORTS` is configured. Suggested cron entry: `0 6 * * 1 cd /opt/krill-watch && ./scripts/run_weekly_report.sh`.
+
+A typical Monday-morning flow now becomes:
+1. Discord ping arrives at 06:05 with "Weekly transhipment review for 2026-W18 is ready" and a link.
+2. You open the HTML report. §1 (CRITICAL) is empty most weeks. §2 (FLAGGED) has one or two encounters worth a deep-dive.
+3. Each FLAGGED row links back to the vessel detail page in the dashboard for the deep-dive workflow described in §2 above.
+
+---
+
 ## What this tool is NOT
 
-- **Not a live alerting system.** GFW encounter events arrive with approximately 7 days of publication delay. krill-watch is a weekly review tool, not a real-time alarm.
+- **Not a live alerting system for offline events.** GFW encounter events arrive with approximately 7 days of publication delay — that latency is what the weekly review absorbs. The live alerting (§4) only covers AIS-derived events (zone entries, gaps), which arrive in near real-time.
 - **Not a source of judicial evidence.** Scores, AIS track visualizations, and encounter tables are investigative leads. Admissible evidence in legal or regulatory proceedings requires independently collected artefacts: photographs, manifests, witness testimony, satellite imagery from providers with documented chain of custody.
 - **Not an automation of verdicts.** No encounter is CRITICAL without an analyst reviewing it. Every flagged result is a starting point for human investigation, not a conclusion.
-- **Not comprehensive.** The authorized reefer list, OFAC vessel list, and transhipment zone polygons are stubs. Scores are upper bounds until those datasets are populated (see [`calibration.md`](calibration.md) § Re-calibration procedure).
+- **Not comprehensive.** The authorized reefer list, OFAC vessel list, and transhipment zone polygons are stubs. Scores are upper bounds until those datasets are populated (see [`calibration.md`](calibration.md) § Re-calibration procedure). Same for the multi-mission additions: IMO/MMSI for the Kangei Maru, Hvalur 8/9, and the IUU vessels are placeholders pending operator population from MarineTraffic / Equasis / GFW.
 
 The CPWF analyst is in the loop at every step.
