@@ -150,3 +150,69 @@ async def emit_incident(
     if ok:
         store.mark_incident_revalidated(slug)
     return slug
+
+
+def transhipment_incident_payload(
+    encounter: dict[str, Any],
+    *,
+    fallback_ts: datetime | None = None,
+) -> IncidentPayload | None:
+    """Build an :class:`IncidentPayload` from a transhipment scorer result.
+
+    The TranshipmentDetector emits dict-like ``ScoredEncounter`` objects;
+    this helper translates those into the canonical IncidentPayload shape
+    so the batch processor can call ``emit_incident`` per encounter.
+
+    Returns None when the score is below the FLAGGED tier (0.50) — only
+    score-meaningful encounters get a public page.
+    """
+    from datetime import UTC
+
+    score = float(encounter.get("score") or 0.0)
+    if score < 0.50:
+        return None
+    vessel_slug = encounter.get("primary_vessel_slug") or encounter.get("vessel_slug")
+    vessel_name = encounter.get("primary_vessel_name") or encounter.get("vessel_name")
+    if not vessel_slug or not vessel_name:
+        return None
+    ts_raw = encounter.get("encounter_ts") or encounter.get("ts")
+    if isinstance(ts_raw, datetime):
+        ts = ts_raw
+    elif isinstance(ts_raw, str):
+        try:
+            ts = datetime.fromisoformat(ts_raw.replace("Z", "+00:00"))
+        except ValueError:
+            ts = fallback_ts or datetime.now(UTC)
+    else:
+        ts = fallback_ts or datetime.now(UTC)
+
+    severity = "CRITICAL" if score >= 0.75 else "SUSPICIOUS"
+    return IncidentPayload(
+        vessel_slug=str(vessel_slug),
+        vessel_name=str(vessel_name),
+        vessel_flag=encounter.get("primary_vessel_flag") or encounter.get("flag"),
+        event_type="TRANSHIPMENT_DETECTED",
+        zone_code=None,
+        severity=severity,
+        score=score,
+        position_lat=encounter.get("encounter_lat") or encounter.get("lat"),
+        position_lon=encounter.get("encounter_lon") or encounter.get("lon"),
+        detected_at=ts,
+        details={
+            "partner_slug": encounter.get("partner_slug"),
+            "partner_name": encounter.get("partner_name"),
+            "duration_h": encounter.get("duration_h"),
+            "is_reefer": encounter.get("is_reefer"),
+            "signals": encounter.get("signals"),
+        },
+        sources=[
+            {
+                "url": "https://globalfishingwatch.org/our-apis/",
+                "title": "Vessel profiles — Global Fishing Watch",
+            },
+            {
+                "url": "https://aisstream.io/",
+                "title": "Public AIS via AISStream.io",
+            },
+        ],
+    )
