@@ -97,15 +97,74 @@ CREATE TABLE IF NOT EXISTS schema_meta (
     applied_at  TIMESTAMP NOT NULL,
     description VARCHAR
 );
+
+-- v2: auto-detected incidents (P3-T01). Distinct from `vessel_events`
+-- (raw worker log) and from `incidents` curated entries served by
+-- /api/incidents — these rows back the public /incident/<slug> pages.
+CREATE TABLE IF NOT EXISTS incidents_auto (
+    slug          VARCHAR PRIMARY KEY,
+    detected_at   TIMESTAMP NOT NULL,
+    vessel_slug   VARCHAR NOT NULL,
+    vessel_name   VARCHAR NOT NULL,
+    vessel_flag   VARCHAR,
+    event_type    VARCHAR NOT NULL,
+    zone_code     VARCHAR,
+    severity      VARCHAR NOT NULL,
+    score         DOUBLE,
+    position_lat  DOUBLE,
+    position_lon  DOUBLE,
+    details_json  VARCHAR,
+    sources_json  VARCHAR,
+    created_at    TIMESTAMP DEFAULT now(),
+    revalidated_at TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_incidents_auto_detected_at
+    ON incidents_auto(detected_at DESC);
+CREATE INDEX IF NOT EXISTS idx_incidents_auto_vessel
+    ON incidents_auto(vessel_slug);
 """
 
 # Ordered list of (version, description, sql) tuples. v1 is the no-op baseline
 # corresponding to the schema in _SCHEMA. Future migrations append here.
 _MIGRATIONS: list[tuple[int, str, str]] = [
     (1, "baseline schema (ais_positions, vessel_events, vessel_status, profiles_cache)", ""),
+    (2, "incidents_auto table (P3-T01 — auto-detected incident pages)", ""),
 ]
 
 CURRENT_SCHEMA_VERSION = _MIGRATIONS[-1][0]
+
+
+def _row_to_incident_auto(row: Any) -> dict[str, Any]:
+    """Translate a SELECT row from incidents_auto into a JSON-friendly dict."""
+    details: Any = None
+    sources: Any = None
+    if row[11]:
+        try:
+            details = json.loads(row[11])
+        except json.JSONDecodeError:
+            details = None
+    if row[12]:
+        try:
+            sources = json.loads(row[12])
+        except json.JSONDecodeError:
+            sources = None
+    return {
+        "slug": row[0],
+        "detected_at": row[1].isoformat() if row[1] else None,
+        "vessel_slug": row[2],
+        "vessel_name": row[3],
+        "vessel_flag": row[4],
+        "event_type": row[5],
+        "zone_code": row[6],
+        "severity": row[7],
+        "score": row[8],
+        "position_lat": row[9],
+        "position_lon": row[10],
+        "details": details,
+        "sources": sources,
+        "created_at": row[13].isoformat() if row[13] else None,
+        "revalidated_at": row[14].isoformat() if row[14] else None,
+    }
 
 
 class Store:
@@ -490,3 +549,115 @@ class Store:
         except json.JSONDecodeError:
             return gen_at, []
         return gen_at, data.get("profiles", [])
+
+    # ----- Auto-detected incidents (P3-T01) ------------------------------
+
+    def upsert_incident_auto(
+        self,
+        *,
+        slug: str,
+        detected_at: datetime,
+        vessel_slug: str,
+        vessel_name: str,
+        vessel_flag: str | None,
+        event_type: str,
+        zone_code: str | None,
+        severity: str,
+        score: float | None = None,
+        position_lat: float | None = None,
+        position_lon: float | None = None,
+        details: dict[str, Any] | None = None,
+        sources: list[Any] | None = None,
+    ) -> None:
+        with self._lock:
+            self._con.execute(
+                """
+                INSERT INTO incidents_auto
+                  (slug, detected_at, vessel_slug, vessel_name, vessel_flag,
+                   event_type, zone_code, severity, score,
+                   position_lat, position_lon, details_json, sources_json)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT (slug) DO UPDATE SET
+                    detected_at  = excluded.detected_at,
+                    vessel_slug  = excluded.vessel_slug,
+                    vessel_name  = excluded.vessel_name,
+                    vessel_flag  = excluded.vessel_flag,
+                    event_type   = excluded.event_type,
+                    zone_code    = excluded.zone_code,
+                    severity     = excluded.severity,
+                    score        = excluded.score,
+                    position_lat = excluded.position_lat,
+                    position_lon = excluded.position_lon,
+                    details_json = excluded.details_json,
+                    sources_json = excluded.sources_json
+                """,
+                (
+                    slug,
+                    detected_at,
+                    vessel_slug,
+                    vessel_name,
+                    vessel_flag,
+                    event_type,
+                    zone_code,
+                    severity,
+                    score,
+                    position_lat,
+                    position_lon,
+                    json.dumps(details, ensure_ascii=False) if details else None,
+                    json.dumps(sources, ensure_ascii=False) if sources else None,
+                ),
+            )
+
+    def mark_incident_revalidated(self, slug: str) -> None:
+        with self._lock:
+            self._con.execute(
+                "UPDATE incidents_auto SET revalidated_at = ? WHERE slug = ?",
+                (datetime.now(UTC), slug),
+            )
+
+    def get_incident_auto(self, slug: str) -> dict[str, Any] | None:
+        with self._lock:
+            row = self._con.execute(
+                """
+                SELECT slug, detected_at, vessel_slug, vessel_name, vessel_flag,
+                       event_type, zone_code, severity, score,
+                       position_lat, position_lon, details_json, sources_json,
+                       created_at, revalidated_at
+                FROM incidents_auto WHERE slug = ?
+                """,
+                (slug,),
+            ).fetchone()
+        return _row_to_incident_auto(row) if row else None
+
+    def list_incidents_auto(
+        self,
+        *,
+        vessel: str | None = None,
+        since: datetime | None = None,
+        limit: int = 50,
+    ) -> list[dict[str, Any]]:
+        clauses: list[str] = []
+        params: list[Any] = []
+        if vessel:
+            clauses.append("vessel_slug = ?")
+            params.append(vessel)
+        if since:
+            clauses.append("detected_at >= ?")
+            params.append(since)
+        where = ("WHERE " + " AND ".join(clauses)) if clauses else ""
+        params.append(limit)
+        with self._lock:
+            rows = self._con.execute(
+                f"""
+                SELECT slug, detected_at, vessel_slug, vessel_name, vessel_flag,
+                       event_type, zone_code, severity, score,
+                       position_lat, position_lon, details_json, sources_json,
+                       created_at, revalidated_at
+                FROM incidents_auto
+                {where}
+                ORDER BY detected_at DESC
+                LIMIT ?
+                """,
+                params,
+            ).fetchall()
+        return [_row_to_incident_auto(r) for r in rows]
