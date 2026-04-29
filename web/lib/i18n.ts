@@ -60,6 +60,8 @@ export type Dict = {
     fleetHeading: string;
     missionKrill: string;
     missionWhaling: string;
+    missionGalapagos: string;
+    missionWestAfrica: string;
     missionIuuFishing: string;
   };
   vesselDetail: {
@@ -223,6 +225,8 @@ const FR: Dict = {
     fleetHeading: "Navires suivis",
     missionKrill: "Pêche au krill (CCAMLR)",
     missionWhaling: "Chasse à la baleine (sanctuaires CBI)",
+    missionGalapagos: "Galápagos — flotte chinoise (calamars)",
+    missionWestAfrica: "Afrique de l'Ouest — super-chalutiers",
     missionIuuFishing: "Pêche INN",
   },
   vesselDetail: {
@@ -409,6 +413,8 @@ const EN: Dict = {
     fleetHeading: "Tracked vessels",
     missionKrill: "Krill fishing (CCAMLR)",
     missionWhaling: "Commercial whaling (IWC sanctuaries)",
+    missionGalapagos: "Galápagos — Chinese squid jiggers",
+    missionWestAfrica: "West Africa — distant-water super-trawlers",
     missionIuuFishing: "IUU fishing",
   },
   vesselDetail: {

@@ -129,6 +129,66 @@ export const GLOSSARY = {
       en: "Investigative method using only publicly accessible sources: AIS, registries, journalism, open satellite imagery.",
     },
   },
+  "dark fleet": {
+    expansion: {
+      fr: "Flotte fantôme",
+      en: "Dark fleet",
+    },
+    definition: {
+      fr: "Navires opérant volontairement sans émettre leur position AIS pour échapper à la surveillance, souvent en zones disputées ou pour contourner des sanctions.",
+      en: "Vessels deliberately operating with AIS off to evade tracking, often in disputed waters or to bypass sanctions.",
+    },
+  },
+  transhipment: {
+    expansion: {
+      fr: "Transbordement",
+      en: "Transhipment",
+    },
+    definition: {
+      fr: "Transfert de cargaison entre navires en mer, sans passage par un port. Souvent utilisé pour blanchir des prises issues de la pêche INN.",
+      en: "Transfer of cargo between vessels at sea, with no port call. Frequently used to launder catches from IUU fishing.",
+    },
+  },
+  reefer: {
+    expansion: {
+      fr: "Navire frigorifique",
+      en: "Refrigerated cargo vessel",
+    },
+    definition: {
+      fr: "Cargo réfrigéré qui collecte les prises des chalutiers en mer pour les livrer à terre. Nœud logistique des transbordements INN.",
+      en: "Refrigerated cargo ship that collects catches from trawlers at sea and delivers them ashore. The logistical node of IUU transhipment.",
+    },
+  },
+  "trigger closure": {
+    expansion: {
+      fr: "Fermeture déclenchée",
+      en: "Trigger closure",
+    },
+    definition: {
+      fr: "Fermeture immédiate d'une pêcherie CCAMLR dès que le quota saisonnier est atteint. Annoncée par notification — les navires doivent quitter la zone sous 48 h.",
+      en: "Immediate closure of a CCAMLR fishery once the seasonal quota is reached. Announced by notification — vessels must leave the area within 48 h.",
+    },
+  },
+  "beneficial owner": {
+    expansion: {
+      fr: "Propriétaire bénéficiaire",
+      en: "Beneficial owner",
+    },
+    definition: {
+      fr: "Personne physique ou morale qui détient réellement le contrôle économique d'un navire, derrière les sociétés-écran et les pavillons de complaisance.",
+      en: "The natural or legal person actually controlling a vessel economically, behind shell companies and flags of convenience.",
+    },
+  },
+  subarea: {
+    expansion: {
+      fr: "Sous-zone CCAMLR",
+      en: "CCAMLR subarea",
+    },
+    definition: {
+      fr: "Découpage de la zone de Convention CCAMLR en sous-régions (48.1, 48.2, 88.1, etc.), chacune avec son propre quota et son propre suivi.",
+      en: "CCAMLR Convention Area subdivision (48.1, 48.2, 88.1, etc.), each with its own quota and monitoring.",
+    },
+  },
 } as const satisfies Record<string, GlossaryTerm>;
 
 export type GlossaryKey = keyof typeof GLOSSARY;
@@ -146,6 +206,12 @@ export const GLOSSARY_ORDER: GlossaryKey[] = [
   "EEZ",
   "IUU",
   "FOC",
+  "dark fleet",
+  "transhipment",
+  "reefer",
+  "trigger closure",
+  "beneficial owner",
+  "subarea",
 ];
 
 export function glossaryAnchor(term: string): string {

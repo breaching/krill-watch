@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { getDict, type Locale } from "@/lib/i18n";
 import { HealthPill } from "@/components/HealthPill";
+import { SupportCTA } from "@/components/SupportCTA";
 
 export function Footer({ locale }: { locale: Locale }) {
   const t = getDict(locale);
 
   return (
     <footer className="border-t border-[color:var(--color-border)] mt-24">
-      <div className="mx-auto max-w-6xl px-5 py-10 grid gap-10 md:grid-cols-3 text-sm">
+      <div className="mx-auto max-w-6xl px-5 py-10 grid gap-10 md:grid-cols-4 text-sm">
         <div>
           <p className="font-[family-name:var(--font-display)] text-lg font-bold tracking-tight">
             krill-<span className="text-[color:var(--color-accent)]">watch</span>
@@ -26,6 +27,26 @@ export function Footer({ locale }: { locale: Locale }) {
               <Link href={`/${locale}/vessels`}>{t.nav.vessels}</Link>
             </li>
             <li>
+              <Link href={`/${locale}/live`}>
+                {locale === "fr" ? "Tracker live" : "Live tracker"}
+              </Link>
+            </li>
+            <li>
+              <Link href={`/${locale}/transhipments`}>
+                {locale === "fr" ? "Transbordements" : "Transhipments"}
+              </Link>
+            </li>
+            <li>
+              <Link href={`/${locale}/digest`}>
+                {locale === "fr" ? "Digests hebdo" : "Weekly digests"}
+              </Link>
+            </li>
+            <li>
+              <Link href={`/${locale}/contribuer`}>
+                {locale === "fr" ? "Contribuer" : "Contribute"}
+              </Link>
+            </li>
+            <li>
               <a
                 href="https://github.com/breaching/krill-watch"
                 target="_blank"
@@ -33,6 +54,31 @@ export function Footer({ locale }: { locale: Locale }) {
               >
                 {t.home.secondarySource}
               </a>
+            </li>
+          </ul>
+        </div>
+        <div>
+          <h4 className="text-xs uppercase tracking-wider text-[color:var(--color-text-muted)] mb-3">
+            {locale === "fr" ? "Campagnes" : "Campaigns"}
+          </h4>
+          <ul className="space-y-1.5">
+            <li>
+              <Link href={`/${locale}/campagnes/krill`}>
+                {locale === "fr" ? "Krill antarctique" : "Antarctic krill"}
+              </Link>
+            </li>
+            <li>
+              <Link href={`/${locale}/campagnes/whaling`}>
+                {locale === "fr" ? "Chasse à la baleine" : "Commercial whaling"}
+              </Link>
+            </li>
+            <li>
+              <Link href={`/${locale}/campagnes/galapagos`}>Galápagos</Link>
+            </li>
+            <li>
+              <Link href={`/${locale}/campagnes/west-africa`}>
+                {locale === "fr" ? "Afrique de l'Ouest" : "West Africa"}
+              </Link>
             </li>
           </ul>
         </div>
@@ -69,7 +115,10 @@ export function Footer({ locale }: { locale: Locale }) {
           <p className="text-xs text-[color:var(--color-text-muted)]">
             GPL-3 · {t.footer.rights}
           </p>
-          <HealthPill locale={locale} />
+          <div className="flex items-center gap-4">
+            <SupportCTA variant="minimal" locale={locale} />
+            <HealthPill locale={locale} />
+          </div>
         </div>
       </div>
     </footer>

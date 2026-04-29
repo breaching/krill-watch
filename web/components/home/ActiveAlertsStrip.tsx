@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { fetchTopAlerts, type VesselSummary } from "@/lib/krill-watch";
 import { type Locale, getDict } from "@/lib/i18n";
-import { flagEmoji } from "@/lib/utils";
+import { Flag } from "@/components/Flag";
 import { VESSELS, type VesselMission } from "@/data/vessels";
 import { slugify } from "@/lib/utils";
 import { MissionBadge } from "@/components/MissionBadge";
@@ -81,9 +81,7 @@ function AlertCard({
       className="card p-4 block hover:translate-y-[-2px] transition-transform h-full"
     >
       <div className="flex items-center gap-2 flex-wrap">
-        <span className="text-base" aria-hidden>
-          {alert.flag ? flagEmoji(alert.flag) : "🏳️"}
-        </span>
+        <Flag code={alert.flag} size="md" />
         <p className="font-bold truncate">{alert.name}</p>
       </div>
       <div className="mt-2 flex items-center gap-2 flex-wrap">

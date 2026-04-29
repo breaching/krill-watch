@@ -25,8 +25,9 @@ from src.severity import SeverityEngine
 from src.vessel_db import Fleet, Vessel
 
 from .bus import EventBus
+from .services.incident_emitter import IncidentPayload, emit_incident
 from .store import Store
-from .zones import ZoneIndex
+from .zones import ZoneIndex, Zone
 
 logger = logging.getLogger(__name__)
 
@@ -62,6 +63,33 @@ async def _notify_safe(event_payload: dict[str, Any]) -> None:
         await send_live_alert(event_payload)
     except Exception:  # noqa: BLE001
         logger.exception("notifier failed for %s", event_payload.get("vessel_slug"))
+
+
+# Severities that warrant a public /incident/<slug> page (P3-T07).
+# CPWF (friendly) and NORMAL/UNKNOWN are intentionally excluded.
+_INCIDENT_SEVERITIES = {"CRITICAL", "SUSPICIOUS", "WATCH"}
+# Categories of zones whose entry deserves an incident page. Fishery
+# subareas (ccamlr 48.x) are noisy by design — krill vessels live in
+# them — so we only emit for protected/sensitive geometries.
+_INCIDENT_ZONE_CATEGORIES = {"mpa", "buffer_zone", "penguin_buffer"}
+
+
+async def _emit_incident_safe(
+    store: Store,
+    payload: IncidentPayload,
+) -> None:
+    """Best-effort incident emission — same pattern as `_notify_safe`.
+
+    Always logs, never raises, never blocks the calling worker. The
+    revalidate webhook is itself non-fatal: if Next.js is unreachable
+    the row still lands in DuckDB and the next request will pick it up.
+    """
+    try:
+        await emit_incident(store, payload)
+    except Exception:  # noqa: BLE001
+        logger.exception(
+            "incident emit failed for %s/%s", payload.vessel_slug, payload.event_type
+        )
 
 
 def _seed_status(fleet: Fleet, store: Store, zones: ZoneIndex) -> None:
@@ -136,6 +164,8 @@ async def _process_position(
         if event_payload.get("severity") == "CRITICAL":
             asyncio.create_task(_notify_safe(event_payload))
 
+    zone_by_id: dict[str, Zone] = {z.id: z for z in zones.zones}
+
     for zid in sorted(entered):
         store.insert_event(
             vessel_slug=slug,
@@ -158,6 +188,50 @@ async def _process_position(
             "zone_id": zid, "zone_name": name_by_id.get(zid, zid),
             "severity": severity, "lat": lat, "lon": lon,
         })
+
+        # P3-T07: emit a public /incident/<slug> page for protected-zone
+        # entries that cross the WATCH bar. Fishery subareas and the
+        # CPWF friendly fleet are intentionally skipped here — those
+        # belong in the live event log, not on a shareable incident
+        # page.
+        zone = zone_by_id.get(zid)
+        if (
+            severity in _INCIDENT_SEVERITIES
+            and zone is not None
+            and zone.category in _INCIDENT_ZONE_CATEGORIES
+        ):
+            asyncio.create_task(
+                _emit_incident_safe(
+                    store,
+                    IncidentPayload(
+                        vessel_slug=slug,
+                        vessel_name=vessel.name,
+                        vessel_flag=vessel.flag,
+                        event_type="ZONE_ENTERED",
+                        zone_code=zid,
+                        severity=severity,
+                        detected_at=ts,
+                        position_lat=lat,
+                        position_lon=lon,
+                        details={
+                            "zone_name": zone.name,
+                            "zone_category": zone.category,
+                            "sog_knots": sog,
+                            "cog_deg": cog,
+                        },
+                        sources=[
+                            {
+                                "url": "https://www.ccamlr.org/",
+                                "title": "CCAMLR — Convention Area & MPAs",
+                            },
+                            {
+                                "url": "https://aisstream.io/",
+                                "title": "Public AIS via AISStream.io",
+                            },
+                        ],
+                    ),
+                )
+            )
 
     for zid in sorted(left):
         store.insert_event(
