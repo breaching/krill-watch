@@ -97,7 +97,7 @@ The bar is *evidence*: if a fact cannot be sourced from a public URL, it does no
 
 ## Companion project
 
-[`krill-watch`](https://github.com/dubusalexispro/krill-watch) — the OSINT side. Live AIS tracking, Global Fishing Watch enrichment, per-vessel evidence reports, CCAMLR zone monitoring. Designed for journalists, regulators and at-sea use on Raspberry Pi + RTL-SDR.
+[`krill-watch`](https://github.com/breaching/krill-watch) — the OSINT side. Live AIS tracking, Global Fishing Watch enrichment, per-vessel evidence reports, CCAMLR zone monitoring. Designed for journalists, regulators and at-sea use on Raspberry Pi + RTL-SDR.
 
 The two projects are independent but cross-link.
 

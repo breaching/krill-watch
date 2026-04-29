@@ -107,15 +107,7 @@ function parseFrontmatter(raw: string): Record<string, unknown> {
 }
 
 async function loadCampaignCopy(slug: CampaignSlug, locale: Locale): Promise<CampaignCopy> {
-  const file = path.join(
-    process.cwd(),
-    "data",
-    "campaigns",
-    `${slug}.${locale}.md`,
-  );
-  // Next.js uses cwd = web/, so the absolute path is web/data/campaigns/...
   const absolute = path.join(process.cwd(), "data", "campaigns", `${slug}.${locale}.md`);
-  void file;
   let raw = "";
   try {
     raw = await fs.readFile(absolute, "utf8");

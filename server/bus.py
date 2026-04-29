@@ -15,7 +15,6 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from collections.abc import AsyncIterator
 from typing import Any
 
 logger = logging.getLogger(__name__)
@@ -50,17 +49,3 @@ class EventBus:
                 q.put_nowait(msg)
             except asyncio.QueueFull:
                 logger.warning("dropping event for slow subscriber (queue full)")
-
-    @property
-    def subscriber_count(self) -> int:
-        return len(self._subscribers)
-
-    async def stream(self) -> AsyncIterator[dict[str, Any]]:
-        """Convenience: yield events for one subscriber until cancelled."""
-        q = await self.subscribe()
-        try:
-            while True:
-                msg = await q.get()
-                yield msg
-        finally:
-            await self.unsubscribe(q)

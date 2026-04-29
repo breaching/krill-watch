@@ -1,31 +1,8 @@
-# krill-watch — pinned dependencies (Python 3.11+)
+# krill-watch — full pinned dependencies (Python 3.11+)
+# Includes WeasyPrint for PDF report rendering. On Windows you'll need
+# the GTK runtime: https://weasyprint.readthedocs.io/
+# For a slimmer install (no PDF), use requirements-core.txt.
 
-# HTTP / async
-httpx==0.27.2
-tenacity==9.0.0
-websockets==13.1
+-r requirements-core.txt
 
-# Data
-duckdb==1.1.3
-polars==1.18.0
-pydantic==2.10.4
-python-dateutil==2.9.0
-
-# Geo
-shapely==2.0.6
-geojson==3.1.0
-
-# Templates / reports
-jinja2==3.1.4
 weasyprint==63.1
-markdown==3.7
-
-# CLI / config
-python-dotenv==1.0.1
-typer==0.15.1
-rich==13.9.4
-
-# Testing (dev)
-pytest==8.3.4
-pytest-asyncio==0.25.0
-respx==0.21.1

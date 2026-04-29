@@ -105,10 +105,6 @@ class Watchlist:
                 self.path,
             )
 
-    @property
-    def all_sanctions(self) -> list[dict[str, Any]]:
-        return [*self.ofac, *self.uk, *self.eu]
-
     # ----- Match helpers ---------------------------------------------------
 
     @staticmethod
@@ -207,8 +203,3 @@ class Watchlist:
                     ))
 
         return hits
-
-
-def load_default() -> Watchlist:
-    """Convenience loader using :data:`WATCHLIST_PATH`."""
-    return Watchlist()
