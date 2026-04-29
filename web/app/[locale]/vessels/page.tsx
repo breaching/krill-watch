@@ -11,7 +11,13 @@ import { Acronym } from "@/components/Acronym";
 import { watchUrl, fetchLivePositions, apiBaseUrl } from "@/lib/krill-watch";
 import { VesselsMapClient } from "@/components/map/VesselsMapClient";
 
-const MISSION_ORDER: VesselMission[] = ["krill", "whaling", "iuu_fishing"];
+const MISSION_ORDER: VesselMission[] = [
+  "krill",
+  "whaling",
+  "galapagos",
+  "west_africa",
+  "iuu_fishing",
+];
 
 function missionLabel(
   m: VesselMission,
@@ -19,11 +25,15 @@ function missionLabel(
 ): string {
   if (m === "krill") return t.missionKrill;
   if (m === "whaling") return t.missionWhaling;
+  if (m === "galapagos") return t.missionGalapagos;
+  if (m === "west_africa") return t.missionWestAfrica;
   return t.missionIuuFishing;
 }
 
 function missionTone(m: VesselMission): string {
   if (m === "whaling") return "var(--color-danger)";
+  if (m === "galapagos") return "var(--color-warn)";
+  if (m === "west_africa") return "var(--color-info)";
   if (m === "iuu_fishing") return "var(--color-warn)";
   return "var(--color-accent)";
 }

@@ -2,12 +2,9 @@ import Link from "next/link";
 import { type Locale, getDict } from "@/lib/i18n";
 import { VESSELS } from "@/data/vessels";
 
-// Mission tiles collapse the data-model split (krill / whaling / iuu_fishing)
-// into the four CPWF campaigns shown in the README. iuu_fishing covers both
-// Galápagos and West Africa; we partition by name prefix until the data model
-// gains a per-sub-campaign tag.
-const GALAPAGOS_NAMES = ["Fu Yuan Yu Leng 999", "Long Da 001", "Hai Feng 718"];
-const WEST_AFRICA_NAMES = ["Lurong Yuanyu 956", "Lurong Yuanyu 988", "Saltic Atlas"];
+// Mission tiles map directly onto the four CPWF campaigns shown in the
+// README. The data model now carries explicit `galapagos` and
+// `west_africa` mission tags, so no name-prefix workaround is needed.
 
 type TileKey = "krill" | "whaling" | "iuuGalapagos" | "iuuWestAfrica";
 
@@ -20,13 +17,9 @@ function countFor(key: TileKey): number {
   }
   if (key === "whaling") return VESSELS.filter((v) => v.mission === "whaling").length;
   if (key === "iuuGalapagos") {
-    return VESSELS.filter(
-      (v) => v.mission === "iuu_fishing" && GALAPAGOS_NAMES.includes(v.name),
-    ).length;
+    return VESSELS.filter((v) => v.mission === "galapagos").length;
   }
-  return VESSELS.filter(
-    (v) => v.mission === "iuu_fishing" && WEST_AFRICA_NAMES.includes(v.name),
-  ).length;
+  return VESSELS.filter((v) => v.mission === "west_africa").length;
 }
 
 // Campaign slug for the new /campagnes/<slug> hubs (P2-T05/T06).

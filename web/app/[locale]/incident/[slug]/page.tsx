@@ -143,7 +143,7 @@ function IncidentArticle({ incident, locale, t }: ArticleProps) {
   const eventLabel = t.eventLabels[incident.eventType];
   const apiBase = apiBaseUrl();
   const siteOrigin =
-    process.env.NEXT_PUBLIC_SITE_URL ?? "https://krill-watch.org";
+    process.env.NEXT_PUBLIC_SITE_URL ?? "https://krill-free.org";
   const canonicalUrl = `${siteOrigin.replace(/\/+$/, "")}/${locale}/incident/${incident.slug}`;
   const shareContext = {
     kind: "incident" as const,

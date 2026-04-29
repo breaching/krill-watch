@@ -178,7 +178,7 @@ export default async function CampaignHubPage({
   };
 
   const siteOrigin = (
-    process.env.NEXT_PUBLIC_SITE_URL ?? "https://krill-watch.org"
+    process.env.NEXT_PUBLIC_SITE_URL ?? "https://krill-free.org"
   ).replace(/\/+$/, "");
   const campaignName = (heroCopy.titleAccent
     ? `${heroCopy.title} ${heroCopy.titleAccent}`

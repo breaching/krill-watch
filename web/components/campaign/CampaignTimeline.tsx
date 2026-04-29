@@ -33,17 +33,28 @@ async function fetchCampaignEvents(slugs: string[]): Promise<ApiEvent[]> {
   const base = apiBaseUrl();
   if (!base || slugs.length === 0) return [];
   try {
-    // /api/events accepts ?slug=<one>; fan out and merge to keep the
+    // /api/events accepts ?vessel=<slug>; fan out and merge to keep the
     // backend contract stable. 90 days = ~14 days * 7 vessels worst-case.
+    // (Earlier this used ?slug=, which the backend silently ignores —
+    // every fan-out returned the same global event list, producing N×
+    // duplicates in the timeline.)
     const all: ApiEvent[] = [];
+    const seen = new Set<string>();
     for (const s of slugs) {
-      const r = await fetch(`${base}/api/events?slug=${encodeURIComponent(s)}&days=90`, {
+      const r = await fetch(`${base}/api/events?vessel=${encodeURIComponent(s)}&days=90`, {
         next: { revalidate: 300, tags: [`campaign-events-${s}`] },
       });
       if (!r.ok) continue;
       const data = (await r.json()) as { events?: ApiEvent[] } | ApiEvent[];
       const list = Array.isArray(data) ? data : data.events ?? [];
-      all.push(...list);
+      for (const ev of list) {
+        // Dedupe defensively even if a future API change returns shared
+        // events for multiple vessels in a single response.
+        const k = `${ev.vessel_slug}-${ev.id}-${ev.ts}`;
+        if (seen.has(k)) continue;
+        seen.add(k);
+        all.push(ev);
+      }
     }
     all.sort((a, b) => (b.ts || "").localeCompare(a.ts || ""));
     return all.slice(0, 40);
@@ -78,7 +89,7 @@ export async function CampaignTimeline({ slug, locale }: Props) {
       ) : (
         <ol className="space-y-2 font-mono text-[0.78rem] leading-relaxed border border-[color:var(--color-border)] rounded-md bg-[color:var(--color-bg)] divide-y divide-[color:var(--color-border)]">
           {events.map((e) => (
-            <li key={`${e.id}-${e.ts}`} className="px-3 py-1.5">
+            <li key={`${e.vessel_slug}-${e.id}-${e.ts}`} className="px-3 py-1.5">
               <span className="text-[color:var(--color-text-muted)]">
                 {formatTs(e.ts, locale)}
               </span>

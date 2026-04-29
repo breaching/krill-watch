@@ -27,6 +27,26 @@ export function Footer({ locale }: { locale: Locale }) {
               <Link href={`/${locale}/vessels`}>{t.nav.vessels}</Link>
             </li>
             <li>
+              <Link href={`/${locale}/live`}>
+                {locale === "fr" ? "Tracker live" : "Live tracker"}
+              </Link>
+            </li>
+            <li>
+              <Link href={`/${locale}/transhipments`}>
+                {locale === "fr" ? "Transbordements" : "Transhipments"}
+              </Link>
+            </li>
+            <li>
+              <Link href={`/${locale}/digest`}>
+                {locale === "fr" ? "Digests hebdo" : "Weekly digests"}
+              </Link>
+            </li>
+            <li>
+              <Link href={`/${locale}/contribuer`}>
+                {locale === "fr" ? "Contribuer" : "Contribute"}
+              </Link>
+            </li>
+            <li>
               <a
                 href="https://github.com/breaching/krill-watch"
                 target="_blank"

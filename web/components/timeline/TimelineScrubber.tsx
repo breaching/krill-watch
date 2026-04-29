@@ -91,20 +91,25 @@ export function TimelineScrubber({
   compact = false,
 }: Props) {
   const t = STRINGS[locale];
-  const [now, setNow] = React.useState<Date>(() => new Date());
+  // `now` stays null until after hydration so SSR and first client render
+  // produce identical DOM. Initialising with `new Date()` here would diverge
+  // by ~150 ms between server and client and trip a React hydration mismatch
+  // on aria-valuemin/max/now and the cursor's left/width style.
+  const [now, setNow] = React.useState<Date | null>(null);
 
-  // Refresh `now` once a minute so the right edge of the timeline keeps
-  // moving while the page is open.
   React.useEffect(() => {
+    setNow(new Date());
+    // Refresh `now` once a minute so the right edge of the timeline keeps
+    // moving while the page is open.
     const id = window.setInterval(() => setNow(new Date()), 60_000);
     return () => window.clearInterval(id);
   }, []);
 
   const { from, to } = React.useMemo(
-    () => rangeBoundaries(range, now),
+    () => (now ? rangeBoundaries(range, now) : { from: "", to: "" }),
     [range, now],
   );
-  const ratio = timestampToRatio(current, from, to);
+  const ratio = now ? timestampToRatio(current, from, to) : 0;
 
   const trackRef = React.useRef<HTMLDivElement | null>(null);
 
@@ -158,11 +163,12 @@ export function TimelineScrubber({
       e.preventDefault();
       const delta = e.key === "ArrowLeft" ? -1 : 1;
       const minutes = e.shiftKey ? 10 : 1;
-      onCurrentChange(shiftMinutes(current, delta * minutes, range, now));
+      onCurrentChange(shiftMinutes(current, delta * minutes, range, now ?? new Date()));
     }
   };
 
   const eventMarkers = React.useMemo(() => {
+    if (!now) return [];
     return events
       .map((ev, idx) => {
         const r = timestampToRatio(ev.ts, from, to);
@@ -242,10 +248,10 @@ export function TimelineScrubber({
           role="slider"
           tabIndex={0}
           aria-label={t.sliderAria}
-          aria-valuemin={Date.parse(from)}
-          aria-valuemax={Date.parse(to)}
-          aria-valuenow={Date.parse(current)}
-          aria-valuetext={formatHuman(current, locale)}
+          aria-valuemin={now ? Date.parse(from) : undefined}
+          aria-valuemax={now ? Date.parse(to) : undefined}
+          aria-valuenow={now ? Date.parse(current) : undefined}
+          aria-valuetext={now ? formatHuman(current, locale) : undefined}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onKeyDown={onKeyDown}
@@ -268,9 +274,9 @@ export function TimelineScrubber({
         </div>
 
         <div className="mt-2 flex items-center justify-between text-[0.65rem] font-mono text-[color:var(--color-text-muted)] tabular-nums">
-          <span>−{RANGE_TO_DAYS[range]} j</span>
+          <span>−{RANGE_TO_DAYS[range]}{locale === "fr" ? " j" : " d"}</span>
           <span className="text-[color:var(--color-text)]">
-            {formatHuman(current, locale)}
+            {now ? formatHuman(current, locale) : " "}
           </span>
           <span>{t.now}</span>
         </div>

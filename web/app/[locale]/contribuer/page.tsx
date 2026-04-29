@@ -59,7 +59,7 @@ export default async function ContributePage({
 
   return (
     <article className="px-5 py-12 max-w-3xl mx-auto">
-      <header className="mb-10">
+      <header className="mb-8">
         <h1 className="text-3xl md:text-5xl font-bold tracking-tight mb-4">
           {t.title}
         </h1>
@@ -68,12 +68,16 @@ export default async function ContributePage({
         </p>
       </header>
 
-      <ContributionForm locale={typed} />
-
-      <aside className="mt-12 grid gap-4 text-xs text-[color:var(--color-text-muted)]">
+      {/* Privacy + limits notice rendered BEFORE the form so a contributor
+          passing on a sensitive tip sees the guarantees before they fill
+          anything in. Same copy was previously placed below submit, where
+          a journalist working on deadline could miss it entirely. */}
+      <aside className="mb-10 grid gap-3 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 text-xs text-[color:var(--color-text-muted)]">
         <p>{t.privacy}</p>
         <p>{t.limits}</p>
       </aside>
+
+      <ContributionForm locale={typed} />
     </article>
   );
 }

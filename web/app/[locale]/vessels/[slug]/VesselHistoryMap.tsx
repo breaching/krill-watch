@@ -43,13 +43,21 @@ const STRINGS = {
 export function VesselHistoryMap({ slug, apiBase, locale }: Props) {
   const t = STRINGS[locale];
   const [range, setRange] = React.useState<TimelineRange>("30d");
-  const [current, setCurrent] = React.useState<string>(() =>
-    new Date().toISOString(),
-  );
+  // Empty initial value keeps SSR and first client render in sync; an
+  // anchor is set in the effect below once the component has mounted, and
+  // subsequently overridden by the latest position when history lands.
+  const [current, setCurrent] = React.useState<string>("");
   const [isPlaying, setPlaying] = React.useState(false);
   const [speed, setSpeed] = React.useState<TimelineSpeed>(10);
 
   const { history, loading, error } = useVesselHistory(apiBase, slug, range);
+
+  // Set an initial cursor on the client so the scrubber has a value before
+  // the history payload arrives. Using `new Date()` here is safe because it
+  // only runs after hydration.
+  React.useEffect(() => {
+    setCurrent((cur) => cur || new Date().toISOString());
+  }, []);
 
   // Anchor `current` at the latest position when the data lands so the
   // user lands on "now" rather than start-of-range.
@@ -63,13 +71,51 @@ export function VesselHistoryMap({ slug, apiBase, locale }: Props) {
   // the new boundaries.
   React.useEffect(() => {
     const { to } = rangeBoundaries(range);
-    setCurrent((cur) => (cur > to ? to : cur));
+    setCurrent((cur) => (cur && cur > to ? to : cur));
   }, [range]);
 
   const visibleHistory = React.useMemo(
     () => filterHistoryUpTo(history, current),
     [history, current],
   );
+
+  // Drive the play / pause / rewind UX so the scrubber feels like a video
+  // player. Without this, a contributor clicking ▶ saw nothing happen
+  // because `current` is anchored to the latest position (close to "now"),
+  // so the cursor was already at the right edge of the timeline.
+  const handlePlayPause = React.useCallback(() => {
+    setPlaying((playing) => {
+      if (playing) return false;
+      // Starting playback: if we're already at (or past) the freshest data
+      // point, rewind to the start of the range so the trail can re-draw
+      // progressively. Otherwise resume from where the cursor sits.
+      if (history && history.positions.length > 0) {
+        const lastTs = history.positions[history.positions.length - 1].ts;
+        if (!current || current >= lastTs) {
+          const { from } = rangeBoundaries(range);
+          setCurrent(from);
+        }
+      } else {
+        const { from } = rangeBoundaries(range);
+        if (!current || current >= rangeBoundaries(range).to) {
+          setCurrent(from);
+        }
+      }
+      return true;
+    });
+  }, [history, range, current]);
+
+  // Auto-pause when the cursor catches up with the freshest data point
+  // (or the range end if there's no data) so the playback stops cleanly
+  // instead of inching forward at 1× as it chases real time.
+  React.useEffect(() => {
+    if (!isPlaying || !current) return;
+    const endTs =
+      history && history.positions.length > 0
+        ? history.positions[history.positions.length - 1].ts
+        : rangeBoundaries(range).to;
+    if (current >= endTs) setPlaying(false);
+  }, [isPlaying, current, history, range]);
 
   const containerRef = React.useRef<HTMLDivElement | null>(null);
   const [map, setMap] = React.useState<MaplibreMap | null>(null);
@@ -158,7 +204,7 @@ export function VesselHistoryMap({ slug, apiBase, locale }: Props) {
         onCurrentChange={setCurrent}
         events={history?.events ?? []}
         isPlaying={isPlaying}
-        onPlayPause={() => setPlaying((p) => !p)}
+        onPlayPause={handlePlayPause}
         speedMultiplier={speed}
         onSpeedChange={setSpeed}
         locale={locale}

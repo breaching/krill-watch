@@ -24,16 +24,24 @@ const STRINGS = {
   },
 } as const;
 
-const SECTION_PATTERNS: Record<Locale, RegExp[]> = {
+// First entry is the canonical heading per locale; second is a softer
+// fallback (any heading starting with "Why" / "Pourquoi"). Headings are
+// matched via `(^|\n)##` so we don't need the regex `m` flag — which
+// previously made `$` match before every `\n` and tricked the lazy
+// quantifier into stopping after the heading line.
+const SECTION_HEADERS: Record<Locale, RegExp[]> = {
   fr: [
-    /^##?\s*Pourquoi krill-watch suit cette campagne[\s\S]+?(?=\n##\s|\n# |$)/im,
-    /^##?\s*Pourquoi[\s\S]+?(?=\n##\s|\n# |$)/im,
+    /(^|\n)##?\s*Pourquoi krill-watch suit cette campagne[^\n]*\n/i,
+    /(^|\n)##?\s*Pourquoi[^\n]*\n/i,
   ],
   en: [
-    /^##?\s*Why krill-watch tracks this campaign[\s\S]+?(?=\n##\s|\n# |$)/im,
-    /^##?\s*Why[\s\S]+?(?=\n##\s|\n# |$)/im,
+    /(^|\n)##?\s*Why krill-watch tracks this campaign[^\n]*\n/i,
+    /(^|\n)##?\s*Why[^\n]*\n/i,
   ],
 };
+
+// Boundary that closes a section: the next H1/H2 heading.
+const SECTION_BOUNDARY = /\n#{1,2}\s/;
 
 async function loadCampaignBlurb(
   slug: CampaignSlug,
@@ -51,22 +59,32 @@ async function loadCampaignBlurb(
   } catch {
     return null;
   }
+  // Normalise CRLF → LF: the campaign files are committed with Windows
+  // line endings and that broke regex anchoring downstream.
+  const normalised = raw.replace(/\r\n/g, "\n");
   // Strip frontmatter so it never leaks into the public copy.
-  const body = raw.replace(/^---[\s\S]+?---\s*/m, "");
-  for (const re of SECTION_PATTERNS[locale]) {
-    const m = body.match(re);
-    if (m) return truncateWords(stripHeading(m[0]), 80);
+  const body = normalised.replace(/^---[\s\S]+?---\s*/m, "");
+
+  // Two-step extraction: locate the heading, then take everything up to
+  // the next heading. Doing it in one regex with `[\s\S]+?(?=...|$)` and
+  // the `m` flag is brittle because `$` matches before every newline.
+  for (const headerRe of SECTION_HEADERS[locale]) {
+    const headerMatch = body.match(headerRe);
+    if (!headerMatch) continue;
+    const start = (headerMatch.index ?? 0) + headerMatch[0].length;
+    const remaining = body.slice(start);
+    const endMatch = remaining.match(SECTION_BOUNDARY);
+    const sectionBody = (endMatch ? remaining.slice(0, endMatch.index) : remaining).trim();
+    if (sectionBody.length === 0) continue;
+    return truncateWords(sectionBody, 80);
   }
-  // Fallback: first non-empty paragraph from the body.
+
+  // Fallback: first non-empty paragraph that isn't a heading.
   const para = body
     .split(/\n\s*\n/)
     .map((p) => p.trim())
     .find((p) => p.length > 40 && !p.startsWith("#"));
   return para ? truncateWords(para, 80) : null;
-}
-
-function stripHeading(section: string): string {
-  return section.replace(/^##?\s*[^\n]+\n/, "").trim();
 }
 
 function truncateWords(text: string, words: number): string {
