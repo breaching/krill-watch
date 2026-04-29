@@ -1,0 +1,33 @@
+{
+  "type": "FeatureCollection",
+  "metadata": {
+    "source": "International Whaling Commission — Southern Ocean Sanctuary (1994)",
+    "license": "Public domain — IWC resolution",
+    "fetched_at": "2026-04-29",
+    "note": "Simplified polygon: south of 40°S, all longitudes. The actual sanctuary excludes the Indian Ocean Sanctuary boundary in the north (40°S in some sectors, 55°S east of 130°E) — this approximation is permissive (any vessel south of 40°S is flagged) which is the right behaviour for whaling-vessel tracking: a Kangei Maru anywhere south of 40°S is investigative-grade signal."
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "IWC-SO-Sanctuary",
+        "name": "IWC Southern Ocean Whale Sanctuary",
+        "category": "iwc_sanctuary",
+        "campaign": "whaling",
+        "fidelity": "permissive-approximation"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-180.0, -90.0],
+            [180.0, -90.0],
+            [180.0, -40.0],
+            [-180.0, -40.0],
+            [-180.0, -90.0]
+          ]
+        ]
+      }
+    }
+  ]
+}

@@ -216,11 +216,53 @@ async def health() -> dict[str, Any]:
     }
 
 
+MARITIME_ZONES_DIR = ROOT / "config" / "maritime_zones"
+
+
 @app.get("/api/zones")
 async def get_zones() -> JSONResponse:
-    """CCAMLR polygons as a GeoJSON FeatureCollection."""
+    """All zone polygons as a single GeoJSON FeatureCollection.
+
+    Combines the CCAMLR polygons (``config/ccamlr_areas.geojson``) with the
+    Marine Regions / WDPA / IWC additions in ``config/maritime_zones/``.
+    The frontend uses this endpoint to render every campaign's relevant
+    boundaries on the live tracker map (Antarctic for krill, EEZ for
+    West Africa, GMR for Galápagos, sanctuary for whaling).
+    """
+    features: list[dict[str, Any]] = []
+    sources: list[dict[str, Any]] = []
     with ZONES_PATH.open("r", encoding="utf-8") as fh:
-        return JSONResponse(json.load(fh))
+        ccamlr = json.load(fh)
+    features.extend(ccamlr.get("features") or [])
+    sources.append({"file": "ccamlr_areas.geojson", "license": "CC-BY 4.0"})
+    if MARITIME_ZONES_DIR.exists():
+        for path in sorted(MARITIME_ZONES_DIR.glob("*.geojson")):
+            try:
+                with path.open("r", encoding="utf-8") as fh:
+                    fc = json.load(fh)
+            except (OSError, json.JSONDecodeError) as exc:
+                logger.warning("zones merge: %s skipped — %s", path, exc)
+                continue
+            features.extend(fc.get("features") or [])
+            meta = fc.get("metadata") or {}
+            sources.append(
+                {
+                    "file": path.name,
+                    "source": meta.get("source"),
+                    "license": meta.get("license"),
+                    "fetched_at": meta.get("fetched_at"),
+                }
+            )
+    return JSONResponse(
+        {
+            "type": "FeatureCollection",
+            "metadata": {
+                "sources": sources,
+                "feature_count": len(features),
+            },
+            "features": features,
+        }
+    )
 
 
 @app.get("/api/vessels")
