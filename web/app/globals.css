@@ -167,3 +167,37 @@ h3 {
     transition-duration: 0s !important;
   }
 }
+
+/* Incident-page map marker — pulsing dot keyed off --incident-color
+   set inline by IncidentMap.tsx (severity-driven). */
+.incident-marker {
+  --incident-color: var(--color-danger);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--incident-color);
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--incident-color) 20%, transparent),
+    0 0 24px var(--incident-color);
+  position: relative;
+  cursor: default;
+}
+.incident-marker::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 2px solid var(--incident-color);
+  animation: incident-pulse 2s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes incident-pulse {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
