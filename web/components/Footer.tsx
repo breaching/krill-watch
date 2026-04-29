@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getDict, type Locale } from "@/lib/i18n";
 import { HealthPill } from "@/components/HealthPill";
+import { SupportCTA } from "@/components/SupportCTA";
 
 export function Footer({ locale }: { locale: Locale }) {
   const t = getDict(locale);
@@ -94,7 +95,10 @@ export function Footer({ locale }: { locale: Locale }) {
           <p className="text-xs text-[color:var(--color-text-muted)]">
             GPL-3 · {t.footer.rights}
           </p>
-          <HealthPill locale={locale} />
+          <div className="flex items-center gap-4">
+            <SupportCTA variant="minimal" locale={locale} />
+            <HealthPill locale={locale} />
+          </div>
         </div>
       </div>
     </footer>

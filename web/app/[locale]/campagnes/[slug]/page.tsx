@@ -15,6 +15,9 @@ import { CampaignSeasonCalendar } from "@/components/campaign/CampaignSeasonCale
 import {
   CampaignSourcesList,
 } from "@/components/campaign/CampaignSourcesList";
+import { ShareButton } from "@/components/share/ShareButton";
+import { SupportCTA } from "@/components/SupportCTA";
+import { buildShareTitle } from "@/lib/share-urls";
 
 export const revalidate = 300;
 
@@ -174,9 +177,29 @@ export default async function CampaignHubPage({
         : null,
   };
 
+  const siteOrigin = (
+    process.env.NEXT_PUBLIC_SITE_URL ?? "https://krill-watch.org"
+  ).replace(/\/+$/, "");
+  const campaignName = (heroCopy.titleAccent
+    ? `${heroCopy.title} ${heroCopy.titleAccent}`
+    : heroCopy.title
+  ).trim();
+  const shareContext = {
+    kind: "campaign" as const,
+    slug: typedSlug,
+    url: `${siteOrigin}/${typedLocale}/campagnes/${typedSlug}`,
+    title: buildShareTitle(
+      { kind: "campaign", campaignName },
+      typedLocale,
+    ),
+  };
+
   return (
     <>
       <CampaignHero slug={typedSlug} locale={typedLocale} copy={heroCopy} />
+      <div className="px-5 max-w-6xl mx-auto -mt-4 flex justify-end">
+        <ShareButton context={shareContext} locale={typedLocale} variant="ghost" />
+      </div>
       <CampaignLegalFrame
         locale={typedLocale}
         heading={copy.legalHeading}
@@ -191,6 +214,9 @@ export default async function CampaignHubPage({
         caption={copy.seasonCaption}
       />
       <CampaignSourcesList locale={typedLocale} sources={copy.sources} />
+      <div className="px-5 max-w-6xl mx-auto py-12">
+        <SupportCTA variant="banner" locale={typedLocale} />
+      </div>
     </>
   );
 }

@@ -5,6 +5,7 @@ import { HeroHybrid } from "@/components/home/HeroHybrid";
 import { ActiveAlertsStrip } from "@/components/home/ActiveAlertsStrip";
 import { MissionStrip } from "@/components/home/MissionStrip";
 import { MethodologyBlock } from "@/components/home/MethodologyBlock";
+import { SupportCTA } from "@/components/SupportCTA";
 
 export default async function HomePage({
   params,
@@ -24,6 +25,9 @@ export default async function HomePage({
       <ActiveAlertsStrip locale={typed} />
       <MissionStrip locale={typed} />
       <MethodologyBlock locale={typed} />
+      <div className="px-5 max-w-6xl mx-auto py-12">
+        <SupportCTA variant="banner" locale={typed} />
+      </div>
     </>
   );
 }
