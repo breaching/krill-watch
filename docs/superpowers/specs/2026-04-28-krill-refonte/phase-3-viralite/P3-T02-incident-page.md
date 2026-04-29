@@ -3,8 +3,8 @@ id: P3-T02
 phase: 3
 wave: 1
 title: Page /incident/[slug] avec ISR
-status: pending
-owner: ""
+status: completed
+owner: alpha
 depends_on: [P3-T01]
 parallelizable_with: [P3-T03, P3-T04]
 files_owned:

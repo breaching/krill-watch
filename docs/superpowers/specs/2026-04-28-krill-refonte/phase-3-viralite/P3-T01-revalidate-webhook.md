@@ -3,7 +3,7 @@ id: P3-T01
 phase: 3
 wave: 0
 title: Webhook FastAPI ↔ Next.js revalidate + slug generator
-status: in_progress
+status: completed
 owner: alpha
 depends_on: []
 parallelizable_with: []
