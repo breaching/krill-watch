@@ -71,7 +71,19 @@ _INCIDENT_SEVERITIES = {"CRITICAL", "SUSPICIOUS", "WATCH"}
 # Categories of zones whose entry deserves an incident page. Fishery
 # subareas (ccamlr 48.x) are noisy by design — krill vessels live in
 # them — so we only emit for protected/sensitive geometries.
-_INCIDENT_ZONE_CATEGORIES = {"mpa", "buffer_zone", "penguin_buffer"}
+#
+# Maritime-zones extension (sprint 2 of free-open-API push): GMR /
+# IWC sanctuary breaches are CRITICAL and the EEZ entries are
+# SUSPICIOUS — both warrant a shareable incident page so a journalist
+# investigating Galápagos / West Africa / whaling has a citable URL.
+_INCIDENT_ZONE_CATEGORIES = {
+    "mpa",
+    "buffer_zone",
+    "penguin_buffer",
+    "mpa_galapagos",
+    "iwc_sanctuary",
+    "eez_west_africa",
+}
 
 
 async def _emit_incident_safe(
