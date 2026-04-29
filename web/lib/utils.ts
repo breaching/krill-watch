@@ -6,6 +6,10 @@ export function slugify(name: string): string {
   return name.toLowerCase().replace(/\s+/g, "_").replace(/[^a-z0-9_]/g, "");
 }
 
+/**
+ * @deprecated Use `<Flag code={...} />` from `@/components/Flag` instead.
+ * Emoji-based flags don't render reliably on Windows. Kept only for legacy callers.
+ */
 export function flagEmoji(country: string): string {
   if (country.length !== 2) return "🏳️";
   const codePoints = country

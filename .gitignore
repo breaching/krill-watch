@@ -43,3 +43,6 @@ web/.vercel
 web/.turbo
 web/next-env.d.ts
 web/*.tsbuildinfo
+
+# Superpowers brainstorming working directory (mockups, server state)
+.superpowers/

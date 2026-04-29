@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useCallback } from "react";
-import type { Map, Popup } from "maplibre-gl";
+import type { Map, Popup, IControl } from "maplibre-gl";
 
 export type FleetPosition = {
   mmsi: string;
@@ -26,6 +26,7 @@ type Props = {
   ambient: AmbientPosition[];
   showAmbient: boolean;
   apiBase: string;
+  locale?: "fr" | "en";
 };
 
 function formatTs(ts: string | null): string {
@@ -44,12 +45,81 @@ function formatTs(ts: string | null): string {
   }
 }
 
-export function FleetMap({ fleet, ambient, showAmbient }: Props) {
+const STYLE_KEY = "krillMapStyle";
+type StyleMode = "map" | "satellite";
+
+function getInitialStyle(): StyleMode {
+  if (typeof window === "undefined") return "map";
+  const saved = window.localStorage.getItem(STYLE_KEY);
+  return saved === "satellite" ? "satellite" : "map";
+}
+
+function makeStyleToggleControl(
+  initial: StyleMode,
+  onToggle: (next: StyleMode) => void,
+  locale: "fr" | "en",
+): IControl {
+  let current: StyleMode = initial;
+  let container: HTMLDivElement | null = null;
+  let button: HTMLButtonElement | null = null;
+
+  const labels = locale === "fr"
+    ? { map: "Vue carte", satellite: "Vue satellite" }
+    : { map: "Map view", satellite: "Satellite view" };
+
+  const render = () => {
+    if (!button) return;
+    const next: StyleMode = current === "map" ? "satellite" : "map";
+    button.textContent = next === "satellite" ? "🛰" : "🗺";
+    button.title = labels[next];
+    button.setAttribute("aria-label", labels[next]);
+    button.setAttribute("aria-pressed", current === "satellite" ? "true" : "false");
+  };
+
+  return {
+    onAdd() {
+      container = document.createElement("div");
+      container.className = "maplibregl-ctrl maplibregl-ctrl-group";
+
+      button = document.createElement("button");
+      button.type = "button";
+      button.style.fontSize = "18px";
+      button.style.lineHeight = "1";
+      button.addEventListener("click", () => {
+        current = current === "map" ? "satellite" : "map";
+        try { window.localStorage.setItem(STYLE_KEY, current); } catch {}
+        onToggle(current);
+        render();
+      });
+      container.appendChild(button);
+
+      render();
+      return container;
+    },
+    onRemove() {
+      if (container?.parentNode) container.parentNode.removeChild(container);
+      container = null;
+      button = null;
+    },
+  };
+}
+
+function applyStyle(map: Map, mode: StyleMode) {
+  const osmVisible = mode === "map" ? "visible" : "none";
+  const satVisible = mode === "satellite" ? "visible" : "none";
+  if (map.getLayer("osm-background")) {
+    map.setLayoutProperty("osm-background", "visibility", osmVisible);
+  }
+  if (map.getLayer("satellite-background")) {
+    map.setLayoutProperty("satellite-background", "visibility", satVisible);
+  }
+}
+
+export function FleetMap({ fleet, ambient, showAmbient, locale = "en" }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<Map | null>(null);
   const popupRef = useRef<Popup | null>(null);
 
-  // Build GeoJSON from fleet positions
   const fleetGeoJson = {
     type: "FeatureCollection" as const,
     features: fleet
@@ -78,7 +148,6 @@ export function FleetMap({ fleet, ambient, showAmbient }: Props) {
       })),
   };
 
-  // Update source data when positions change
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -119,10 +188,10 @@ export function FleetMap({ fleet, ambient, showAmbient }: Props) {
     });
   }, []);
 
-  // Initialise map once
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
     let map: Map;
+    const initialStyle = getInitialStyle();
 
     import("maplibre-gl").then(({ Map: MapGL, NavigationControl }) => {
       map = new MapGL({
@@ -136,8 +205,29 @@ export function FleetMap({ fleet, ambient, showAmbient }: Props) {
               tileSize: 256,
               attribution: "© OpenStreetMap contributors",
             },
+            "satellite-tiles": {
+              type: "raster",
+              tiles: [
+                "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+              ],
+              tileSize: 256,
+              attribution: "Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community",
+            },
           },
-          layers: [{ id: "osm-background", type: "raster", source: "osm-tiles" }],
+          layers: [
+            {
+              id: "osm-background",
+              type: "raster",
+              source: "osm-tiles",
+              layout: { visibility: initialStyle === "map" ? "visible" : "none" },
+            },
+            {
+              id: "satellite-background",
+              type: "raster",
+              source: "satellite-tiles",
+              layout: { visibility: initialStyle === "satellite" ? "visible" : "none" },
+            },
+          ],
         },
         center: [-45, -60],
         zoom: 3,
@@ -145,9 +235,12 @@ export function FleetMap({ fleet, ambient, showAmbient }: Props) {
       mapRef.current = map;
 
       map.addControl(new NavigationControl(), "top-right");
+      map.addControl(
+        makeStyleToggleControl(initialStyle, (next) => applyStyle(map, next), locale),
+        "top-right",
+      );
 
       map.on("load", () => {
-        // Fleet positions source + layer
         map.addSource("fleet-positions", { type: "geojson", data: fleetGeoJson });
         map.addLayer({
           id: "fleet-dots",
@@ -164,7 +257,6 @@ export function FleetMap({ fleet, ambient, showAmbient }: Props) {
           },
         });
 
-        // Ambient positions source + layer
         map.addSource("ambient-positions", { type: "geojson", data: ambientGeoJson });
         map.addLayer({
           id: "ambient-dots",
@@ -178,17 +270,14 @@ export function FleetMap({ fleet, ambient, showAmbient }: Props) {
           },
         });
 
-        // Fleet click — navigate to vessel detail
         map.on("click", "fleet-dots", (e) => {
           if (!e.features?.length) return;
           const slug = e.features[0].properties.slug;
-          if (slug) window.location.href = `/en/vessels/${slug}`;
+          if (slug) window.location.href = `/${locale}/vessels/${slug}`;
         });
 
-        // Ambient click — popup
         map.on("click", "ambient-dots", handleAmbientClick);
 
-        // Cursor pointers
         for (const layer of ["fleet-dots", "ambient-dots"]) {
           map.on("mouseenter", layer, () => { map.getCanvas().style.cursor = "pointer"; });
           map.on("mouseleave", layer, () => { map.getCanvas().style.cursor = ""; });

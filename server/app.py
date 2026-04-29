@@ -9,8 +9,10 @@ Endpoints
 ``GET  /api/vessels/{slug}/track``         — recent AIS track points.
 ``GET  /api/positions/live``               — latest position per MMSI.
 ``GET  /api/events``                       — vessel status-change log.
-``GET  /``                                 — serves the SPA (index.html).
-``GET  /assets/*``                         — static frontend assets.
+``GET  /``                                 — 302 redirect to ``WEB_BASE_URL``
+                                              (or ``/docs`` when unset). The
+                                              Next.js cockpit at ``web/`` is
+                                              the canonical UI.
 
 The app spawns two background tasks on startup:
     * AISStream WebSocket subscriber  (live positions)
@@ -25,6 +27,7 @@ import asyncio
 import json
 import logging
 import os
+import re
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -32,8 +35,7 @@ from typing import Any
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
-from fastapi.staticfiles import StaticFiles
+from fastapi.responses import JSONResponse, RedirectResponse, StreamingResponse
 
 try:  # python-dotenv is optional in production but very nice in dev.
     from dotenv import load_dotenv
@@ -68,7 +70,6 @@ logging.basicConfig(
 )
 
 ROOT = Path(__file__).resolve().parent.parent
-FRONTEND_DIR = ROOT / "frontend"
 ZONES_PATH = ROOT / "config" / "ccamlr_areas.geojson"
 FLEET_PATH = ROOT / "config" / "krill_fleet.json"
 INCIDENTS_PATH = ROOT / "config" / "incidents.json"
@@ -340,6 +341,40 @@ async def get_track(
     }
 
 
+@app.get("/api/vessels/{slug}/positions")
+async def get_vessel_positions(
+    slug: str,
+    days: int = Query(30, ge=1, le=90, description="lookback window in days"),
+    downsample: int = Query(
+        15, ge=1, le=60, description="downsample bucket in minutes when > 1000 points"
+    ),
+) -> JSONResponse:
+    """Historical positions + scrubber events for the timeline UI (P2-T03/T04).
+
+    Returns a downsampled track over the past ``days`` along with key events
+    (zone enter/leave, AIS gap open/close, severity changes) for the same
+    window. Cached one minute since the worker writes new rows on a much
+    longer cadence than the human eye distinguishes on a 30-day trail.
+    """
+    from .services.positions_history import get_positions_history
+
+    store: Store = app.state.store
+    zones: ZoneIndex = app.state.zones
+    history = get_positions_history(
+        store=store,
+        zones=zones,
+        slug=slug,
+        days=days,
+        downsample_minutes=downsample,
+    )
+    if history is None:
+        raise HTTPException(404, f"Unknown vessel slug: {slug}")
+    return JSONResponse(
+        content=history.to_dict(),
+        headers={"Cache-Control": "public, max-age=60"},
+    )
+
+
 @app.get("/api/vessels/{slug}/timeline")
 async def get_vessel_timeline(
     slug: str,
@@ -562,6 +597,228 @@ async def list_incidents(
     }
 
 
+# ---------- Auto-detected incidents (P3-T01) -----------------------------
+# /api/incidents (above) serves the curated file-backed timeline. The
+# routes below back the auto-generated /incident/<slug> pages: they
+# accept POSTs from the in-process pipeline (via X-Internal header) and
+# expose read endpoints for the front-end ISR layer. Namespaced under
+# /api/auto-incidents to avoid colliding with the curated route.
+
+
+@app.post("/api/internal/incident", include_in_schema=False)
+async def create_auto_incident(
+    payload: dict[str, Any],
+    request: Request,
+) -> JSONResponse:
+    """Internal endpoint — pipeline emits an incident here.
+
+    Auth: shared secret in the X-Internal header, matching env var
+    KRILL_INTERNAL_SECRET. We deliberately do not document this in the
+    OpenAPI schema.
+    """
+    expected = os.getenv("KRILL_INTERNAL_SECRET", "")
+    given = request.headers.get("X-Internal", "")
+    if not expected or given != expected:
+        raise HTTPException(401, "unauthorized")
+
+    from .services.incident_emitter import IncidentPayload, emit_incident
+
+    try:
+        detected_at_raw = payload.get("detected_at")
+        if isinstance(detected_at_raw, str):
+            detected_at = datetime.fromisoformat(detected_at_raw.replace("Z", "+00:00"))
+        elif isinstance(detected_at_raw, datetime):
+            detected_at = detected_at_raw
+        else:
+            raise ValueError("detected_at required")
+        ip = IncidentPayload(
+            vessel_slug=str(payload["vessel_slug"]),
+            vessel_name=str(payload["vessel_name"]),
+            vessel_flag=payload.get("vessel_flag"),
+            event_type=str(payload["event_type"]),
+            zone_code=payload.get("zone_code"),
+            severity=str(payload["severity"]),
+            detected_at=detected_at,
+            score=payload.get("score"),
+            position_lat=payload.get("position_lat"),
+            position_lon=payload.get("position_lon"),
+            details=payload.get("details"),
+            sources=payload.get("sources"),
+        )
+    except (KeyError, ValueError, TypeError) as exc:
+        raise HTTPException(422, f"invalid payload: {exc}") from exc
+
+    store: Store = app.state.store
+    slug = await emit_incident(store, ip)
+    persisted = store.get_incident_auto(slug)
+    return JSONResponse(content={"incident": persisted}, status_code=201)
+
+
+@app.get("/api/auto-incidents")
+async def list_auto_incidents(
+    vessel: str | None = Query(None, description="Filter to one vessel slug"),
+    since: str | None = Query(None, description="ISO datetime — earliest detected_at"),
+    limit: int = Query(50, ge=1, le=500),
+) -> dict[str, Any]:
+    """Public list of auto-detected incidents — backs /incidents page."""
+    store: Store = app.state.store
+    since_dt: datetime | None = None
+    if since:
+        try:
+            since_dt = datetime.fromisoformat(since.replace("Z", "+00:00"))
+        except ValueError as exc:
+            raise HTTPException(422, f"invalid 'since': {exc}") from exc
+    items = store.list_incidents_auto(vessel=vessel, since=since_dt, limit=limit)
+    return {"count": len(items), "incidents": items}
+
+
+@app.get("/api/auto-incidents/{slug}")
+async def get_auto_incident(slug: str) -> dict[str, Any]:
+    """Single auto-detected incident — fed to /incident/<slug> ISR pages."""
+    store: Store = app.state.store
+    item = store.get_incident_auto(slug)
+    if not item:
+        raise HTTPException(404, f"unknown incident slug: {slug}")
+    return item
+
+
+# ---------- Weekly digests (P3-T06) -------------------------------------
+# The transhipment-review pipeline emits a static HTML file per ISO week
+# under output/transhipments_<YYYY>-W<WW>.html. The two routes below
+# expose them as JSON (file-listing + raw HTML body) so the Next.js
+# /digest pages can render them inline.
+
+_DIGEST_DIR = Path("output")
+_DIGEST_PATTERN = re.compile(r"^transhipments_(\d{4})-W(\d{2})\.html$")
+
+
+def _list_digest_files() -> list[tuple[str, Path]]:
+    """Returns (isoweek, path) tuples in newest-first order."""
+    if not _DIGEST_DIR.is_dir():
+        return []
+    out: list[tuple[str, Path]] = []
+    for p in _DIGEST_DIR.iterdir():
+        if not p.is_file():
+            continue
+        m = _DIGEST_PATTERN.match(p.name)
+        if not m:
+            continue
+        out.append((f"{m.group(1)}-W{m.group(2)}", p))
+    out.sort(key=lambda t: t[0], reverse=True)
+    return out
+
+
+@app.get("/api/digests")
+async def list_digests(limit: int = Query(20, ge=1, le=200)) -> dict[str, Any]:
+    items: list[dict[str, Any]] = []
+    for isoweek, path in _list_digest_files()[:limit]:
+        st = path.stat()
+        items.append(
+            {
+                "isoweek": isoweek,
+                "filename": path.name,
+                "size": st.st_size,
+                "generated_at": datetime.fromtimestamp(st.st_mtime, UTC).isoformat(),
+            }
+        )
+    return {"count": len(items), "digests": items}
+
+
+@app.get("/api/digests/{isoweek}")
+async def get_digest(isoweek: str) -> dict[str, Any]:
+    if not re.match(r"^\d{4}-W\d{2}$", isoweek):
+        raise HTTPException(400, "isoweek must look like YYYY-Www (e.g. 2026-W17)")
+    path = _DIGEST_DIR / f"transhipments_{isoweek}.html"
+    if not path.is_file():
+        raise HTTPException(404, f"no digest for {isoweek}")
+    html = path.read_text(encoding="utf-8")
+    st = path.stat()
+    return {
+        "isoweek": isoweek,
+        "html": html,
+        "generated_at": datetime.fromtimestamp(st.st_mtime, UTC).isoformat(),
+        "size": st.st_size,
+    }
+
+
+# ---------- Public contributions (P3-T05) -------------------------------
+
+
+@app.post("/api/contributions")
+async def submit_public_contribution(request: Request) -> dict[str, Any]:
+    """Public form submission. multipart/form-data with optional photo."""
+    from .services.contributions_store import (
+        ContributionError,
+        ContributionInput,
+        PhotoBlob,
+        submit_contribution,
+    )
+
+    try:
+        form = await request.form()
+    except Exception as exc:  # pragma: no cover — fastapi handles malformed
+        raise HTTPException(400, f"invalid form data: {exc}") from exc
+
+    def _str(key: str) -> str | None:
+        v = form.get(key)
+        if v is None:
+            return None
+        s = str(v).strip()
+        return s or None
+
+    def _float(key: str) -> float | None:
+        v = _str(key)
+        if v is None:
+            return None
+        try:
+            return float(v)
+        except ValueError as exc:
+            raise HTTPException(422, f"invalid {key}: {exc}") from exc
+
+    observed_at_raw = _str("observed_at")
+    observed_at: datetime | None = None
+    if observed_at_raw:
+        try:
+            observed_at = datetime.fromisoformat(observed_at_raw.replace("Z", "+00:00"))
+        except ValueError as exc:
+            raise HTTPException(422, f"invalid observed_at: {exc}") from exc
+
+    photo_blob: PhotoBlob | None = None
+    upload = form.get("photo")
+    # FastAPI/Starlette gives us either a string or an UploadFile.
+    if upload is not None and hasattr(upload, "read"):
+        data = await upload.read()  # type: ignore[union-attr]
+        if data:
+            photo_blob = PhotoBlob(
+                filename=str(getattr(upload, "filename", None) or "photo.bin"),
+                content_type=str(
+                    getattr(upload, "content_type", None) or "application/octet-stream"
+                ),
+                data=data,
+            )
+
+    payload = ContributionInput(
+        category=_str("category") or "",
+        description=_str("description") or "",
+        contact_email=_str("contact_email"),
+        contact_name=_str("contact_name"),
+        vessel_name=_str("vessel_name"),
+        vessel_imo=_str("vessel_imo"),
+        vessel_mmsi=_str("vessel_mmsi"),
+        observed_at=observed_at,
+        observed_lat=_float("observed_lat"),
+        observed_lon=_float("observed_lon"),
+        photo=photo_blob,
+    )
+
+    store: Store = app.state.store
+    try:
+        result = await submit_contribution(store, payload)
+    except ContributionError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    return result
+
+
 @app.get("/api/closures")
 async def list_closures(
     subarea: str | None = Query(None, description="Filter by CCAMLR subarea (e.g. 48.1)"),
@@ -725,26 +982,13 @@ async def stream(request: Request) -> StreamingResponse:
     )
 
 
-# ---------- Static frontend ---------------------------------------------
+# ---------- Root redirect ------------------------------------------------
+# The Next.js cockpit at WEB_BASE_URL is now the canonical UI. The FastAPI
+# service stays headless (only /api/* + /docs). Hitting / forwards there
+# in dev, falls back to the OpenAPI page when WEB_BASE_URL is unset.
 
 
-if (FRONTEND_DIR / "assets").exists():
-    app.mount("/assets", StaticFiles(directory=FRONTEND_DIR / "assets"), name="assets")
-
-
-@app.get("/")
-async def index() -> FileResponse:
-    index_html = FRONTEND_DIR / "index.html"
-    if not index_html.exists():
-        raise HTTPException(503, "Frontend not built — see frontend/index.html")
-    return FileResponse(index_html)
-
-
-@app.get("/style.css")
-async def style() -> FileResponse:
-    return FileResponse(FRONTEND_DIR / "style.css")
-
-
-@app.get("/app.js")
-async def appjs() -> FileResponse:
-    return FileResponse(FRONTEND_DIR / "app.js")
+@app.get("/", include_in_schema=False)
+async def root_redirect() -> RedirectResponse:
+    target = os.getenv("WEB_BASE_URL", "").strip().rstrip("/") or "/docs"
+    return RedirectResponse(url=target, status_code=302)
