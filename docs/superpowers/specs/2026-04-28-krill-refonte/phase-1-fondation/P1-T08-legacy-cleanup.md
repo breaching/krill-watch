@@ -3,8 +3,8 @@ id: P1-T08
 phase: 1
 wave: 3
 title: Suppression legacy frontend/ + intégration mobile + checkpoint phase 1
-status: pending
-owner: ""
+status: completed
+owner: alpha
 depends_on: [P1-T05, P1-T07]
 parallelizable_with: []
 files_owned:

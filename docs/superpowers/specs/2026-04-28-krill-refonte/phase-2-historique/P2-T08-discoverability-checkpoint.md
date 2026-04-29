@@ -3,8 +3,8 @@ id: P2-T08
 phase: 2
 wave: 3
 title: Découvrabilité hubs + i18n agrégé + checkpoint phase 2
-status: pending
-owner: ""
+status: completed
+owner: alpha
 depends_on: [P2-T04, P2-T06, P2-T07]
 parallelizable_with: []
 files_owned:
