@@ -3,8 +3,8 @@ id: P3-T05
 phase: 3
 wave: 2
 title: Formulaire contribution + storage DuckDB
-status: pending
-owner: ""
+status: completed
+owner: alpha
 depends_on: [P3-T01]
 parallelizable_with: [P3-T06, P3-T07]
 files_owned:

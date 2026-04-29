@@ -3,8 +3,8 @@ id: P3-T08
 phase: 3
 wave: 3
 title: <SupportCTA> partout + i18n agrégé + checkpoint phase 3
-status: pending
-owner: ""
+status: completed
+owner: alpha
 depends_on: [P3-T02, P3-T03, P3-T04, P3-T05, P3-T06, P3-T07]
 parallelizable_with: []
 files_owned:

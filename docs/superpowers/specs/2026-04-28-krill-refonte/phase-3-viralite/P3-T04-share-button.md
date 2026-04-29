@@ -3,8 +3,8 @@ id: P3-T04
 phase: 3
 wave: 1
 title: <ShareButton> composant + intent URLs
-status: pending
-owner: ""
+status: completed
+owner: alpha
 depends_on: []
 parallelizable_with: [P3-T02, P3-T03]
 files_owned:
