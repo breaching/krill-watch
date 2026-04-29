@@ -90,6 +90,7 @@ export function VesselsMapClient({ fleet, apiBase, locale }: Props) {
         ambient={ambient}
         showAmbient={showAmbient}
         apiBase={apiBase ?? ""}
+        locale={locale === "fr" ? "fr" : "en"}
       />
     </div>
   );

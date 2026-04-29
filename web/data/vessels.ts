@@ -2,7 +2,12 @@
 // Authoritative live tracking lives in the Python OSINT service; this static
 // list powers the SSG vessel-detail pages and the catalogue.
 
-export type VesselMission = "krill" | "whaling" | "iuu_fishing";
+export type VesselMission =
+  | "krill"
+  | "whaling"
+  | "galapagos"
+  | "west_africa"
+  | "iuu_fishing";
 
 export type Vessel = {
   name: string;
@@ -121,7 +126,7 @@ export const VESSELS: Vessel[] = [
     name: "Fu Yuan Yu Leng 999",
     flag: "CN",
     operator: "Pingtan Marine Enterprise",
-    mission: "iuu_fishing",
+    mission: "galapagos",
     notes: {
       en: "Galápagos campaign — Pingtan-affiliated reefer; the 2017 Galápagos arrest involved a sister vessel of this name. Tracked for incursions into the GMR / Galápagos EEZ buffer where the Chinese DWF squid-jigger fleet congregates each Aug-Nov.",
       fr: "Campagne Galápagos — reefer affilié à Pingtan ; l'arrestation de 2017 aux Galápagos impliquait un navire jumeau. Suivi pour incursions dans la GMR / la zone tampon ZEE des Galápagos, où la flotte chinoise de calamariers se masse chaque août-novembre.",
@@ -131,7 +136,7 @@ export const VESSELS: Vessel[] = [
     name: "Long Da 001",
     flag: "CN",
     operator: "Long Da Industrial",
-    mission: "iuu_fishing",
+    mission: "galapagos",
     notes: {
       en: "Galápagos campaign — representative Chinese squid jigger from the 300+ vessel fleet that fished at the GMR boundary during the 2020 Ecuador navy stand-off.",
       fr: "Campagne Galápagos — calamarier chinois représentatif de la flotte de 300+ navires impliquée dans la confrontation avec la marine équatorienne en 2020.",
@@ -141,7 +146,7 @@ export const VESSELS: Vessel[] = [
     name: "Hai Feng 718",
     flag: "CN",
     operator: "TBD",
-    mission: "iuu_fishing",
+    mission: "galapagos",
     notes: {
       en: "Galápagos campaign — representative Chinese squid jigger.",
       fr: "Campagne Galápagos — calamarier chinois représentatif.",
@@ -151,7 +156,7 @@ export const VESSELS: Vessel[] = [
     name: "Lurong Yuanyu 956",
     flag: "CN",
     operator: "Shandong Lurong Yuanyang Fishing",
-    mission: "iuu_fishing",
+    mission: "west_africa",
     notes: {
       en: "West Africa campaign — Lurong Yuanyu series operates extensively in Senegal and Mauritania EEZs, documented by EJF and Greenpeace as a vector of artisanal-fisheries collapse.",
       fr: "Campagne Afrique de l'Ouest — la série Lurong Yuanyu opère intensivement dans les ZEE du Sénégal et de la Mauritanie ; documentée par EJF et Greenpeace comme vecteur de l'effondrement des pêcheries artisanales.",
@@ -161,7 +166,7 @@ export const VESSELS: Vessel[] = [
     name: "Lurong Yuanyu 988",
     flag: "CN",
     operator: "Shandong Lurong Yuanyang Fishing",
-    mission: "iuu_fishing",
+    mission: "west_africa",
     notes: {
       en: "West Africa campaign — sister vessel to Lurong Yuanyu 956.",
       fr: "Campagne Afrique de l'Ouest — navire jumeau du Lurong Yuanyu 956.",
@@ -171,7 +176,7 @@ export const VESSELS: Vessel[] = [
     name: "Saltic Atlas",
     flag: "RU",
     operator: "TBD",
-    mission: "iuu_fishing",
+    mission: "west_africa",
     notes: {
       en: "West Africa campaign — representative Russian super-trawler in Mauritania EEZ. Russian fleet in West Africa is smaller than Chinese but historically less monitored.",
       fr: "Campagne Afrique de l'Ouest — super-chalutier russe représentatif dans la ZEE mauritanienne. La flotte russe est plus petite que la chinoise mais historiquement moins surveillée.",

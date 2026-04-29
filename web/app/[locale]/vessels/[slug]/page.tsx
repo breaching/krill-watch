@@ -1,10 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import { isLocale, getDict, type Locale } from "@/lib/i18n";
-import { flagEmoji } from "@/lib/utils";
-import { fetchVesselDetail } from "@/lib/krill-watch";
+import { Flag } from "@/components/Flag";
+import { fetchVesselDetail, apiBaseUrl } from "@/lib/krill-watch";
 import { EventLogWithFilters } from "@/components/vessels/EventLogWithFilters";
 import { IncidentList } from "@/components/vessels/IncidentList";
+import { VesselDetailClient } from "./VesselDetailClient";
+import { ShareButton } from "@/components/share/ShareButton";
+import { SupportCTA } from "@/components/SupportCTA";
+import { buildShareTitle } from "@/lib/share-urls";
 import { VESSELS } from "@/data/vessels";
 import { slugify } from "@/lib/utils";
 
@@ -13,6 +18,55 @@ export function generateStaticParams() {
     { locale: "fr", slug: slugify(v.name) },
     { locale: "en", slug: slugify(v.name) },
   ]);
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string; slug: string }>;
+}): Promise<Metadata> {
+  const { locale, slug } = await params;
+  if (!isLocale(locale)) return {};
+  const live = await fetchVesselDetail(slug);
+  const staticVessel = VESSELS.find((v) => slugify(v.name) === slug);
+  const name = live?.summary.name ?? staticVessel?.name ?? slug;
+  const flag = live?.summary.flag ?? staticVessel?.flag ?? null;
+  const severity = live?.summary.severity ?? null;
+
+  const title =
+    locale === "fr"
+      ? `${name}${flag ? ` (${flag})` : ""} — dossier krill-watch`
+      : `${name}${flag ? ` (${flag})` : ""} — krill-watch dossier`;
+  const description =
+    locale === "fr"
+      ? `Dossier OSINT du navire ${name}${severity ? ` — niveau ${severity}` : ""}. Trace AIS, événements, incidents documentés.`
+      : `OSINT dossier on vessel ${name}${severity ? ` — ${severity} severity` : ""}. AIS track, events and documented incidents.`;
+  const ogPath = `/api/og/vessel/${encodeURIComponent(slug)}`;
+
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      type: "article",
+      locale: locale === "fr" ? "fr_FR" : "en_GB",
+      images: [{ url: ogPath, width: 1200, height: 630, alt: name }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [ogPath],
+    },
+    alternates: {
+      canonical: `/${locale}/vessels/${slug}`,
+      languages: {
+        fr: `/fr/vessels/${slug}`,
+        en: `/en/vessels/${slug}`,
+      },
+    },
+  };
 }
 
 const SEVERITY_TONE: Record<string, string> = {
@@ -71,11 +125,7 @@ export default async function VesselDetailPage({
       <header className="mt-6 flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-3 flex-wrap">
-            {flag && (
-              <span className="text-2xl" aria-hidden>
-                {flag === "CPWF" ? "🦐" : flagEmoji(flag)}
-              </span>
-            )}
+            {flag && <Flag code={flag} size="lg" />}
             <h1 className="text-3xl md:text-5xl font-bold tracking-tight">{name}</h1>
             {friendly && (
               <span className="tag tag-good text-xs">CPWF</span>
@@ -111,8 +161,29 @@ export default async function VesselDetailPage({
               ))}
             </div>
           )}
+          <ShareButton
+            locale={typed}
+            context={{
+              kind: "vessel",
+              slug,
+              url: `${(process.env.NEXT_PUBLIC_SITE_URL ?? "https://krill-free.org").replace(/\/+$/, "")}/${typed}/vessels/${slug}`,
+              title: buildShareTitle(
+                { kind: "vessel", vesselName: name, vesselFlag: flag },
+                typed,
+              ),
+            }}
+            variant="ghost"
+          />
         </div>
       </header>
+
+      <div className="mt-10">
+        <VesselDetailClient
+          slug={slug}
+          apiBase={apiBaseUrl() ?? ""}
+          locale={typed}
+        />
+      </div>
 
       <div className="mt-10 grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Left: vessel identity + position */}
@@ -191,6 +262,10 @@ export default async function VesselDetailPage({
           <IncidentList incidents={incidents} locale={typed} />
         </section>
       )}
+
+      <div className="mt-12 flex justify-end">
+        <SupportCTA variant="minimal" locale={typed} />
+      </div>
     </article>
   );
 }

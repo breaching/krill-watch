@@ -8,17 +8,23 @@ type Props = {
 };
 
 // Visual coding:
-//   krill        → orange accent (CPWF flagship campaign)
-//   whaling      → red danger    (ongoing illegal kills)
-//   iuu_fishing  → amber warn    (broad coverage: Galápagos + West Africa)
+//   krill         → orange accent (CPWF flagship campaign)
+//   whaling       → red danger    (ongoing illegal kills)
+//   galapagos     → amber warn    (Chinese DWF squid jiggers)
+//   west_africa   → blue info     (super-trawlers, distant water)
+//   iuu_fishing   → amber warn    (legacy umbrella tag)
 function tone(m: VesselMission): string {
   if (m === "whaling") return "var(--color-danger)";
+  if (m === "galapagos") return "var(--color-warn)";
+  if (m === "west_africa") return "var(--color-info)";
   if (m === "iuu_fishing") return "var(--color-warn)";
   return "var(--color-accent)";
 }
 
 function label(m: VesselMission, t: ReturnType<typeof getDict>["vessels"]): string {
   if (m === "whaling") return t.missionWhaling;
+  if (m === "galapagos") return t.missionGalapagos;
+  if (m === "west_africa") return t.missionWestAfrica;
   if (m === "iuu_fishing") return t.missionIuuFishing;
   return t.missionKrill;
 }

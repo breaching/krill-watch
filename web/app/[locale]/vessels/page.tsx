@@ -3,14 +3,21 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { VESSELS, type VesselMission } from "@/data/vessels";
 import { isLocale, getDict, localized, type Locale } from "@/lib/i18n";
-import { flagEmoji, slugify } from "@/lib/utils";
+import { slugify } from "@/lib/utils";
+import { Flag } from "@/components/Flag";
 import { LiveStatusBanner } from "@/components/LiveStatusBanner";
 import { MissionBadge } from "@/components/MissionBadge";
 import { Acronym } from "@/components/Acronym";
 import { watchUrl, fetchLivePositions, apiBaseUrl } from "@/lib/krill-watch";
 import { VesselsMapClient } from "@/components/map/VesselsMapClient";
 
-const MISSION_ORDER: VesselMission[] = ["krill", "whaling", "iuu_fishing"];
+const MISSION_ORDER: VesselMission[] = [
+  "krill",
+  "whaling",
+  "galapagos",
+  "west_africa",
+  "iuu_fishing",
+];
 
 function missionLabel(
   m: VesselMission,
@@ -18,11 +25,15 @@ function missionLabel(
 ): string {
   if (m === "krill") return t.missionKrill;
   if (m === "whaling") return t.missionWhaling;
+  if (m === "galapagos") return t.missionGalapagos;
+  if (m === "west_africa") return t.missionWestAfrica;
   return t.missionIuuFishing;
 }
 
 function missionTone(m: VesselMission): string {
   if (m === "whaling") return "var(--color-danger)";
+  if (m === "galapagos") return "var(--color-warn)";
+  if (m === "west_africa") return "var(--color-info)";
   if (m === "iuu_fishing") return "var(--color-warn)";
   return "var(--color-accent)";
 }
@@ -106,9 +117,7 @@ export default async function VesselsPage({
                     >
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-lg" aria-hidden>
-                            {isCpwf ? "🦐" : flagEmoji(v.flag)}
-                          </span>
+                          <Flag code={isCpwf ? "CPWF" : v.flag} size="lg" />
                           <p className="font-bold">{v.name}</p>
                           <span className="text-xs font-mono uppercase tracking-wider text-[color:var(--color-text-muted)]">
                             {v.flag}

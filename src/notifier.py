@@ -231,6 +231,46 @@ def _slack_blocks_for_event(event: dict[str, Any]) -> dict[str, Any]:
     return {"text": fallback, "attachments": [attachment]}
 
 
+def _incident_url_for_event(event: dict[str, Any]) -> str | None:
+    """Build the public /incident/<slug> URL when the event has the
+    fields the slug generator needs. Mirrors the logic in
+    server.services.incident_emitter.make_slug so the link rendered
+    in Discord/Slack matches the page that just got generated.
+
+    Returns None when:
+    - the event isn't of a kind that gets an incident page (only
+      ZONE_ENTERED / TRANSHIPMENT_DETECTED today),
+    - the timestamp is missing or unparseable,
+    - NEXTJS_BASE_URL isn't configured (so we can't build a real link).
+    """
+    kind = event.get("event_type") or ""
+    if kind not in ("ZONE_ENTERED", "TRANSHIPMENT_DETECTED"):
+        return None
+    base = (os.getenv("NEXTJS_BASE_URL") or "").rstrip("/")
+    if not base:
+        return None
+    vessel_slug = event.get("vessel_slug")
+    if not vessel_slug:
+        return None
+    ts_raw = event.get("ts")
+    if not ts_raw:
+        return None
+    try:
+        from datetime import datetime as _dt
+
+        ts = _dt.fromisoformat(str(ts_raw).replace("Z", "+00:00"))
+    except (ValueError, TypeError):
+        return None
+    from server.services.incident_emitter import make_slug
+
+    zone_code = event.get("zone_id")
+    slug = make_slug(str(vessel_slug), kind, zone_code, ts)
+    locale = (os.getenv("WEB_DEFAULT_LOCALE") or "en").strip().lower()
+    if locale not in {"fr", "en"}:
+        locale = "en"
+    return f"{base}/{locale}/incident/{slug}"
+
+
 def _fmt_live_event(event: dict[str, Any]) -> str:
     """Plain-text fallback used by tests and non-rich webhooks."""
     name = event.get("vessel_name") or event.get("vessel_slug") or "vessel"
@@ -249,10 +289,12 @@ def _fmt_live_event(event: dict[str, Any]) -> str:
     extra = ""
     if kind == "SEVERITY_CHANGED" and payload:
         extra = f" ({payload.get('from')} → {payload.get('to')})"
-    return (
+    base = (
         f"🚨 [{sev}] {name} — {kind}"
         f"{(' · ' + zone) if zone else ''}{extra} @ {coord} · {ts}"
     )
+    incident_url = _incident_url_for_event(event)
+    return f"{base}\n{incident_url}" if incident_url else base
 
 
 async def send_live_alert(
