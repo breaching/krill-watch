@@ -117,6 +117,31 @@ def test_track_invalid_since(client: TestClient) -> None:
     assert r.status_code == 422
 
 
+def test_sanctions_endpoint_responds_200_when_offline(client: TestClient) -> None:
+    """Endpoint must always answer 200 — sanctions enrichment is additive.
+
+    The TestClient runs without internet access (and respx is not active in
+    this module), so the OpenSanctions HTTP call inside the handler will
+    fail and the client returns an empty list. The endpoint must still
+    respond with the contract shape and ``count: 0``.
+    """
+    r = client.get("/api/vessels/antarctic_endurance/sanctions")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["slug"] == "antarctic_endurance"
+    assert body["provider"] == "OpenSanctions"
+    assert body["provider_url"].startswith("https://www.opensanctions.org")
+    assert "queried_at" in body
+    assert isinstance(body["matches"], list)
+    assert body["count"] == len(body["matches"])
+    assert "min_score" in body
+
+
+def test_sanctions_endpoint_404_for_unknown_vessel(client: TestClient) -> None:
+    r = client.get("/api/vessels/does_not_exist/sanctions")
+    assert r.status_code == 404
+
+
 def test_timeline_endpoint_shape(client: TestClient) -> None:
     """Timeline endpoint returns positions + events + meta in one envelope."""
     r = client.get(

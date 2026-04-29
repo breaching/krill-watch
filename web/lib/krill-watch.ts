@@ -244,3 +244,49 @@ export async function fetchVesselDetail(slug: string): Promise<VesselDetail | nu
     return null;
   }
 }
+
+// OpenSanctions matches for one vessel — backed by /api/vessels/{slug}/sanctions
+// which itself caches the upstream call for 24 h. We re-validate every 6 h
+// on the Next.js side so a freshly-cached upstream response surfaces within
+// the same working day on the static-rendered vessel page.
+export type SanctionsMatchPayload = {
+  entity_id: string;
+  caption: string;
+  schema: string;
+  score: number;
+  topics: string[];
+  datasets: string[];
+  matched_field: string;
+  matched_value: string;
+  source_url: string;
+};
+
+export type VesselSanctionsResponse = {
+  slug: string;
+  queried_at: string;
+  imo: string | null;
+  name: string | null;
+  flag: string | null;
+  count: number;
+  matches: SanctionsMatchPayload[];
+  provider: string;
+  provider_url: string;
+  min_score: number;
+};
+
+export async function fetchVesselSanctions(
+  slug: string,
+): Promise<VesselSanctionsResponse | null> {
+  const base = baseUrl();
+  if (!base) return null;
+  try {
+    const res = await fetch(`${base}/api/vessels/${slug}/sanctions`, {
+      next: { revalidate: 21600, tags: [`vessel-sanctions-${slug}`] },
+      headers: { accept: "application/json" },
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as VesselSanctionsResponse;
+  } catch {
+    return null;
+  }
+}
