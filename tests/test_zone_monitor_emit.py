@@ -87,6 +87,143 @@ async def test_zone_entered_in_mpa_emits_incident(tmp_path: Path) -> None:
 
 
 @pytest.mark.asyncio
+async def test_zone_entered_in_galapagos_gmr_emits_critical_incident(
+    tmp_path: Path,
+) -> None:
+    """Sprint 2: Galápagos Marine Reserve breach must emit a CRITICAL
+    incident. Used to be skipped because the category gate only knew
+    about CCAMLR (mpa / buffer_zone / penguin_buffer).
+    """
+    store = Store(tmp_path / "z.duckdb")
+    try:
+        gmr = Zone(
+            id="GMR-Galapagos",
+            name="Galápagos Marine Reserve",
+            category="mpa_galapagos",
+            geometry=_antarctic_polygon(),  # Reused — only the category gate matters here
+            campaign="galapagos",
+        )
+        zones = _zone_index(gmr)
+        vessel = _vessel(slug="long_da_001")
+        ts = datetime(2026, 4, 28, 14, 0, tzinfo=UTC)
+
+        with patch(
+            "server.workers._emit_incident_safe",
+            new_callable=AsyncMock,
+        ) as mock_emit:
+            await _process_position(
+                vessel=vessel,
+                ts=ts,
+                lat=-60.0,
+                lon=-50.0,
+                sog=5.0,
+                cog=180.0,
+                raw={},
+                store=store,
+                zones=zones,
+                bus=None,
+            )
+
+        assert mock_emit.call_count == 1
+        payload = mock_emit.call_args.args[1]
+        assert payload.event_type == "ZONE_ENTERED"
+        assert payload.zone_code == "GMR-Galapagos"
+        assert payload.severity == "CRITICAL"
+    finally:
+        store.close()
+
+
+@pytest.mark.asyncio
+async def test_zone_entered_in_iwc_sanctuary_emits_critical_incident(
+    tmp_path: Path,
+) -> None:
+    """Sprint 2: a whaling vessel inside the IWC Southern Ocean Sanctuary
+    must produce a CRITICAL incident page — that's the headline event
+    for the whaling campaign."""
+    store = Store(tmp_path / "z.duckdb")
+    try:
+        sanctuary = Zone(
+            id="IWC-SO-Sanctuary",
+            name="IWC Southern Ocean Whale Sanctuary",
+            category="iwc_sanctuary",
+            geometry=_antarctic_polygon(),
+            campaign="whaling",
+        )
+        zones = _zone_index(sanctuary)
+        vessel = _vessel(slug="kangei_maru")
+        ts = datetime(2026, 4, 28, 14, 0, tzinfo=UTC)
+
+        with patch(
+            "server.workers._emit_incident_safe",
+            new_callable=AsyncMock,
+        ) as mock_emit:
+            await _process_position(
+                vessel=vessel,
+                ts=ts,
+                lat=-60.0,
+                lon=-50.0,
+                sog=5.0,
+                cog=180.0,
+                raw={},
+                store=store,
+                zones=zones,
+                bus=None,
+            )
+
+        assert mock_emit.call_count == 1
+        payload = mock_emit.call_args.args[1]
+        assert payload.severity == "CRITICAL"
+        assert payload.zone_code == "IWC-SO-Sanctuary"
+    finally:
+        store.close()
+
+
+@pytest.mark.asyncio
+async def test_zone_entered_in_west_africa_eez_emits_suspicious_incident(
+    tmp_path: Path,
+) -> None:
+    """Sprint 2: an EEZ entry is investigative-grade (SUSPICIOUS) — a
+    Chinese super-trawler in Mauritania's EEZ may or may not be licensed,
+    but it deserves a citable URL for follow-up."""
+    store = Store(tmp_path / "z.duckdb")
+    try:
+        eez = Zone(
+            id="EEZ-MRT",
+            name="Mauritania — Exclusive Economic Zone",
+            category="eez_west_africa",
+            geometry=_antarctic_polygon(),
+            campaign="west-africa",
+        )
+        zones = _zone_index(eez)
+        vessel = _vessel(slug="lurong_yuanyu_956")
+        ts = datetime(2026, 4, 28, 14, 0, tzinfo=UTC)
+
+        with patch(
+            "server.workers._emit_incident_safe",
+            new_callable=AsyncMock,
+        ) as mock_emit:
+            await _process_position(
+                vessel=vessel,
+                ts=ts,
+                lat=-60.0,
+                lon=-50.0,
+                sog=5.0,
+                cog=180.0,
+                raw={},
+                store=store,
+                zones=zones,
+                bus=None,
+            )
+
+        assert mock_emit.call_count == 1
+        payload = mock_emit.call_args.args[1]
+        assert payload.severity == "SUSPICIOUS"
+        assert payload.zone_code == "EEZ-MRT"
+    finally:
+        store.close()
+
+
+@pytest.mark.asyncio
 async def test_zone_entered_in_fishery_subarea_skipped(tmp_path: Path) -> None:
     store = Store(tmp_path / "z.duckdb")
     try:
