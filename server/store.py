@@ -122,6 +122,31 @@ CREATE INDEX IF NOT EXISTS idx_incidents_auto_detected_at
     ON incidents_auto(detected_at DESC);
 CREATE INDEX IF NOT EXISTS idx_incidents_auto_vessel
     ON incidents_auto(vessel_slug);
+
+-- v3: public contributions (P3-T05). Submissions from the /contribuer
+-- form. Photo blobs live on disk under data/contributions/<id>/; only
+-- the relative path is stored here.
+CREATE TABLE IF NOT EXISTS contributions (
+    id              VARCHAR PRIMARY KEY,
+    submitted_at    TIMESTAMP DEFAULT now(),
+    contact_email   VARCHAR,
+    contact_name    VARCHAR,
+    category        VARCHAR NOT NULL,
+    vessel_name     VARCHAR,
+    vessel_imo      VARCHAR,
+    vessel_mmsi     VARCHAR,
+    observed_at     TIMESTAMP,
+    observed_lat    DOUBLE,
+    observed_lon    DOUBLE,
+    description     VARCHAR NOT NULL,
+    photo_path      VARCHAR,
+    status          VARCHAR DEFAULT 'pending',
+    reviewer_notes  VARCHAR
+);
+CREATE INDEX IF NOT EXISTS idx_contributions_submitted_at
+    ON contributions(submitted_at DESC);
+CREATE INDEX IF NOT EXISTS idx_contributions_status
+    ON contributions(status);
 """
 
 # Ordered list of (version, description, sql) tuples. v1 is the no-op baseline
@@ -129,6 +154,7 @@ CREATE INDEX IF NOT EXISTS idx_incidents_auto_vessel
 _MIGRATIONS: list[tuple[int, str, str]] = [
     (1, "baseline schema (ais_positions, vessel_events, vessel_status, profiles_cache)", ""),
     (2, "incidents_auto table (P3-T01 — auto-detected incident pages)", ""),
+    (3, "contributions table (P3-T05 — public submissions)", ""),
 ]
 
 CURRENT_SCHEMA_VERSION = _MIGRATIONS[-1][0]
@@ -661,3 +687,127 @@ class Store:
                 params,
             ).fetchall()
         return [_row_to_incident_auto(r) for r in rows]
+
+    # ----- Public contributions (P3-T05) ---------------------------------
+
+    def insert_contribution(
+        self,
+        *,
+        contribution_id: str,
+        category: str,
+        description: str,
+        contact_email: str | None = None,
+        contact_name: str | None = None,
+        vessel_name: str | None = None,
+        vessel_imo: str | None = None,
+        vessel_mmsi: str | None = None,
+        observed_at: datetime | None = None,
+        observed_lat: float | None = None,
+        observed_lon: float | None = None,
+        photo_path: str | None = None,
+    ) -> None:
+        with self._lock:
+            self._con.execute(
+                """
+                INSERT INTO contributions
+                  (id, category, description, contact_email, contact_name,
+                   vessel_name, vessel_imo, vessel_mmsi, observed_at,
+                   observed_lat, observed_lon, photo_path)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    contribution_id,
+                    category,
+                    description,
+                    contact_email,
+                    contact_name,
+                    vessel_name,
+                    vessel_imo,
+                    vessel_mmsi,
+                    observed_at,
+                    observed_lat,
+                    observed_lon,
+                    photo_path,
+                ),
+            )
+
+    def get_contribution(self, contribution_id: str) -> dict[str, Any] | None:
+        with self._lock:
+            row = self._con.execute(
+                """
+                SELECT id, submitted_at, contact_email, contact_name, category,
+                       vessel_name, vessel_imo, vessel_mmsi, observed_at,
+                       observed_lat, observed_lon, description, photo_path,
+                       status, reviewer_notes
+                FROM contributions WHERE id = ?
+                """,
+                (contribution_id,),
+            ).fetchone()
+        if not row:
+            return None
+        return {
+            "id": row[0],
+            "submitted_at": row[1].isoformat() if row[1] else None,
+            "contact_email": row[2],
+            "contact_name": row[3],
+            "category": row[4],
+            "vessel_name": row[5],
+            "vessel_imo": row[6],
+            "vessel_mmsi": row[7],
+            "observed_at": row[8].isoformat() if row[8] else None,
+            "observed_lat": row[9],
+            "observed_lon": row[10],
+            "description": row[11],
+            "photo_path": row[12],
+            "status": row[13],
+            "reviewer_notes": row[14],
+        }
+
+    def list_contributions(
+        self,
+        *,
+        status: str | None = None,
+        limit: int = 100,
+    ) -> list[dict[str, Any]]:
+        clauses: list[str] = []
+        params: list[Any] = []
+        if status:
+            clauses.append("status = ?")
+            params.append(status)
+        where = ("WHERE " + " AND ".join(clauses)) if clauses else ""
+        params.append(limit)
+        with self._lock:
+            rows = self._con.execute(
+                f"""
+                SELECT id, submitted_at, contact_email, contact_name, category,
+                       vessel_name, vessel_imo, vessel_mmsi, observed_at,
+                       observed_lat, observed_lon, description, photo_path,
+                       status, reviewer_notes
+                FROM contributions
+                {where}
+                ORDER BY submitted_at DESC
+                LIMIT ?
+                """,
+                params,
+            ).fetchall()
+        return [
+            {
+                "id": r[0],
+                "submitted_at": r[1].isoformat() if r[1] else None,
+                "contact_email": r[2],
+                "contact_name": r[3],
+                "category": r[4],
+                "vessel_name": r[5],
+                "vessel_imo": r[6],
+                "vessel_mmsi": r[7],
+                "observed_at": r[8].isoformat() if r[8] else None,
+                "observed_lat": r[9],
+                "observed_lon": r[10],
+                "description": r[11],
+                "photo_path": r[12],
+                "status": r[13],
+                "reviewer_notes": r[14],
+            }
+            for r in rows
+        ]
+
