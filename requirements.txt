@@ -1,31 +1,31 @@
 # krill-watch — pinned dependencies (Python 3.11+)
 
 # HTTP / async
-httpx==0.27.2
-tenacity==9.0.0
-websockets==13.1
+httpx==0.28.1
+tenacity==9.1.4
+websockets==16.0
 
 # Data
-duckdb==1.1.3
-polars==1.18.0
-pydantic==2.10.4
-python-dateutil==2.9.0
+duckdb==1.5.2
+polars==1.40.1
+pydantic==2.13.3
+python-dateutil==2.9.0.post0
 
 # Geo
-shapely==2.0.6
-geojson==3.1.0
+shapely==2.1.2
+geojson==3.2.0
 
 # Templates / reports
-jinja2==3.1.4
-weasyprint==63.1
-markdown==3.7
+jinja2==3.1.6
+weasyprint==68.1
+markdown==3.10.2
 
 # CLI / config
-python-dotenv==1.0.1
-typer==0.15.1
-rich==13.9.4
+python-dotenv==1.2.2
+typer==0.25.0
+rich==15.0.0
 
 # Testing (dev)
-pytest==8.3.4
-pytest-asyncio==0.25.0
-respx==0.21.1
+pytest==9.0.3
+pytest-asyncio==1.3.0
+respx==0.23.1
