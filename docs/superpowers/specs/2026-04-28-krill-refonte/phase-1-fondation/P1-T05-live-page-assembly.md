@@ -3,8 +3,8 @@ id: P1-T05
 phase: 1
 wave: 2
 title: Page /live — assemblage cockpit + URL state
-status: pending
-owner: ""
+status: completed
+owner: alpha
 depends_on: [P1-T02, P1-T03, P1-T04]
 parallelizable_with: [P1-T06]
 files_owned:

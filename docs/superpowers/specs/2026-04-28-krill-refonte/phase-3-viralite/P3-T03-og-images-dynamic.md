@@ -3,8 +3,8 @@ id: P3-T03
 phase: 3
 wave: 1
 title: OG images dynamiques (vercel/og endpoints)
-status: pending
-owner: ""
+status: completed
+owner: alpha
 depends_on: [P3-T01]
 parallelizable_with: [P3-T02, P3-T04]
 files_owned:

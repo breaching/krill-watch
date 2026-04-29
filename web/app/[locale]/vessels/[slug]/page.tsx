@@ -2,9 +2,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale, getDict, type Locale } from "@/lib/i18n";
 import { Flag } from "@/components/Flag";
-import { fetchVesselDetail } from "@/lib/krill-watch";
+import { fetchVesselDetail, apiBaseUrl } from "@/lib/krill-watch";
 import { EventLogWithFilters } from "@/components/vessels/EventLogWithFilters";
 import { IncidentList } from "@/components/vessels/IncidentList";
+import { VesselDetailClient } from "./VesselDetailClient";
+import { ShareButton } from "@/components/share/ShareButton";
+import { SupportCTA } from "@/components/SupportCTA";
+import { buildShareTitle } from "@/lib/share-urls";
 import { VESSELS } from "@/data/vessels";
 import { slugify } from "@/lib/utils";
 
@@ -107,8 +111,29 @@ export default async function VesselDetailPage({
               ))}
             </div>
           )}
+          <ShareButton
+            locale={typed}
+            context={{
+              kind: "vessel",
+              slug,
+              url: `${(process.env.NEXT_PUBLIC_SITE_URL ?? "https://krill-watch.org").replace(/\/+$/, "")}/${typed}/vessels/${slug}`,
+              title: buildShareTitle(
+                { kind: "vessel", vesselName: name, vesselFlag: flag },
+                typed,
+              ),
+            }}
+            variant="ghost"
+          />
         </div>
       </header>
+
+      <div className="mt-10">
+        <VesselDetailClient
+          slug={slug}
+          apiBase={apiBaseUrl() ?? ""}
+          locale={typed}
+        />
+      </div>
 
       <div className="mt-10 grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Left: vessel identity + position */}
@@ -187,6 +212,10 @@ export default async function VesselDetailPage({
           <IncidentList incidents={incidents} locale={typed} />
         </section>
       )}
+
+      <div className="mt-12 flex justify-end">
+        <SupportCTA variant="minimal" locale={typed} />
+      </div>
     </article>
   );
 }

@@ -3,8 +3,8 @@ id: P3-T06
 phase: 3
 wave: 2
 title: Route /digest/[isoweek] — exposition du HTML existant
-status: pending
-owner: ""
+status: completed
+owner: alpha
 depends_on: []
 parallelizable_with: [P3-T05, P3-T07]
 files_owned:

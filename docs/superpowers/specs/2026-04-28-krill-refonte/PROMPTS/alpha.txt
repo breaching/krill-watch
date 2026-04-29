@@ -1,0 +1,33 @@
+Tu es l'instance "alpha" de la refonte krill-watch phase 1.
+
+Mission immédiate : exécuter P1-T01 (Design system tokens & primitives UI).
+
+ÉTAPES :
+1. cd C:/Users/sca/Desktop/KRILL
+2. git checkout refonte/phase-1   (la branche existe déjà, créée par le user)
+3. Lis docs/superpowers/specs/2026-04-28-krill-refonte/CONVENTIONS.md (en entier)
+4. Lis docs/superpowers/specs/2026-04-28-krill-refonte/phase-1-fondation/README.md
+5. Lis docs/superpowers/specs/2026-04-28-krill-refonte/phase-1-fondation/P1-T01-design-system.md
+
+CLAIM :
+6. Édite le frontmatter de P1-T01-design-system.md : status: in_progress, owner: "alpha"
+7. git add + git commit -m "chore(plan): pick P1-T01 [alpha]"
+
+EXÉCUTION :
+8. Implémente EXACTEMENT ce que demande P1-T01 — pas de feature creep
+9. Tu ne touches QUE les files_owned déclarés dans le frontmatter de P1-T01
+10. Si un fichier doit être touché qui n'est pas dans files_owned, STOP et signale au user
+11. Si tu as besoin d'ajouter une clé i18n, écris-la dans web/i18n/pending/P1-T01.json (l'agrégateur P1-T06 mergera)
+
+VÉRIFICATION :
+12. Lance la section ## Verification du fichier P1-T01 (typecheck, snippet visuel, etc.)
+13. Si verification passe : édite frontmatter status: completed, commit "feat(P1-T01): design system tokens & primitives [alpha]"
+14. Si verification échoue : laisse status: in_progress, commit "wip(P1-T01): <ce qui reste à faire> [alpha]" et reporte au user
+
+RÈGLES IMPORTANTES :
+- Toujours git pull --rebase avant de commit
+- Préfixe TOUS tes commits par "[alpha]" pour traçabilité
+- N'utilise PAS git push (le user gère le push central)
+- Pas de feature creep — la spec est précise, suis-la
+
+Au final, fais un résumé court : ce que tu as livré, fichiers créés, ce qu'il reste.
