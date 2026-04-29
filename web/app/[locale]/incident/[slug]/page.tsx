@@ -16,6 +16,7 @@ import { IncidentMap } from "./IncidentMap";
 import { IncidentSources } from "./IncidentSources";
 import { IncidentContext } from "./IncidentContext";
 import { ShareButton } from "@/components/share/ShareButton";
+import { SupportCTA } from "@/components/SupportCTA";
 import { buildShareTitle } from "@/lib/share-urls";
 
 // 5-minute soft revalidate. Hard revalidations are pushed by the
@@ -233,6 +234,10 @@ function IncidentArticle({ incident, locale, t }: ArticleProps) {
       <div className="mt-10 grid gap-6 md:grid-cols-2">
         <IncidentContext campaignSlug={incident.campaignSlug} locale={locale} />
         <IncidentSources sources={incident.sources} locale={locale} />
+      </div>
+
+      <div className="mt-12">
+        <SupportCTA variant="banner" locale={locale} />
       </div>
     </article>
   );

@@ -47,12 +47,12 @@ Quand `Antarctic Endurance` entre dans 48.1, en moins de 5 minutes une page `/in
 ## Tableau de bord
 
 ```
-P3-T01 [ ] pending
-P3-T02 [ ] pending
-P3-T03 [ ] pending
-P3-T04 [ ] pending
-P3-T05 [ ] pending
-P3-T06 [ ] pending
-P3-T07 [ ] pending
-P3-T08 [ ] pending
+P3-T01 [x] done — 7cb2679
+P3-T02 [x] done — c6cdd0c
+P3-T03 [x] done — 7f58947
+P3-T04 [x] done — d249033
+P3-T05 [x] done — 0b3aada
+P3-T06 [x] done — 37a4d58
+P3-T07 [x] done — df15c51
+P3-T08 [x] done — checkpoint passed 2026-04-29
 ```
