@@ -681,6 +681,84 @@ async def get_auto_incident(slug: str) -> dict[str, Any]:
     return item
 
 
+# ---------- Public contributions (P3-T05) -------------------------------
+
+
+@app.post("/api/contributions")
+async def submit_public_contribution(request: Request) -> dict[str, Any]:
+    """Public form submission. multipart/form-data with optional photo."""
+    from .services.contributions_store import (
+        ContributionError,
+        ContributionInput,
+        PhotoBlob,
+        submit_contribution,
+    )
+
+    try:
+        form = await request.form()
+    except Exception as exc:  # pragma: no cover — fastapi handles malformed
+        raise HTTPException(400, f"invalid form data: {exc}") from exc
+
+    def _str(key: str) -> str | None:
+        v = form.get(key)
+        if v is None:
+            return None
+        s = str(v).strip()
+        return s or None
+
+    def _float(key: str) -> float | None:
+        v = _str(key)
+        if v is None:
+            return None
+        try:
+            return float(v)
+        except ValueError as exc:
+            raise HTTPException(422, f"invalid {key}: {exc}") from exc
+
+    observed_at_raw = _str("observed_at")
+    observed_at: datetime | None = None
+    if observed_at_raw:
+        try:
+            observed_at = datetime.fromisoformat(observed_at_raw.replace("Z", "+00:00"))
+        except ValueError as exc:
+            raise HTTPException(422, f"invalid observed_at: {exc}") from exc
+
+    photo_blob: PhotoBlob | None = None
+    upload = form.get("photo")
+    # FastAPI/Starlette gives us either a string or an UploadFile.
+    if upload is not None and hasattr(upload, "read"):
+        data = await upload.read()  # type: ignore[union-attr]
+        if data:
+            photo_blob = PhotoBlob(
+                filename=str(getattr(upload, "filename", None) or "photo.bin"),
+                content_type=str(
+                    getattr(upload, "content_type", None) or "application/octet-stream"
+                ),
+                data=data,
+            )
+
+    payload = ContributionInput(
+        category=_str("category") or "",
+        description=_str("description") or "",
+        contact_email=_str("contact_email"),
+        contact_name=_str("contact_name"),
+        vessel_name=_str("vessel_name"),
+        vessel_imo=_str("vessel_imo"),
+        vessel_mmsi=_str("vessel_mmsi"),
+        observed_at=observed_at,
+        observed_lat=_float("observed_lat"),
+        observed_lon=_float("observed_lon"),
+        photo=photo_blob,
+    )
+
+    store: Store = app.state.store
+    try:
+        result = await submit_contribution(store, payload)
+    except ContributionError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    return result
+
+
 @app.get("/api/closures")
 async def list_closures(
     subarea: str | None = Query(None, description="Filter by CCAMLR subarea (e.g. 48.1)"),
