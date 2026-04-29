@@ -27,6 +27,7 @@ import asyncio
 import json
 import logging
 import os
+import re
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -679,6 +680,65 @@ async def get_auto_incident(slug: str) -> dict[str, Any]:
     if not item:
         raise HTTPException(404, f"unknown incident slug: {slug}")
     return item
+
+
+# ---------- Weekly digests (P3-T06) -------------------------------------
+# The transhipment-review pipeline emits a static HTML file per ISO week
+# under output/transhipments_<YYYY>-W<WW>.html. The two routes below
+# expose them as JSON (file-listing + raw HTML body) so the Next.js
+# /digest pages can render them inline.
+
+_DIGEST_DIR = Path("output")
+_DIGEST_PATTERN = re.compile(r"^transhipments_(\d{4})-W(\d{2})\.html$")
+
+
+def _list_digest_files() -> list[tuple[str, Path]]:
+    """Returns (isoweek, path) tuples in newest-first order."""
+    if not _DIGEST_DIR.is_dir():
+        return []
+    out: list[tuple[str, Path]] = []
+    for p in _DIGEST_DIR.iterdir():
+        if not p.is_file():
+            continue
+        m = _DIGEST_PATTERN.match(p.name)
+        if not m:
+            continue
+        out.append((f"{m.group(1)}-W{m.group(2)}", p))
+    out.sort(key=lambda t: t[0], reverse=True)
+    return out
+
+
+@app.get("/api/digests")
+async def list_digests(limit: int = Query(20, ge=1, le=200)) -> dict[str, Any]:
+    items: list[dict[str, Any]] = []
+    for isoweek, path in _list_digest_files()[:limit]:
+        st = path.stat()
+        items.append(
+            {
+                "isoweek": isoweek,
+                "filename": path.name,
+                "size": st.st_size,
+                "generated_at": datetime.fromtimestamp(st.st_mtime, UTC).isoformat(),
+            }
+        )
+    return {"count": len(items), "digests": items}
+
+
+@app.get("/api/digests/{isoweek}")
+async def get_digest(isoweek: str) -> dict[str, Any]:
+    if not re.match(r"^\d{4}-W\d{2}$", isoweek):
+        raise HTTPException(400, "isoweek must look like YYYY-Www (e.g. 2026-W17)")
+    path = _DIGEST_DIR / f"transhipments_{isoweek}.html"
+    if not path.is_file():
+        raise HTTPException(404, f"no digest for {isoweek}")
+    html = path.read_text(encoding="utf-8")
+    st = path.stat()
+    return {
+        "isoweek": isoweek,
+        "html": html,
+        "generated_at": datetime.fromtimestamp(st.st_mtime, UTC).isoformat(),
+        "size": st.st_size,
+    }
 
 
 # ---------- Public contributions (P3-T05) -------------------------------
