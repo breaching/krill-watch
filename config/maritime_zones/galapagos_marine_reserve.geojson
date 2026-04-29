@@ -1,0 +1,34 @@
+{
+  "type": "FeatureCollection",
+  "metadata": {
+    "source": "WDPA / Galápagos Marine Reserve (extended 2022, 188 nm boundary)",
+    "license": "Public domain (Government of Ecuador)",
+    "fetched_at": "2026-04-29",
+    "note": "Simplified envelope around the GMR — 60 nm core + 188 nm Hermandad extension. The Chinese DWF squid fleet historically congregates at the 200 nm boundary line; this polygon catches both the core reserve and the contested buffer."
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "GMR-Galapagos",
+        "name": "Galápagos Marine Reserve (extended 2022)",
+        "category": "mpa_galapagos",
+        "country_iso3": "ECU",
+        "campaign": "galapagos",
+        "fidelity": "envelope-approximation"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-94.5, -3.5],
+            [-86.5, -3.5],
+            [-86.5, 2.5],
+            [-94.5, 2.5],
+            [-94.5, -3.5]
+          ]
+        ]
+      }
+    }
+  ]
+}

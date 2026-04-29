@@ -1,0 +1,34 @@
+{
+  "type": "FeatureCollection",
+  "metadata": {
+    "source": "Marine Regions — World EEZ v12 (https://www.marineregions.org/)",
+    "license": "CC-BY 4.0",
+    "fetched_at": "2026-04-29",
+    "note": "Simplified bounding-box polygon (Guinea + Guinea-Bissau combined approximation)."
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "EEZ-GIN",
+        "name": "Guinea — Exclusive Economic Zone",
+        "category": "eez_west_africa",
+        "country_iso3": "GIN",
+        "campaign": "west-africa",
+        "fidelity": "bbox-approximation"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-18.0, 9.0],
+            [-12.0, 9.0],
+            [-12.0, 13.0],
+            [-18.0, 13.0],
+            [-18.0, 9.0]
+          ]
+        ]
+      }
+    }
+  ]
+}
