@@ -15,6 +15,8 @@ import {
 import { IncidentMap } from "./IncidentMap";
 import { IncidentSources } from "./IncidentSources";
 import { IncidentContext } from "./IncidentContext";
+import { ShareButton } from "@/components/share/ShareButton";
+import { buildShareTitle } from "@/lib/share-urls";
 
 // 5-minute soft revalidate. Hard revalidations are pushed by the
 // FastAPI emitter via /api/revalidate (see web/app/api/revalidate),
@@ -139,6 +141,15 @@ function IncidentArticle({ incident, locale, t }: ArticleProps) {
   const detected = formatDetectedAt(incident.detectedAt, locale);
   const eventLabel = t.eventLabels[incident.eventType];
   const apiBase = apiBaseUrl();
+  const siteOrigin =
+    process.env.NEXT_PUBLIC_SITE_URL ?? "https://krill-watch.org";
+  const canonicalUrl = `${siteOrigin.replace(/\/+$/, "")}/${locale}/incident/${incident.slug}`;
+  const shareContext = {
+    kind: "incident" as const,
+    slug: incident.slug,
+    url: canonicalUrl,
+    title: buildShareTitle({ kind: "incident", headline }, locale),
+  };
 
   return (
     <article className="px-5 py-12 max-w-4xl mx-auto">
@@ -184,6 +195,7 @@ function IncidentArticle({ incident, locale, t }: ArticleProps) {
         </div>
 
         <div className="flex flex-wrap gap-3 pt-2">
+          <ShareButton context={shareContext} locale={locale} variant="primary" />
           <Link
             href={`/${locale}/vessels/${incident.vessel.slug}`}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-[color:var(--color-border)] text-sm font-mono uppercase tracking-wider hover:border-[color:var(--color-accent)] hover:text-[color:var(--color-accent)]"
