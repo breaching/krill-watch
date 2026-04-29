@@ -4,9 +4,8 @@ import type { Locale } from "@/lib/i18n";
 type Props = {
   slug: CampaignSlug;
   locale: Locale;
-  // Editorial copy comes from web/data/campaigns/<slug>.<locale>.md (P2-T06).
-  // For now we accept a pre-resolved payload so the route can render
-  // placeholder text while the real MDs are being written.
+  // Editorial copy is loaded from web/data/campaigns/<slug>.<locale>.md by
+  // the route and passed in pre-resolved.
   copy: {
     tag: string;
     title: string;

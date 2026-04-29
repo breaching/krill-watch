@@ -22,7 +22,6 @@ hits the live page, sees the OSINT data they expect, and only the
 """
 from __future__ import annotations
 
-import asyncio
 import hashlib
 import json
 import logging
@@ -268,7 +267,7 @@ class WikiClient:
         entity = self._fetch_entity_sync(client, qid)
         if not entity:
             return payload
-        payload.update(_extract_claims(qid, entity, client=client, async_client=None))
+        payload.update(_extract_claims(qid, entity, client=client))
         wp_title = _wikipedia_title(entity)
         if wp_title:
             payload["wikipedia_title"] = wp_title
@@ -467,7 +466,6 @@ def _extract_claims(
     entity: dict[str, Any],
     *,
     client: httpx.Client | None,
-    async_client: httpx.AsyncClient | None,
 ) -> dict[str, Any]:
     """Synchronous claim extraction. ``client`` is used to resolve linked
     entities (country, headquarters, parent org) into human labels.
@@ -529,7 +527,7 @@ async def _extract_claims_async(
     entity: dict[str, Any],
     client: httpx.AsyncClient,
 ) -> dict[str, Any]:
-    out = _extract_claims(qid, entity, client=None, async_client=client)
+    out = _extract_claims(qid, entity, client=None)
     claims = entity.get("claims") or {}
     out["country"] = await _resolve_entity_label_async(
         client, _ref_qid(_first_claim_value(claims, PROP_COUNTRY))
@@ -609,10 +607,3 @@ __all__ = [
     "WikiClient",
     "default_client",
 ]
-
-
-def _shut_up_pyright() -> None:
-    # ``asyncio`` is imported but only referenced by the module-level
-    # type comments; this no-op avoids the unused-import warning while
-    # leaving the import in place for forward compatibility.
-    _ = asyncio

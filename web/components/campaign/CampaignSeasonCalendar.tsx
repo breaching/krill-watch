@@ -4,9 +4,8 @@ import { CAMPAIGNS, type CampaignSlug } from "@/lib/campaigns";
 type Props = {
   slug: CampaignSlug;
   locale: Locale;
-  // Months 1..12 that the campaign considers "high pressure" — fed from
-  // editorial MD by P2-T06; placeholder here so the layout shows up empty
-  // but valid until then.
+  // Months 1..12 that the campaign considers "high pressure" — sourced from
+  // the seasonMonths frontmatter field on each campaign MD.
   activeMonths?: number[];
   caption?: string;
 };

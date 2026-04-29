@@ -5,7 +5,7 @@
   "description": "Top-level launcher for krill-watch — boots the Python OSINT API and the krill-free campaign site (web/) together with one command.",
   "scripts": {
     "postinstall": "npm --prefix web install --silent",
-    "setup": "pip install -r requirements.txt && npm install",
+    "setup": "pip install -r requirements-core.txt && npm install",
     "dev": "concurrently -k -n api,web -c blue.bold,magenta.bold \"npm:dev:api\" \"npm:dev:web\"",
     "dev:api": "python -m uvicorn server.app:app --host 127.0.0.1 --port 8000 --reload",
     "dev:web": "cross-env NEXT_PUBLIC_KRILL_WATCH_API=http://127.0.0.1:8000 npm --prefix web run dev",

@@ -403,7 +403,7 @@ def _seed_severity_from_profiles(
     """Take the freshly built profiles and update vessel_status severity.
 
     This is the "non-AIS" severity contribution: AIS gaps + encounters +
-    loitering aggregated by :func:`enriched_severity`. It does not move a
+    loitering aggregated by :func:`score_severity`. It does not move a
     vessel out of CPWF / does not override a *higher* live severity (e.g.
     CRITICAL from being inside an MPA right now).
 
@@ -469,23 +469,8 @@ def _severity_engine() -> SeverityEngine:
 
 
 def score_severity(profile: dict[str, Any]) -> dict[str, Any]:
-    """Score a profile and return the full ``{severity, score, trace}`` dict.
-
-    Use this when you want the trace for the UI. For the bare label, see
-    :func:`enriched_severity`, which returns just the string.
-    """
+    """Score a profile and return the full ``{severity, score, trace}`` dict."""
     return _severity_engine().score(profile)
-
-
-def enriched_severity(profile: dict[str, Any]) -> str:
-    """Backwards-compatible label-only wrapper around the rule engine.
-
-    All scoring decisions (which signals contribute, which thresholds apply,
-    which lists short-circuit to CRITICAL) live in
-    ``config/severity_rules.json`` so the dashboard can show *why* a vessel
-    is flagged without code-reading.
-    """
-    return _severity_engine().score(profile)["severity"]
 
 
 def seed_profiles_from_disk(

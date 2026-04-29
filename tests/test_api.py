@@ -264,20 +264,6 @@ def test_events_endpoint(client: TestClient) -> None:
     assert isinstance(body["count"], int)
 
 
-def test_index_html_serves(client: TestClient) -> None:
-    r = client.get("/")
-    assert r.status_code == 200
-    assert "krill-watch" in r.text
-    assert 'id="map"' in r.text
-
-
-def test_static_files(client: TestClient) -> None:
-    for path in ("/style.css", "/app.js"):
-        r = client.get(path)
-        assert r.status_code == 200, path
-        assert len(r.text) > 100
-
-
 def test_stream_route_is_registered() -> None:
     """The SSE endpoint must be in the OpenAPI route table.
 

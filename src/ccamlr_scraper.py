@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import json
 import logging
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any, Literal
 
@@ -82,7 +82,7 @@ class CcamlrClosure(BaseModel):
     def is_active_on(self, today: date | None = None) -> bool:
         """Was this closure active on ``today`` (default: now)?"""
         if today is None:
-            today = datetime.utcnow().date()
+            today = datetime.now(UTC).date()
         try:
             start = date.fromisoformat(self.start_date)
         except ValueError:
