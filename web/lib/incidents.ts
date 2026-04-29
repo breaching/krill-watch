@@ -239,14 +239,33 @@ const HEADLINE_TEMPLATES: Record<
   },
 };
 
+// Zone codes from the maritime-zones extension (Marine Regions / WDPA /
+// IWC). Kept locale-aware here so a generic formatter can stay generic
+// while the campaign-specific lookups read naturally in the headline.
+const ZONE_LABELS_EN: Record<string, string> = {
+  "EEZ-SEN": "Senegal's EEZ",
+  "EEZ-MRT": "Mauritania's EEZ",
+  "EEZ-GIN": "Guinea's EEZ",
+  "GMR-Galapagos": "the Galápagos Marine Reserve",
+  "IWC-SO-Sanctuary": "the IWC Southern Ocean Whale Sanctuary",
+};
+
+const ZONE_LABELS_FR: Record<string, string> = {
+  "EEZ-SEN": "la ZEE du Sénégal",
+  "EEZ-MRT": "la ZEE de la Mauritanie",
+  "EEZ-GIN": "la ZEE de la Guinée",
+  "GMR-Galapagos": "la Réserve marine des Galápagos",
+  "IWC-SO-Sanctuary": "le Sanctuaire CBI de l'océan Austral",
+};
+
 function formatZoneEN(zoneCode: string): string {
   if (/^\d+\.\d+$/.test(zoneCode)) return `CCAMLR Subarea ${zoneCode}`;
-  return zoneCode;
+  return ZONE_LABELS_EN[zoneCode] ?? zoneCode;
 }
 
 function formatZoneFR(zoneCode: string): string {
   if (/^\d+\.\d+$/.test(zoneCode)) return `la sous-zone CCAMLR ${zoneCode}`;
-  return zoneCode;
+  return ZONE_LABELS_FR[zoneCode] ?? zoneCode;
 }
 
 function readGapHours(i: Incident): number | null {

@@ -15,6 +15,9 @@ export const ZONE_LAYER_IDS = [
   "zone-outline-buffer",
   "zone-outline-subarea",
   "zone-outline-other",
+  "zone-outline-mpa-galapagos",
+  "zone-outline-iwc-sanctuary",
+  "zone-outline-eez-west-africa",
   "zone-label",
 ] as const;
 
@@ -38,11 +41,18 @@ export function addZoneLayers(map: Map): void {
       ["!=", ["get", "category"], "penguin_buffer"],
     ],
     paint: {
+      // Per-category fill colour. Sprint 2 of the API push added the
+      // maritime-zones extensions (Galápagos GMR, IWC sanctuary, West
+      // Africa EEZ); we colour-match them to the campaign palette so the
+      // four CPWF campaigns stay visually distinct on the live map.
       "fill-color": ["match", ["get", "category"],
         "mpa", "#ff3860",
         "buffer_zone", "#ffb020",
         "fishery_subarea", "#3b82f6",
         "convention_area", "#1e293b",
+        "mpa_galapagos", "#f5b042",
+        "iwc_sanctuary", "#ff3b6b",
+        "eez_west_africa", "#5ec8ff",
         "#666",
       ],
       "fill-opacity": ["match", ["get", "category"],
@@ -50,9 +60,48 @@ export function addZoneLayers(map: Map): void {
         "buffer_zone", 0.15,
         "fishery_subarea", 0.06,
         "convention_area", 0.02,
+        "mpa_galapagos", 0.18,
+        "iwc_sanctuary", 0.10,
+        "eez_west_africa", 0.10,
         0.10,
       ],
     },
+  });
+
+  // Outline layers for each new category — splitting per-category lets us
+  // keep distinct dasharray / line-width without violating MapLibre 4.x's
+  // ban on data expressions for `line-dasharray`.
+  map.addLayer({
+    id: "zone-outline-mpa-galapagos",
+    type: "line",
+    source: "zones",
+    filter: ["all",
+      ["==", ["geometry-type"], "Polygon"],
+      ["==", ["get", "category"], "mpa_galapagos"],
+    ],
+    paint: { "line-color": "#f5b042", "line-width": 1.4, "line-dasharray": [1] },
+  });
+
+  map.addLayer({
+    id: "zone-outline-iwc-sanctuary",
+    type: "line",
+    source: "zones",
+    filter: ["all",
+      ["==", ["geometry-type"], "Polygon"],
+      ["==", ["get", "category"], "iwc_sanctuary"],
+    ],
+    paint: { "line-color": "#ff3b6b", "line-width": 1.0, "line-dasharray": [4, 2] },
+  });
+
+  map.addLayer({
+    id: "zone-outline-eez-west-africa",
+    type: "line",
+    source: "zones",
+    filter: ["all",
+      ["==", ["geometry-type"], "Polygon"],
+      ["==", ["get", "category"], "eez_west_africa"],
+    ],
+    paint: { "line-color": "#5ec8ff", "line-width": 1.2, "line-dasharray": [3, 2] },
   });
 
   map.addLayer({
@@ -98,6 +147,12 @@ export function addZoneLayers(map: Map): void {
       ["!=", ["get", "category"], "buffer_zone"],
       ["!=", ["get", "category"], "fishery_subarea"],
       ["!=", ["get", "category"], "penguin_buffer"],
+      // Maritime-zones extension: each has its own dedicated outline
+      // layer above with a campaign-specific dasharray + colour, so
+      // exclude them from the catch-all here.
+      ["!=", ["get", "category"], "mpa_galapagos"],
+      ["!=", ["get", "category"], "iwc_sanctuary"],
+      ["!=", ["get", "category"], "eez_west_africa"],
     ],
     paint: {
       "line-color": ["match", ["get", "category"], "convention_area", "#475569", "#888"],
