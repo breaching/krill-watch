@@ -47,6 +47,7 @@ from src.ccamlr_scraper import CcamlrClosureFile, load_closures
 from src.gfw_client import GFWClient
 from src.gfw_client import cache_status as gfw_cache_status
 from src.incidents import IncidentTimeline, load_incidents
+from src.sanctions_client import OpenSanctionsClient, default_client as default_sanctions_client
 from src.transhipment_detector import (
     TIER_CRITICAL,
     TIER_FLAGGED,
@@ -126,6 +127,10 @@ async def lifespan(app: FastAPI):
     app.state.bus = bus
     app.state.incidents = incidents
     app.state.closures = closures
+    # Process-wide OpenSanctions client (free + open API, no key required;
+    # cache lives in data/cache/sanctions/, TTL 24 h). Constructed once so
+    # the cache is shared across requests.
+    app.state.sanctions_client = default_sanctions_client()
 
     seeded = seed_profiles_from_disk(fleet=fleet, store=store)
     if seeded:
@@ -295,6 +300,55 @@ def _resolve_track_window(
     # Fallback: hours-based window (24h default if neither provided).
     h = hours if hours is not None else 24
     return now - timedelta(hours=h), now
+
+
+@app.get("/api/vessels/{slug}/sanctions")
+async def get_vessel_sanctions(slug: str) -> dict[str, Any]:
+    """OpenSanctions matches for one vessel — IMO + name + flag query.
+
+    Backed by ``src.sanctions_client.OpenSanctionsClient`` which caches each
+    response on disk for 24 h, so this endpoint is cheap to call from the
+    UI and does not hammer the upstream public API. When the network is
+    unreachable the client returns an empty list and we still respond 200
+    with ``count=0`` — the caller never breaks because of OpenSanctions.
+    """
+    fleet: Fleet = app.state.fleet
+    vessel = next((v for v in fleet.vessels if _slug(v.name) == slug), None)
+    if not vessel:
+        raise HTTPException(404, f"Unknown vessel slug: {slug}")
+    client: OpenSanctionsClient = getattr(
+        app.state, "sanctions_client", None
+    ) or default_sanctions_client()
+    matches = await client.match_vessel_async(
+        imo=vessel.imo,
+        name=vessel.name,
+        flag=vessel.flag,
+    )
+    return {
+        "slug": slug,
+        "queried_at": datetime.now(UTC).isoformat(),
+        "imo": vessel.imo,
+        "name": vessel.name,
+        "flag": vessel.flag,
+        "count": len(matches),
+        "matches": [
+            {
+                "entity_id": m.entity_id,
+                "caption": m.caption,
+                "schema": m.schema,
+                "score": round(m.score, 3),
+                "topics": list(m.topics),
+                "datasets": list(m.datasets),
+                "matched_field": m.matched_field,
+                "matched_value": m.matched_value,
+                "source_url": m.source_url,
+            }
+            for m in matches
+        ],
+        "provider": "OpenSanctions",
+        "provider_url": "https://www.opensanctions.org/",
+        "min_score": client.min_score,
+    }
 
 
 @app.get("/api/vessels/{slug}/track")
@@ -992,3 +1046,4 @@ async def stream(request: Request) -> StreamingResponse:
 async def root_redirect() -> RedirectResponse:
     target = os.getenv("WEB_BASE_URL", "").strip().rstrip("/") or "/docs"
     return RedirectResponse(url=target, status_code=302)
+

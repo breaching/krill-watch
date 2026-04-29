@@ -41,6 +41,7 @@ from pathlib import Path
 from typing import Any
 
 from .reefer_watch import extract_counterparty
+from .sanctions_client import OpenSanctionsClient
 from .watchlist import Watchlist
 
 try:
@@ -247,6 +248,7 @@ class TranshipmentDetector:
         auth_reefers_path: str | Path = "config/ccamlr_transhipment_authorized.json",
         ofac_path: str | Path = "config/ofac_fishing_sanctions.json",
         zones: ZoneIndex | None = None,
+        sanctions_client: OpenSanctionsClient | None = None,
     ) -> None:
         self.krill_operators = _load_json(krill_operators_path)
         self.krill_imo_index = _index_krill_operators(self.krill_operators)
@@ -257,6 +259,10 @@ class TranshipmentDetector:
         self.ofac_data = _load_json(ofac_path)
         self.ofac_vessel_imos = _load_ofac_vessel_imos(self.ofac_data)
         self.zones = zones  # ZoneIndex or None — caller injects when available
+        # Optional OpenSanctions enrichment. When provided, the detector
+        # augments the legacy local-list lookup with live OpenSanctions
+        # matches (cached 24 h on disk). Failures fall through to local.
+        self.sanctions_client = sanctions_client
 
     # -- Per-signal evaluation ------------------------------------------------
 
@@ -324,18 +330,51 @@ class TranshipmentDetector:
             hits_a.append(_synthetic_hit("vessel_a", "OFAC-FISHING-2022", vessel_a.imo))
         if vessel_b.imo and _norm(vessel_b.imo) in self.ofac_vessel_imos:
             hits_b.append(_synthetic_hit("vessel_b", "OFAC-FISHING-2022", vessel_b.imo))
+        # OpenSanctions enrichment (free + open API, 24 h disk cache). We
+        # call it via the sync entry point so this signal stays usable from
+        # the synchronous CLI report path. Failures degrade to local-only.
+        opensanctions_hits: list[dict[str, Any]] = []
+        if self.sanctions_client is not None:
+            for vessel_label, vessel_ref, dest in (
+                ("vessel_a", vessel_a, hits_a),
+                ("vessel_b", vessel_b, hits_b),
+            ):
+                try:
+                    matches = self.sanctions_client.match_vessel_sync(
+                        imo=vessel_ref.imo,
+                        name=vessel_ref.name,
+                        flag=vessel_ref.flag,
+                    )
+                except Exception as exc:  # noqa: BLE001 — never block scoring
+                    logger.debug(
+                        "opensanctions sync match raised for %s: %s", vessel_label, exc
+                    )
+                    matches = []
+                for m in matches:
+                    dest.append(m.to_watchlist_hit())
+                    opensanctions_hits.append(
+                        {
+                            "vessel": vessel_label,
+                            "entity_id": m.entity_id,
+                            "score": round(m.score, 3),
+                            "datasets": list(m.datasets),
+                            "topics": list(m.topics),
+                            "source_url": m.source_url,
+                        }
+                    )
         triggered = bool(hits_a or hits_b)
         return Signal(
             id="iuu_or_sanctioned",
-            label="Vessel A or B on CCAMLR-IUU / OFAC / EU / UK list",
+            label="Vessel A or B on CCAMLR-IUU / OFAC / EU / UK / OpenSanctions",
             weight=WEIGHT_IUU_OR_SANCTIONED,
             triggered=triggered,
             raw_value={
                 "vessel_a_hits": [h.to_dict() for h in hits_a],
                 "vessel_b_hits": [h.to_dict() for h in hits_b],
+                "opensanctions_hits": opensanctions_hits,
             },
-            source_ref="CM 10-06, CM 10-07 / OFAC SDN / EU IUU / UK sanctions",
-            source_url="https://www.ccamlr.org/en/compliance/non-contracting-party-iuu-vessel-list",
+            source_ref="CM 10-06, CM 10-07 / OFAC SDN / EU IUU / UK / OpenSanctions",
+            source_url="https://www.opensanctions.org/",
         )
 
     def _signal_outside_authorized_zone(self, lat: float | None, lon: float | None) -> Signal:
