@@ -290,3 +290,52 @@ export async function fetchVesselSanctions(
     return null;
   }
 }
+
+// Wikidata + Wikipedia operator background — backed by
+// /api/vessels/{slug}/operator-background which itself caches the upstream
+// for 7 days. Refresh the Next.js fetch cache once a day.
+export type OperatorBackgroundPayload = {
+  query: string;
+  wikidata_id: string | null;
+  wikidata_url: string | null;
+  label: string | null;
+  description: string | null;
+  country: string | null;
+  headquarters: string | null;
+  founded: string | null;
+  parent_organisation: string | null;
+  industry: string | null;
+  website: string | null;
+  ticker: string | null;
+  opencorporates_id: string | null;
+  wikipedia_title: string | null;
+  wikipedia_url: string | null;
+  wikipedia_extract: string | null;
+  wikipedia_thumbnail: string | null;
+};
+
+export type VesselOperatorBackgroundResponse = {
+  slug: string;
+  operator: string | null;
+  background: OperatorBackgroundPayload | null;
+  provider: string;
+  provider_url?: string;
+  queried_at: string;
+};
+
+export async function fetchVesselOperatorBackground(
+  slug: string,
+): Promise<VesselOperatorBackgroundResponse | null> {
+  const base = baseUrl();
+  if (!base) return null;
+  try {
+    const res = await fetch(`${base}/api/vessels/${slug}/operator-background`, {
+      next: { revalidate: 86400, tags: [`vessel-operator-${slug}`] },
+      headers: { accept: "application/json" },
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as VesselOperatorBackgroundResponse;
+  } catch {
+    return null;
+  }
+}

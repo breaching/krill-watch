@@ -6,6 +6,7 @@ import { Flag } from "@/components/Flag";
 import { fetchVesselDetail, apiBaseUrl } from "@/lib/krill-watch";
 import { EventLogWithFilters } from "@/components/vessels/EventLogWithFilters";
 import { IncidentList } from "@/components/vessels/IncidentList";
+import { OperatorBackgroundSection } from "@/components/vessels/OperatorBackgroundSection";
 import { SanctionsSection } from "@/components/vessels/SanctionsSection";
 import { VesselDetailClient } from "./VesselDetailClient";
 import { ShareButton } from "@/components/share/ShareButton";
@@ -263,6 +264,8 @@ export default async function VesselDetailPage({
           <IncidentList incidents={incidents} locale={typed} />
         </section>
       )}
+
+      <OperatorBackgroundSection slug={slug} locale={typed} />
 
       <SanctionsSection slug={slug} locale={typed} />
 

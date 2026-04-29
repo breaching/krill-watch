@@ -142,6 +142,33 @@ def test_sanctions_endpoint_404_for_unknown_vessel(client: TestClient) -> None:
     assert r.status_code == 404
 
 
+def test_operator_background_endpoint_responds_200_when_offline(
+    client: TestClient,
+) -> None:
+    """The operator-background endpoint hits Wikidata + Wikipedia. The
+    test environment has no internet, so the wiki client returns an
+    empty payload — but the endpoint must still respond 200 with a
+    well-shaped body."""
+    r = client.get("/api/vessels/antarctic_endurance/operator-background")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["slug"] == "antarctic_endurance"
+    assert body["provider"] == "Wikidata + Wikipedia"
+    assert body["provider_url"].startswith("https://www.wikidata.org")
+    assert "queried_at" in body
+    assert "background" in body
+    # offline-degradation: background is a dict (with nulls) or None,
+    # never raises. The Vessel "Antarctic Endurance" has an operator.
+    assert body["operator"]
+
+
+def test_operator_background_endpoint_404_for_unknown_vessel(
+    client: TestClient,
+) -> None:
+    r = client.get("/api/vessels/does_not_exist/operator-background")
+    assert r.status_code == 404
+
+
 def test_timeline_endpoint_shape(client: TestClient) -> None:
     """Timeline endpoint returns positions + events + meta in one envelope."""
     r = client.get(
