@@ -48,6 +48,7 @@ from src.gfw_client import GFWClient
 from src.gfw_client import cache_status as gfw_cache_status
 from src.incidents import IncidentTimeline, load_incidents
 from src.sanctions_client import OpenSanctionsClient, default_client as default_sanctions_client
+from src.wiki_client import WikiClient, default_client as default_wiki_client
 from src.transhipment_detector import (
     TIER_CRITICAL,
     TIER_FLAGGED,
@@ -131,6 +132,10 @@ async def lifespan(app: FastAPI):
     # cache lives in data/cache/sanctions/, TTL 24 h). Constructed once so
     # the cache is shared across requests.
     app.state.sanctions_client = default_sanctions_client()
+    # Wikidata + Wikipedia REST client for operator background lookups.
+    # Cache lives in data/cache/wiki/, TTL 7 days because operator
+    # metadata changes on a quarterly cadence at most.
+    app.state.wiki_client = default_wiki_client()
 
     seeded = seed_profiles_from_disk(fleet=fleet, store=store)
     if seeded:
@@ -390,6 +395,44 @@ async def get_vessel_sanctions(slug: str) -> dict[str, Any]:
         "provider": "OpenSanctions",
         "provider_url": "https://www.opensanctions.org/",
         "min_score": client.min_score,
+    }
+
+
+@app.get("/api/vessels/{slug}/operator-background")
+async def get_vessel_operator_background(slug: str) -> dict[str, Any]:
+    """Operator background sourced from Wikidata + Wikipedia REST.
+
+    Returns a uniform payload (always 200) with structured metadata
+    (country, headquarters, founded, parent_organisation, ticker,
+    website) plus a Wikipedia summary + thumbnail when an English article
+    exists. Backed by ``src.wiki_client.WikiClient`` which caches each
+    operator on disk for 7 days. Empty payload when the operator has no
+    Wikidata page or the upstream is unreachable.
+    """
+    fleet: Fleet = app.state.fleet
+    vessel = next((v for v in fleet.vessels if _slug(v.name) == slug), None)
+    if not vessel:
+        raise HTTPException(404, f"Unknown vessel slug: {slug}")
+    operator = (vessel.operator or "").strip()
+    if not operator:
+        return {
+            "slug": slug,
+            "operator": None,
+            "background": None,
+            "provider": "Wikidata + Wikipedia",
+            "queried_at": datetime.now(UTC).isoformat(),
+        }
+    client: WikiClient = getattr(
+        app.state, "wiki_client", None
+    ) or default_wiki_client()
+    bg = await client.resolve_async(operator)
+    return {
+        "slug": slug,
+        "operator": operator,
+        "background": bg.to_dict() if bg else None,
+        "provider": "Wikidata + Wikipedia",
+        "provider_url": "https://www.wikidata.org/",
+        "queried_at": datetime.now(UTC).isoformat(),
     }
 
 
