@@ -12,6 +12,14 @@ const STRINGS = {
       "Privacy : nous ne stockons que ce que vous saisissez. Si vous fournissez un email, il reste interne (jamais publié). Aucun cookie de tracking, aucune analytics tierce.",
     limits:
       "Limites : krill-watch publie de l'OSINT, pas des verdicts. Avant publication, chaque contribution est recoupée avec d'autres sources publiques. Les contributions abusives ou diffamatoires sont rejetées.",
+    sensitiveTitle: "Sources sensibles",
+    sensitiveBody:
+      "Pour un signalement de lanceur d'alerte avec risque physique ou professionnel, ce formulaire web n'est pas la bonne voie. Contactez la Captain Paul Watson Foundation par",
+    sensitiveSignal: "Signal",
+    sensitiveProtonmail: "protonmail",
+    sensitiveAnd: "ou",
+    sensitiveContactPage: "leur page contact officielle",
+    sensitiveTail: ". Ne saisissez pas d'éléments d'identification personnelle ici.",
   },
   en: {
     title: "Contribute",
@@ -21,8 +29,21 @@ const STRINGS = {
       "Privacy: we only store what you enter. If you provide an email, it stays internal (never published). No tracking cookies, no third-party analytics.",
     limits:
       "Limits: krill-watch publishes OSINT, not verdicts. Before publication, every contribution is cross-checked against other public sources. Abusive or defamatory submissions are discarded.",
+    sensitiveTitle: "Sensitive sources",
+    sensitiveBody:
+      "For whistleblower reports with physical or professional risk, this web form is not the right channel. Contact the Captain Paul Watson Foundation via",
+    sensitiveSignal: "Signal",
+    sensitiveProtonmail: "ProtonMail",
+    sensitiveAnd: "or",
+    sensitiveContactPage: "their official contact page",
+    sensitiveTail: ". Do not enter identifying details in this form.",
   },
 } as const;
+
+// Foundation channels — kept generic so the link is stable even if Signal /
+// ProtonMail addresses rotate. The official contact page is the source of
+// truth for the latest secure channels.
+const SENSITIVE_LINK = "https://www.cpwf.foundation/contact";
 
 export const dynamic = "force-static";
 
@@ -72,9 +93,34 @@ export default async function ContributePage({
           passing on a sensitive tip sees the guarantees before they fill
           anything in. Same copy was previously placed below submit, where
           a journalist working on deadline could miss it entirely. */}
-      <aside className="mb-10 grid gap-3 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 text-xs text-[color:var(--color-text-muted)]">
+      <aside className="mb-6 grid gap-3 rounded-2xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-5 text-xs text-[color:var(--color-text-muted)]">
         <p>{t.privacy}</p>
         <p>{t.limits}</p>
+      </aside>
+
+      {/* Whistleblower / high-risk source escape hatch. Public OSINT submission
+          flow is unsuitable for sources facing physical or legal jeopardy —
+          point them at the Foundation's secure-comms channels before they
+          enter anything identifiable here. */}
+      <aside
+        className="mb-10 rounded-2xl border border-[color:var(--color-warn)]/35 bg-[color:var(--color-warn)]/5 p-5 text-xs text-[color:var(--color-text-muted)]"
+        aria-label={t.sensitiveTitle}
+      >
+        <p className="font-mono uppercase tracking-wider text-[color:var(--color-warn)] mb-2">
+          ⚑ {t.sensitiveTitle}
+        </p>
+        <p className="leading-relaxed">
+          {t.sensitiveBody} {t.sensitiveSignal} / {t.sensitiveProtonmail} {t.sensitiveAnd}{" "}
+          <a
+            href={SENSITIVE_LINK}
+            target="_blank"
+            rel="noopener noreferrer nofollow"
+            className="text-[color:var(--color-accent)] underline hover:no-underline"
+          >
+            {t.sensitiveContactPage}
+          </a>
+          {t.sensitiveTail}
+        </p>
       </aside>
 
       <ContributionForm locale={typed} />

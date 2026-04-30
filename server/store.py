@@ -155,7 +155,71 @@ _MIGRATIONS: list[tuple[int, str, str]] = [
     (1, "baseline schema (ais_positions, vessel_events, vessel_status, profiles_cache)", ""),
     (2, "incidents_auto table (P3-T01 — auto-detected incident pages)", ""),
     (3, "contributions table (P3-T05 — public submissions)", ""),
+    (4, "fix UTF-8 mojibake in incidents_auto.sources_json (em-dash, smart quotes)", ""),
 ]
+
+
+def _fix_mojibake_in_sources(con: duckdb.DuckDBPyConnection) -> None:
+    """Repair stored JSON that was once written through a CP1252 → UTF-8 path.
+
+    Symptom: source titles like ``"CCAMLR â€" D1 MPA decision"`` instead of
+    ``"CCAMLR — D1 MPA decision"``. Mechanism: bytes were UTF-8 (em-dash =
+    0xE2 0x80 0x94), but somewhere along the line the round-trip went
+    UTF-8 → bytes → CP1252-decode → UTF-8-encode, producing the mojibake.
+    The fix is the inverse: latin-1 → bytes → UTF-8-decode. We only apply
+    it when the result is valid UTF-8 *and* differs from the original, so
+    rows that were already clean stay untouched.
+    """
+
+    def _try_repair(value: str) -> str | None:
+        if not value:
+            return None
+        # Quick gate: at least one of the classic mojibake bigrams must
+        # appear before we even attempt re-encoding.
+        if not any(token in value for token in ("â€", "Ã", "Â")):
+            return None
+        try:
+            repaired = value.encode("cp1252").decode("utf-8")
+        except (UnicodeDecodeError, UnicodeEncodeError):
+            return None
+        return repaired if repaired != value else None
+
+    rows = con.execute(
+        "SELECT slug, sources_json FROM incidents_auto WHERE sources_json IS NOT NULL"
+    ).fetchall()
+    fixed = 0
+    for slug, sources_json in rows:
+        if not sources_json:
+            continue
+        try:
+            sources = json.loads(sources_json)
+        except json.JSONDecodeError:
+            continue
+        changed = False
+        if isinstance(sources, list):
+            for src in sources:
+                if not isinstance(src, dict):
+                    continue
+                for key in ("title", "label"):
+                    val = src.get(key)
+                    if isinstance(val, str):
+                        repaired = _try_repair(val)
+                        if repaired is not None:
+                            src[key] = repaired
+                            changed = True
+        if changed:
+            con.execute(
+                "UPDATE incidents_auto SET sources_json = ? WHERE slug = ?",
+                (json.dumps(sources, ensure_ascii=False), slug),
+            )
+            fixed += 1
+    if fixed:
+        logger.info("mojibake fix: repaired %d incident source rows", fixed)
+
+
+_MIGRATION_CALLBACKS: dict[int, Any] = {
+    4: _fix_mojibake_in_sources,
+}
 
 CURRENT_SCHEMA_VERSION = _MIGRATIONS[-1][0]
 
@@ -229,6 +293,12 @@ class Store:
                     continue
                 if sql.strip():
                     self._con.execute(sql)
+                # Hook for migrations whose work isn't expressible in DDL
+                # (e.g. data backfills). Keyed off the version so each
+                # callable runs at most once per DB.
+                callback = _MIGRATION_CALLBACKS.get(version)
+                if callback:
+                    callback(self._con)
                 self._con.execute(
                     "INSERT INTO schema_meta (version, applied_at, description) VALUES (?, ?, ?)",
                     (version, datetime.now(UTC), description),

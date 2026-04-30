@@ -8,7 +8,7 @@ import { Flag } from "@/components/Flag";
 import { LiveStatusBanner } from "@/components/LiveStatusBanner";
 import { MissionBadge } from "@/components/MissionBadge";
 import { Acronym } from "@/components/Acronym";
-import { watchUrl, fetchLivePositions, apiBaseUrl } from "@/lib/krill-watch";
+import { fetchLivePositions, apiBaseUrl } from "@/lib/krill-watch";
 import { VesselsMapClient } from "@/components/map/VesselsMapClient";
 
 const MISSION_ORDER: VesselMission[] = [
@@ -73,9 +73,7 @@ export default async function VesselsPage({
         </p>
         <p className="text-base text-[color:var(--color-text-muted)] max-w-3xl">{t.embedBody}</p>
         <a
-          href={watchUrl()}
-          target="_blank"
-          rel="noreferrer"
+          href={`/${typed}/live`}
           className="btn btn-primary mt-5"
         >
           {t.embedCta}

@@ -21,6 +21,15 @@ function confidenceTone(c: string): "good" | "warn" | "info" {
   return "info";
 }
 
+// Curated incidents in `config/incidents.json` are written in English (the
+// only canonical version). On /fr we still render them but flag the source
+// language so a French reader doesn't mistake the body for a partial
+// translation. Localised copy lives in vesselDetail.incidentSourceLangEn.
+const SOURCE_LANG_LABELS: Record<Locale, string | null> = {
+  fr: "Source · EN",
+  en: null,
+};
+
 export function IncidentList({ incidents, locale }: Props) {
   const t = getDict(locale).vesselDetail;
   if (incidents.length === 0) {
@@ -44,9 +53,19 @@ export function IncidentList({ incidents, locale }: Props) {
               <p className="text-xs font-mono uppercase tracking-wider text-[color:var(--color-text-muted)]">
                 {inc.date}
               </p>
-              <span className={`tag tag-${confidenceTone(inc.confidence)} text-[0.65rem]`}>
-                {confidenceLabel(inc.confidence, t)}
-              </span>
+              <div className="flex items-center gap-1.5">
+                {SOURCE_LANG_LABELS[locale] ? (
+                  <span
+                    className="text-[0.6rem] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded border border-[color:var(--color-border)] text-[color:var(--color-text-muted)]"
+                    title={SOURCE_LANG_LABELS[locale] ?? undefined}
+                  >
+                    {SOURCE_LANG_LABELS[locale]}
+                  </span>
+                ) : null}
+                <span className={`tag tag-${confidenceTone(inc.confidence)} text-[0.65rem]`}>
+                  {confidenceLabel(inc.confidence, t)}
+                </span>
+              </div>
             </header>
             <h3 className="font-bold mt-1 leading-snug">{inc.title}</h3>
             <p className="text-sm text-[color:var(--color-text-muted)] mt-2 leading-relaxed">

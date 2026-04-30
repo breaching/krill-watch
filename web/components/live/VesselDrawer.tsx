@@ -87,6 +87,7 @@ const STRINGS: Record<Locale, {
   close: string;
   copyLink: string;
   copied: string;
+  openDossier: string;
   loading: string;
   errorTitle: string;
   errorBody: string;
@@ -98,6 +99,7 @@ const STRINGS: Record<Locale, {
     close: "Fermer",
     copyLink: "Copier le lien",
     copied: "Lien copié ✓",
+    openDossier: "Ouvrir le dossier complet →",
     loading: "Chargement…",
     errorTitle: "Détails indisponibles",
     errorBody: "Le service OSINT est injoignable. Réessaye plus tard.",
@@ -116,6 +118,7 @@ const STRINGS: Record<Locale, {
     close: "Close",
     copyLink: "Copy link",
     copied: "Link copied ✓",
+    openDossier: "Open full dossier →",
     loading: "Loading…",
     errorTitle: "Details unavailable",
     errorBody: "The OSINT service is unreachable. Try again later.",
@@ -294,6 +297,7 @@ export function VesselDrawer({
         copied={copied}
         copyLabel={t.copyLink}
         copiedLabel={t.copied}
+        dossierLabel={t.openDossier}
         onCopy={async () => {
           if (!slug) return;
           const url = `${typeof window !== "undefined" ? window.location.origin : ""}/${locale}/live/v/${slug}`;
@@ -370,9 +374,11 @@ function Header({
 
 function Footer({
   slug,
+  locale,
   copied,
   copyLabel,
   copiedLabel,
+  dossierLabel,
   onCopy,
 }: {
   slug: string | null;
@@ -380,10 +386,19 @@ function Footer({
   copied: boolean;
   copyLabel: string;
   copiedLabel: string;
+  dossierLabel: string;
   onCopy: () => void;
 }) {
   return (
-    <div className="border-t border-[color:var(--color-border)] px-4 py-3 bg-[color:var(--color-surface)]">
+    <div className="border-t border-[color:var(--color-border)] px-4 py-3 bg-[color:var(--color-surface)] space-y-2">
+      {slug ? (
+        <a
+          href={`/${locale}/vessels/${slug}`}
+          className="block w-full text-center px-3 py-2 rounded-md text-sm font-medium border border-[color:var(--color-accent)]/40 text-[color:var(--color-accent)] hover:bg-[color:var(--color-accent)]/10 transition-colors"
+        >
+          {dossierLabel}
+        </a>
+      ) : null}
       <Button
         variant="ghost"
         size="sm"
