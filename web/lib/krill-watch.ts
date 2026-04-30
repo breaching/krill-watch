@@ -42,10 +42,6 @@ export async function fetchLiveStats(): Promise<KrillWatchStats | null> {
   }
 }
 
-export function watchUrl(): string {
-  return baseUrl() ?? "https://github.com/dubusalexispro/krill-watch";
-}
-
 export function apiBaseUrl(): string | null {
   return baseUrl();
 }

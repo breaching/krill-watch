@@ -40,6 +40,16 @@ const STRINGS = {
   },
 } as const;
 
+// Pick a default playback speed proportional to the range so a user clicking
+// ▶ on a 30-day window doesn't watch the cursor crawl. Tuned so the full
+// range plays through in ~5–10 minutes of wall-clock at the default speed.
+const DEFAULT_SPEED_BY_RANGE: Record<TimelineRange, TimelineSpeed> = {
+  "24h": 100,
+  "7d": 1000,
+  "30d": 1000,
+  "90d": 1000,
+};
+
 export function VesselHistoryMap({ slug, apiBase, locale }: Props) {
   const t = STRINGS[locale];
   const [range, setRange] = React.useState<TimelineRange>("30d");
@@ -48,7 +58,9 @@ export function VesselHistoryMap({ slug, apiBase, locale }: Props) {
   // subsequently overridden by the latest position when history lands.
   const [current, setCurrent] = React.useState<string>("");
   const [isPlaying, setPlaying] = React.useState(false);
-  const [speed, setSpeed] = React.useState<TimelineSpeed>(10);
+  const [speed, setSpeed] = React.useState<TimelineSpeed>(
+    DEFAULT_SPEED_BY_RANGE["30d"],
+  );
 
   const { history, loading, error } = useVesselHistory(apiBase, slug, range);
 
@@ -80,24 +92,22 @@ export function VesselHistoryMap({ slug, apiBase, locale }: Props) {
   );
 
   // Drive the play / pause / rewind UX so the scrubber feels like a video
-  // player. Without this, a contributor clicking ▶ saw nothing happen
-  // because `current` is anchored to the latest position (close to "now"),
-  // so the cursor was already at the right edge of the timeline.
+  // player. When restarting from the end, rewind to the FIRST position so
+  // the trail draws progressively from the moment data starts — rewinding
+  // to the start of the range buried the user in dead time when the data
+  // only covers the last day or two of a 30-day window.
   const handlePlayPause = React.useCallback(() => {
     setPlaying((playing) => {
       if (playing) return false;
-      // Starting playback: if we're already at (or past) the freshest data
-      // point, rewind to the start of the range so the trail can re-draw
-      // progressively. Otherwise resume from where the cursor sits.
       if (history && history.positions.length > 0) {
+        const firstTs = history.positions[0].ts;
         const lastTs = history.positions[history.positions.length - 1].ts;
         if (!current || current >= lastTs) {
-          const { from } = rangeBoundaries(range);
-          setCurrent(from);
+          setCurrent(firstTs);
         }
       } else {
-        const { from } = rangeBoundaries(range);
-        if (!current || current >= rangeBoundaries(range).to) {
+        const { from, to } = rangeBoundaries(range);
+        if (!current || current >= to) {
           setCurrent(from);
         }
       }

@@ -6,10 +6,19 @@ export function Nav({ locale }: { locale: Locale }) {
   const other: Locale = locale === "fr" ? "en" : "fr";
 
   const items = [
+    {
+      href: `/${locale}/live`,
+      label: locale === "fr" ? "En direct" : "Live",
+      badge: true,
+    },
     { href: `/${locale}/vessels`, label: t.nav.vessels },
     {
       href: `/${locale}/campagnes`,
       label: locale === "fr" ? "Campagnes" : "Campaigns",
+    },
+    {
+      href: `/${locale}/contribuer`,
+      label: locale === "fr" ? "Contribuer" : "Contribute",
     },
     {
       href: `/${locale}/about`,
@@ -31,8 +40,14 @@ export function Nav({ locale }: { locale: Locale }) {
             <li key={item.href}>
               <Link
                 href={item.href}
-                className="hover:text-[color:var(--color-text)] transition-colors"
+                className="hover:text-[color:var(--color-text)] transition-colors inline-flex items-center gap-1.5"
               >
+                {item.badge && (
+                  <span
+                    aria-hidden="true"
+                    className="inline-block w-1.5 h-1.5 rounded-full bg-[color:var(--color-good)] animate-pulse"
+                  />
+                )}
                 {item.label}
               </Link>
             </li>
@@ -60,8 +75,14 @@ export function Nav({ locale }: { locale: Locale }) {
           <Link
             key={item.href}
             href={item.href}
-            className="flex-shrink-0 text-xs font-mono uppercase tracking-wider px-3 py-1.5 rounded-full border border-[color:var(--color-border)] text-[color:var(--color-text-muted)] hover:border-[color:var(--color-accent)]/60 hover:text-[color:var(--color-text)] transition-colors"
+            className="flex-shrink-0 inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider px-3 py-1.5 rounded-full border border-[color:var(--color-border)] text-[color:var(--color-text-muted)] hover:border-[color:var(--color-accent)]/60 hover:text-[color:var(--color-text)] transition-colors"
           >
+            {item.badge && (
+              <span
+                aria-hidden="true"
+                className="inline-block w-1.5 h-1.5 rounded-full bg-[color:var(--color-good)] animate-pulse"
+              />
+            )}
             {item.label}
           </Link>
         ))}

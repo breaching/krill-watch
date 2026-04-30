@@ -5,6 +5,7 @@ import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { LiveTrackerMap, type LiveFleetVessel } from "@/components/map/LiveTrackerMap";
 import { FleetSidebar } from "@/components/live/FleetSidebar";
 import { VesselDrawer } from "@/components/live/VesselDrawer";
+import { LiveStatsOverlay } from "@/components/live/LiveStatsOverlay";
 import {
   LiveMobileLayout,
   LiveLayoutSwitch,
@@ -187,6 +188,7 @@ export function LivePageClient({
           show24hTracks={state.layers.tracks24h}
           locale={locale}
         />
+        <LiveStatsOverlay vessels={vessels} locale={locale} />
       </div>
 
       <VesselDrawer

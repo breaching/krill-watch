@@ -1,4 +1,4 @@
-import { fetchLiveStats, watchUrl } from "@/lib/krill-watch";
+import { fetchLiveStats } from "@/lib/krill-watch";
 import { type Locale } from "@/lib/i18n";
 import { Acronym } from "@/components/Acronym";
 import { OfflineBanner } from "@/components/OfflineBanner";
@@ -9,7 +9,7 @@ import { OfflineBanner } from "@/components/OfflineBanner";
 export async function LiveStatusBanner({ locale }: { locale: Locale }) {
   const stats = await fetchLiveStats();
   if (!stats) return <OfflineBanner locale={locale} />;
-  const url = watchUrl();
+  const url = `/${locale}/live`;
 
   const critical = stats.by_severity.CRITICAL ?? 0;
   const suspicious = stats.by_severity.SUSPICIOUS ?? 0;
@@ -49,8 +49,6 @@ export async function LiveStatusBanner({ locale }: { locale: Locale }) {
   return (
     <a
       href={url}
-      target="_blank"
-      rel="noreferrer"
       className="block card p-5 mt-10 hover:translate-y-[-2px] transition-transform border-[color:var(--color-info)]/40 bg-gradient-to-br from-[color:var(--color-info)]/5 to-transparent"
     >
       <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider">

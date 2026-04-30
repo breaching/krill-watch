@@ -27,6 +27,10 @@ export type LayerVisibility = {
 type Locale = "fr" | "en";
 
 type Strings = {
+  brandKicker: string;
+  brandTitle: string;
+  brandSubtitle: string;
+  methodologyLink: string;
   legendTitle: string;
   layersTitle: string;
   layers: Record<keyof LayerVisibility, string>;
@@ -39,6 +43,11 @@ type Strings = {
 
 const STRINGS: Record<Locale, Strings> = {
   fr: {
+    brandKicker: "EN DIRECT · krill-watch",
+    brandTitle: "Tracker AIS",
+    brandSubtitle:
+      "Flotte krill et baleinière dans les eaux antarctiques.",
+    methodologyLink: "Méthodologie & sources →",
     legendTitle: "Sévérité",
     layersTitle: "Couches",
     layers: {
@@ -70,6 +79,11 @@ const STRINGS: Record<Locale, Strings> = {
     counterAria: (f, t) => `${f} navires sur ${t}`,
   },
   en: {
+    brandKicker: "LIVE · krill-watch",
+    brandTitle: "AIS Tracker",
+    brandSubtitle:
+      "Krill and whaling fleet in Antarctic waters.",
+    methodologyLink: "Methodology & sources →",
     legendTitle: "Severity",
     layersTitle: "Layers",
     layers: {
@@ -220,6 +234,29 @@ export function FleetSidebar({
       )}
     >
       <div className="flex-1 overflow-y-auto">
+        <header className="px-4 py-4 bg-gradient-to-br from-[color:var(--color-info)]/8 to-transparent">
+          <div className="flex items-center gap-2 text-[0.65rem] font-mono uppercase tracking-wider">
+            <span
+              aria-hidden="true"
+              className="inline-block w-1.5 h-1.5 rounded-full bg-[color:var(--color-good)] animate-pulse"
+            />
+            <span className="text-[color:var(--color-good)]">
+              {t.brandKicker}
+            </span>
+          </div>
+          <h1 className="mt-1 text-base font-bold tracking-tight text-[color:var(--color-text)]">
+            {t.brandTitle}
+          </h1>
+          <p className="mt-1 text-xs text-[color:var(--color-text-muted)] leading-snug">
+            {t.brandSubtitle}
+          </p>
+          <a
+            href={`/${locale}/about#methodology`}
+            className="mt-2 inline-block text-[0.65rem] font-mono uppercase tracking-wider text-[color:var(--color-accent)] hover:underline"
+          >
+            {t.methodologyLink}
+          </a>
+        </header>
         <Section
           title={t.legendTitle}
           open={legendOpen}

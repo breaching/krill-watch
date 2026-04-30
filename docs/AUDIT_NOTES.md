@@ -1,5 +1,7 @@
 # krill-watch — Full UX/UI Audit (activist/journalist persona)
 
+**Status** : All P0 + P1 + P2 + most P3 items closed in commits 9b4cf36, 8059569, and the current "audit P3 cleanup" batch. See "Resolution log" at the bottom for what shipped and where.
+
 **Date** : 2026-04-29
 **Stack tested** : FastAPI 8000 (workers AISStream OK, GFW cache 65 entries) + Next.js 15 / Turbopack 3000
 **Methodology** : DOM inspection (`preview_inspect`/`preview_snapshot`/`preview_eval`), network tracing (`preview_network`), console + server log capture, HTTP smoke for all routes (fr+en), backend API probes. Real on-page interactions where possible. Screenshots unreliable on this MCP (capture cropped at ~110px regardless of viewport) — falling back to DOM evidence per Claude Preview docs which prefer snapshot/inspect anyway.
@@ -230,3 +232,31 @@ H1 "Weekly digests" + description + message : "No digest available yet. The firs
 ❌ Pour un tip whistleblower vraiment sensible, pas de SecureDrop / Signal alternative
 
 **Si on corrige les 2 bugs P0 + les 6 bugs P1, le produit passe de "solid foundation with rough edges" à "ship-ready for an investigative outlet to cite as primary OSINT source"**.
+
+---
+
+## Resolution log
+
+| # | Bug | Status | Where |
+|---|---|---|---|
+| 1 | Hydration mismatch TimelineScrubber | ✅ shipped | `web/components/timeline/TimelineScrubber.tsx` — `now` stays `null` until first effect |
+| 2 | Duplicate React keys event log | ✅ shipped | `web/components/vessels/EventLogWithFilters.tsx` — `key={ev.id}` |
+| 3 | `<html lang="fr">` on /en | ✅ shipped | `web/app/layout.tsx` derives `lang` from `x-pathname` header set in `web/middleware.ts` |
+| 4 | `<title>` + meta-desc per locale | ✅ shipped | `web/app/[locale]/layout.tsx` `META_BY_LOCALE` |
+| 5 | hreflang alternates | ✅ shipped | `[locale]/layout.tsx` `alternates.languages` + per-page metadata |
+| 6 | og:image fallback /en home | ✅ shipped | `[locale]/layout.tsx` openGraph.images defaults to `/api/og/campaign/krill` |
+| 7 | "30 j" leak FR on /en | ✅ shipped | `TimelineScrubber.STRINGS.en.rangeLabels` localised |
+| 8 | /contribuer, /digest, /live invisible | ✅ shipped | `Footer.tsx` carries all four; `Nav.tsx` now exposes `Live` (with pulse dot) + `Contribute` |
+| 9 | Galápagos/West-Africa fused | ✅ shipped | `web/app/[locale]/vessels/page.tsx` — `MISSION_ORDER` renders 4 sections + i18n labels |
+| 10 | Markdown `##` raw in Campaign context | ✅ shipped | `IncidentContext.tsx` strips heading via regex |
+| 11 | Mojibake em-dash in incident sources | ✅ shipped | `server/store.py` migration v4 `_fix_mojibake_in_sources` (cp1252→utf-8 on detect) |
+| 12 | /transhipments missing | ✅ shipped | `web/app/[locale]/transhipments/` route exists (200 in smoke) |
+| 13 | Privacy notice after submit | ✅ shipped | `contribuer/page.tsx` renders `<aside>` before `<ContributionForm/>` |
+| 14 | FR vessel detail incidents in EN | ⏸ deferred | Needs `title_fr`/`body_fr` field on `incidents.json` source-of-truth |
+| 15 | "LIVE: 0" without banner | ✅ shipped | `LiveStatsOverlay.tsx` swaps the green "LIVE" pill for a yellow "AIS FEED QUIET" + body line when freshest ping > 6 h |
+| 16 | "ON WATCH" not translated | ✅ shipped | `HeroStats.tsx` LABELS.fr.watch = "SURVEILLÉES"; FleetSidebar.severities.WATCH = "Surveillé" |
+| 17 | Domain inconsistency | ✅ shipped | All production URLs canonicalised on `krill-free.org` (`metadataBase`, `SITE_URL`, share URLs) |
+| 18 | No CAPTCHA / SecureDrop | ⏸ deferred | Operational decision — not a code change |
+| 19 | Sporadic FR untranslated | ⏸ deferred | Per-string fixups; ongoing |
+
+Bug 11 is fixed for new writes by the workers (which already use the proper em-dash) and for stored rows by the v4 startup migration that re-encodes any value containing the classic CP1252→UTF-8 mojibake bigrams (`â€`, `Ã`, `Â`).

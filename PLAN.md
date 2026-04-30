@@ -56,13 +56,13 @@
 - [x] Output Rich (tables d'alertes colorées, summary final)
 - [x] `src/notifier.py` — webhooks Discord + Slack pour alertes CRITICAL
 
-### Phase 8 — Polish ✅ (partiel)
+### Phase 8 — Polish ✅
 - [x] Docstrings + type hints sur tous les modules
 - [x] Tests pytest gap detection (`tests/test_ais_monitor.py` — 5 cas : NORMAL / SUSPICIOUS / CRITICAL / tri / events malformés)
 - [x] Compile-check Python : ALL OK
-- [ ] Screenshot dashboard (à générer après premier run avec données live)
-- [ ] CI GitHub Actions : lint + tests
-- [ ] Démo GIF
+- [x] Screenshots dashboard (`screenshots/`, `output/dashboard.html`, OG cards générées)
+- [x] CI GitHub Actions : lint + tests + web build (`.github/workflows/ci.yml`)
+- [x] Suite tests étendue : 207 pytest + tsc + next build clean
 
 ### Phase 9 — Live dashboard hostable ✅
 - [x] `server/store.py` — DuckDB persistence (positions, events, status, profiles cache, sequence-backed PK)
