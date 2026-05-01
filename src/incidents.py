@@ -39,6 +39,8 @@ class Incident(BaseModel):
     incident_type: IncidentType
     title: str
     summary: str
+    title_fr: str | None = None
+    summary_fr: str | None = None
     source_urls: list[str] = Field(default_factory=list)
     confidence: Confidence
     tags: list[str] = Field(default_factory=list)

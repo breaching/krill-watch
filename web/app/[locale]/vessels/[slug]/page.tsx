@@ -3,7 +3,12 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { isLocale, getDict, type Locale } from "@/lib/i18n";
 import { Flag } from "@/components/Flag";
-import { fetchVesselDetail, apiBaseUrl } from "@/lib/krill-watch";
+import {
+  fetchVesselDetail,
+  fetchVesselOperatorBackground,
+  fetchVesselSanctions,
+  apiBaseUrl,
+} from "@/lib/krill-watch";
 import { EventLogWithFilters } from "@/components/vessels/EventLogWithFilters";
 import { IncidentList } from "@/components/vessels/IncidentList";
 import { OperatorBackgroundSection } from "@/components/vessels/OperatorBackgroundSection";
@@ -95,8 +100,15 @@ export default async function VesselDetailPage({
   // Try static data first
   const staticVessel = VESSELS.find((v) => slugify(v.name) === slug);
 
-  // Try live OSINT API
-  const live = await fetchVesselDetail(slug);
+  // Three OSINT calls fired in parallel — each takes 100-300 ms upstream
+  // and they're independent, so the cumulative wait drops from ~600 ms
+  // to max(individual). The section components accept the pre-fetched
+  // response via `prefetched` and skip their internal fetch.
+  const [live, operatorBackground, sanctions] = await Promise.all([
+    fetchVesselDetail(slug),
+    fetchVesselOperatorBackground(slug),
+    fetchVesselSanctions(slug),
+  ]);
 
   if (!staticVessel && !live) notFound();
 
@@ -139,7 +151,7 @@ export default async function VesselDetailPage({
           <div className="flex flex-wrap gap-4 mt-3 text-sm font-mono">
             {imo && <span className="text-[color:var(--color-text-muted)]">IMO {imo}</span>}
             {mmsi && <span className="text-[color:var(--color-text-muted)]">MMSI {mmsi}</span>}
-            {flag && <span>{flag === "CPWF" ? "Flag: CPWF" : `Flag: ${flag}`}</span>}
+            {flag && <span>{`${tv.flagLabel}: ${flag === "CPWF" ? "CPWF" : flag}`}</span>}
           </div>
         </div>
 
@@ -265,9 +277,17 @@ export default async function VesselDetailPage({
         </section>
       )}
 
-      <OperatorBackgroundSection slug={slug} locale={typed} />
+      <OperatorBackgroundSection
+        slug={slug}
+        locale={typed}
+        prefetched={operatorBackground}
+      />
 
-      <SanctionsSection slug={slug} locale={typed} />
+      <SanctionsSection
+        slug={slug}
+        locale={typed}
+        prefetched={sanctions}
+      />
 
       <div className="mt-12 flex justify-end">
         <SupportCTA variant="minimal" locale={typed} />

@@ -252,11 +252,11 @@ H1 "Weekly digests" + description + message : "No digest available yet. The firs
 | 11 | Mojibake em-dash in incident sources | ✅ shipped | `server/store.py` migration v4 `_fix_mojibake_in_sources` (cp1252→utf-8 on detect) |
 | 12 | /transhipments missing | ✅ shipped | `web/app/[locale]/transhipments/` route exists (200 in smoke) |
 | 13 | Privacy notice after submit | ✅ shipped | `contribuer/page.tsx` renders `<aside>` before `<ContributionForm/>` |
-| 14 | FR vessel detail incidents in EN | ⏸ deferred | Needs `title_fr`/`body_fr` field on `incidents.json` source-of-truth |
+| 14 | FR vessel detail incidents in EN | ✅ shipped (2026-05-01) | `Incident` model gained optional `title_fr`/`summary_fr` (Pydantic + TS); `config/incidents.json` carries FR copy for all 4 curated entries; `IncidentList` prefers locale variant and drops the `Source · EN` fallback badge when a translation is present |
 | 15 | "LIVE: 0" without banner | ✅ shipped | `LiveStatsOverlay.tsx` swaps the green "LIVE" pill for a yellow "AIS FEED QUIET" + body line when freshest ping > 6 h |
 | 16 | "ON WATCH" not translated | ✅ shipped | `HeroStats.tsx` LABELS.fr.watch = "SURVEILLÉES"; FleetSidebar.severities.WATCH = "Surveillé" |
 | 17 | Domain inconsistency | ✅ shipped | All production URLs canonicalised on `krill-free.org` (`metadataBase`, `SITE_URL`, share URLs) |
 | 18 | No CAPTCHA / SecureDrop | ⏸ deferred | Operational decision — not a code change |
-| 19 | Sporadic FR untranslated | ⏸ deferred | Per-string fixups; ongoing |
+| 19 | Sporadic FR untranslated | ⚙️ partial (2026-05-01) | "Flag:" → "Pavillon:" via new `vesselDetail.flagLabel` i18n key; remaining untranslated proper nouns ("Global Fishing Watch", "Marine Regions", etc.) are intentional brand names |
 
 Bug 11 is fixed for new writes by the workers (which already use the proper em-dash) and for stored rows by the v4 startup migration that re-encodes any value containing the classic CP1252→UTF-8 mojibake bigrams (`â€`, `Ã`, `Â`).
