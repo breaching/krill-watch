@@ -33,9 +33,12 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse, StreamingResponse
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+from slowapi.util import get_remote_address
 
 try:  # python-dotenv is optional in production but very nice in dev.
     from dotenv import load_dotenv
@@ -44,11 +47,13 @@ except ImportError:
     pass
 
 from src.ccamlr_scraper import CcamlrClosureFile, load_closures
+from src.firms_client import FirmsClient
+from src.firms_client import default_client as default_firms_client
 from src.gfw_client import GFWClient
 from src.gfw_client import cache_status as gfw_cache_status
 from src.incidents import IncidentTimeline, load_incidents
-from src.sanctions_client import OpenSanctionsClient, default_client as default_sanctions_client
-from src.wiki_client import WikiClient, default_client as default_wiki_client
+from src.sanctions_client import OpenSanctionsClient
+from src.sanctions_client import default_client as default_sanctions_client
 from src.transhipment_detector import (
     TIER_CRITICAL,
     TIER_FLAGGED,
@@ -59,17 +64,102 @@ from src.transhipment_detector import (
     summarise as transhipment_summarise,
 )
 from src.vessel_db import Fleet, load_fleet
+from src.wiki_client import WikiClient
+from src.wiki_client import default_client as default_wiki_client
 
 from .bus import EventBus
 from .store import Store
-from .workers import run_aisstream_worker, run_gfw_refresher, seed_profiles_from_disk
+from .workers import (
+    run_ais_watchdog,
+    run_aisstream_worker,
+    run_firms_alerter,
+    run_gfw_refresher,
+    seed_profiles_from_disk,
+)
 from .zones import ZoneIndex
 
 logger = logging.getLogger(__name__)
+
+# ---------- Logging setup ------------------------------------------------
+#
+# We want two regimes:
+#
+# * **Dev**: human-readable colour console, easy to grep, easy to read
+#   while iterating in Git Bash. The default ``logging.basicConfig`` is
+#   actually fine for this — structlog renders colourful key=value pairs
+#   if `colorama`/`rich` aren't strict requirements.
+# * **Prod**: JSON Lines, one event per line, with timestamp, level,
+#   logger name, request_id (when applicable). This is the format fly.io
+#   captures, Sentry can ingest as breadcrumbs, and any external tail-like
+#   pipeline (Vector, Loki, etc.) can parse without a regex.
+#
+# structlog wraps stdlib logging — `logging.getLogger()` calls anywhere in
+# the codebase (the 87 we already have) keep working but get formatted
+# through structlog's pipeline.
+import structlog
+
+_LOG_FORMAT = os.getenv("LOG_FORMAT", "json" if os.getenv("KRILL_ENV") == "production" or os.getenv("FLY_APP_NAME") else "console")
 logging.basicConfig(
     level=os.getenv("LOG_LEVEL", "INFO"),
-    format="%(asctime)s %(levelname)s %(name)s %(message)s",
+    # Empty format — structlog's ProcessorFormatter renders the line.
+    format="%(message)s",
 )
+_structlog_processors: list[Any] = [
+    structlog.contextvars.merge_contextvars,
+    structlog.processors.add_log_level,
+    structlog.processors.TimeStamper(fmt="iso", utc=True),
+    structlog.processors.StackInfoRenderer(),
+    structlog.processors.format_exc_info,
+    # Final renderer chosen by env.
+    (
+        structlog.processors.JSONRenderer()
+        if _LOG_FORMAT == "json"
+        else structlog.dev.ConsoleRenderer(colors=False)
+    ),
+]
+structlog.configure(
+    processors=_structlog_processors,
+    wrapper_class=structlog.make_filtering_bound_logger(
+        logging.getLevelName(os.getenv("LOG_LEVEL", "INFO"))
+    ),
+    context_class=dict,
+    logger_factory=structlog.PrintLoggerFactory(),
+    cache_logger_on_first_use=True,
+)
+
+# ---------- Error tracking (Sentry) -------------------------------------
+#
+# Initialised eagerly at import time, before FastAPI builds its app, so
+# even startup-time exceptions get captured. DSN comes from env; when
+# absent we no-op silently — local dev should not require a Sentry
+# account to run the API. When set, we capture exceptions at full rate
+# and send a tiny fraction (10%) of traces; that's a reasonable
+# observability spend on a fly.io shared-cpu machine.
+_sentry_dsn = os.getenv("SENTRY_DSN", "").strip()
+if _sentry_dsn:
+    import sentry_sdk
+    from sentry_sdk.integrations.asyncio import AsyncioIntegration
+    from sentry_sdk.integrations.fastapi import FastApiIntegration
+    from sentry_sdk.integrations.starlette import StarletteIntegration
+
+    sentry_sdk.init(
+        dsn=_sentry_dsn,
+        environment=os.getenv("SENTRY_ENVIRONMENT", "production"),
+        release=os.getenv("KRILL_WATCH_GIT_SHA", "0.2.0"),
+        traces_sample_rate=float(os.getenv("SENTRY_TRACES_SAMPLE_RATE", "0.1")),
+        # Don't include the request body — contributions can carry PII the
+        # privacy policy promised never reaches a third-party processor.
+        send_default_pii=False,
+        max_breadcrumbs=50,
+        integrations=[
+            FastApiIntegration(transaction_style="endpoint"),
+            StarletteIntegration(transaction_style="endpoint"),
+            AsyncioIntegration(),
+        ],
+    )
+    logger.info("sentry: configured (env=%s)", os.getenv("SENTRY_ENVIRONMENT", "production"))
+else:
+    logger.info("sentry: disabled (no SENTRY_DSN)")
 
 ROOT = Path(__file__).resolve().parent.parent
 ZONES_PATH = ROOT / "config" / "ccamlr_areas.geojson"
@@ -78,19 +168,63 @@ INCIDENTS_PATH = ROOT / "config" / "incidents.json"
 CLOSURES_PATH = ROOT / "config" / "ccamlr_closures.json"
 
 
+def _read_backup_status(db_path: Path) -> dict[str, Any] | None:
+    """Read the backup status sentinel written by ``scripts/backup_duckdb.py``.
+
+    Returns ``None`` when no backup ever ran (sentinel absent) or the file
+    is corrupt. Adds a derived ``age_seconds`` so the frontend can render
+    "backup ran X hours ago" without re-parsing the timestamp.
+    """
+    sentinel = db_path.parent / ".backup_status.json"
+    if not sentinel.exists():
+        return None
+    try:
+        with sentinel.open("r", encoding="utf-8") as fh:
+            payload = json.load(fh)
+    except (OSError, json.JSONDecodeError):
+        return None
+    last_str = payload.get("last_backup_at")
+    if isinstance(last_str, str):
+        try:
+            last = datetime.fromisoformat(last_str)
+            payload["age_seconds"] = (datetime.now(UTC) - last).total_seconds()
+        except ValueError:
+            payload["age_seconds"] = None
+    return payload
+
+
 def _slug(name: str) -> str:
     return name.lower().replace(" ", "_")
 
 
 def _vessel_summary(vessel, status: dict[str, Any] | None) -> dict[str, Any]:
-    """Merge static identity with the live status row from the store."""
-    last_pos = None
+    """Merge static identity with the live status row from the store.
+
+    When no live AIS position is available but the vessel declares a
+    ``home_port`` in the static config, we surface that port as a fallback
+    ``last_position`` and tag the row with ``position_source="home_port"``.
+    The frontend renders home-port markers in a distinct (grey) style so
+    journalists never confuse them with a live ping.
+    """
+    last_pos: dict[str, Any] | None = None
+    position_source: str | None = None
     if status and status.get("last_lat") is not None:
         last_pos = {
             "lat": status["last_lat"],
             "lon": status["last_lon"],
             "ts": status.get("last_ts"),
         }
+        position_source = "ais"
+    elif vessel.home_port is not None:
+        last_pos = {
+            "lat": vessel.home_port.lat,
+            "lon": vessel.home_port.lon,
+            "ts": None,
+            "port_name": vessel.home_port.name,
+            "port_country": vessel.home_port.country,
+            "port_note": vessel.home_port.note,
+        }
+        position_source = "home_port"
     return {
         "slug": _slug(vessel.name),
         "name": vessel.name,
@@ -108,12 +242,63 @@ def _vessel_summary(vessel, status: dict[str, Any] | None) -> dict[str, Any]:
         "last_position": last_pos,
         "last_seen": (status or {}).get("last_ts"),
         "updated_at": (status or {}).get("updated_at"),
+        "position_source": position_source,
     }
+
+
+def _validate_environment() -> None:
+    """Surface missing or misconfigured env vars at startup.
+
+    The goal is to *fail loudly* in production for the few values that
+    silently disable a feature when absent. We split into two tiers:
+
+    * **Required** — refuses to start when missing. The server can run in
+      a usable state without these (we don't list any, currently), but
+      the deployment is broken in a way the operator likely didn't intend.
+    * **Recommended** — logs a WARNING. Skipping these degrades a feature
+      (e.g. no AISSTREAM_API_KEY → live AIS feed silent), but the API and
+      static dashboard still work.
+
+    In production (``KRILL_ENV=production`` or fly.io's ``FLY_APP_NAME``
+    set), missing recommended values escalate to ERRORs. They never abort
+    startup though — fly.io would treat a hard exit as a deploy failure
+    and roll back.
+    """
+    required: list[tuple[str, str]] = []
+    recommended: list[tuple[str, str]] = [
+        ("AISSTREAM_API_KEY", "live AIS feed will be silent (no real-time positions)"),
+        ("GFW_API_KEY", "Global Fishing Watch profiles will be cache-only"),
+        ("FIRMS_MAP_KEY", "NASA FIRMS hot-spot layer will always return []"),
+        ("KRILL_REVALIDATE_SECRET", "incident webhooks won't refresh /incident/<slug> ISR pages"),
+        ("KRILL_INTERNAL_SECRET", "internal /api/internal/* endpoints will be unreachable"),
+        ("SENTRY_DSN", "errors won't be captured to Sentry (stdout only)"),
+    ]
+    in_prod = bool(
+        os.getenv("KRILL_ENV") == "production"
+        or os.getenv("FLY_APP_NAME")
+    )
+
+    missing_required = [(k, why) for (k, why) in required if not os.getenv(k)]
+    missing_recommended = [(k, why) for (k, why) in recommended if not os.getenv(k)]
+
+    if missing_required:
+        for k, why in missing_required:
+            logger.error("env: %s missing — %s", k, why)
+        raise RuntimeError(
+            f"Refusing to start: required env vars missing: "
+            f"{', '.join(k for k, _ in missing_required)}"
+        )
+
+    if missing_recommended:
+        level = logger.error if in_prod else logger.warning
+        for k, why in missing_recommended:
+            level("env: %s missing — %s", k, why)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Spin up background workers; tear down on shutdown."""
+    _validate_environment()
     fleet: Fleet = load_fleet(FLEET_PATH)
     db_path = os.getenv("KRILL_DB_PATH")
     store = Store(db_path) if db_path else Store()
@@ -136,6 +321,10 @@ async def lifespan(app: FastAPI):
     # Cache lives in data/cache/wiki/, TTL 7 days because operator
     # metadata changes on a quarterly cadence at most.
     app.state.wiki_client = default_wiki_client()
+    # NASA FIRMS thermal anomaly client. Cache lives in data/cache/firms/,
+    # TTL 30 min — well below the satellite revisit cadence so a fresh
+    # pass shows up quickly without hammering the upstream API.
+    app.state.firms_client = default_firms_client()
 
     seeded = seed_profiles_from_disk(fleet=fleet, store=store)
     if seeded:
@@ -151,6 +340,14 @@ async def lifespan(app: FastAPI):
         tasks.append(asyncio.create_task(
             run_gfw_refresher(fleet=fleet, store=store),
             name="gfw-refresher",
+        ))
+        tasks.append(asyncio.create_task(
+            run_ais_watchdog(store=store),
+            name="ais-watchdog",
+        ))
+        tasks.append(asyncio.create_task(
+            run_firms_alerter(store=store),
+            name="firms-alerter",
         ))
     else:
         logger.info("DISABLE_WORKERS=1 — running API only")
@@ -175,10 +372,73 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+# ---------- Rate limiting -------------------------------------------------
+#
+# Public endpoints are unauthenticated and call out to upstreams that have
+# their own quotas (NASA FIRMS = 5k/10min, Wikidata, OpenSanctions). Without
+# a per-IP cap a Reddit hug-of-death would (a) burn the FIRMS quota for
+# everyone, (b) hammer the OSINT box, (c) blow up fly.io egress. Limits are
+# applied per-route below via the ``@limiter.limit`` decorator. Defaults
+# are deliberately generous for read endpoints, tight for the contribute
+# POST (spam vector). Raise via ``KRILL_RATE_LIMIT_*`` envs in prod if a
+# legitimate partner needs a bigger budget.
+#
+# Storage: in-memory by default (single fly machine). When we scale to
+# multiple machines, switch to Redis via ``RATELIMIT_STORAGE_URI``.
+limiter = Limiter(
+    key_func=get_remote_address,
+    default_limits=[],  # no global default — explicit per-route
+    storage_uri=os.getenv("RATELIMIT_STORAGE_URI", "memory://"),
+    headers_enabled=True,
+)
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
+
+# ---------- Request ID + structlog binding ------------------------------
+#
+# Every request gets a short random ID injected into structlog's
+# context-locals. Subsequent ``logger.info(..., request_id=...)`` calls
+# inherit it automatically — operators can then correlate a Sentry event
+# back to the exact log lines that preceded it.
+#
+# We honour ``X-Request-ID`` from upstream proxies (fly.io edge) so a
+# request flowing through multiple services keeps the same ID.
+import secrets as _secrets
+
+
+@app.middleware("http")
+async def _bind_request_context(request: Request, call_next):
+    rid = request.headers.get("x-request-id") or _secrets.token_hex(8)
+    structlog.contextvars.bind_contextvars(
+        request_id=rid,
+        method=request.method,
+        path=request.url.path,
+    )
+    try:
+        response = await call_next(request)
+        response.headers["X-Request-ID"] = rid
+        return response
+    finally:
+        structlog.contextvars.clear_contextvars()
+
+
+# ---------- CORS ----------------------------------------------------------
+#
+# Allowed origins come from ``KRILL_CORS_ORIGINS`` (comma-separated). In
+# production this MUST be set to the canonical site URL(s). The fallback
+# wildcard is only used in dev / when the env is absent — fine for an
+# unauthenticated read API but we want the production fly.io machine to
+# refuse calls from anywhere other than krill-free.org.
+_cors_raw = os.getenv("KRILL_CORS_ORIGINS", "").strip()
+if _cors_raw:
+    _cors_origins = [o.strip() for o in _cors_raw.split(",") if o.strip()]
+else:
+    _cors_origins = ["*"]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["GET"],
+    allow_origins=_cors_origins,
+    allow_methods=["GET", "POST"],
     allow_headers=["*"],
 )
 
@@ -217,6 +477,7 @@ async def health() -> dict[str, Any]:
             ),
             "cache": gfw_cache_status(),
         },
+        "backup": _read_backup_status(store.db_path),
         "workers_disabled": os.getenv("DISABLE_WORKERS") == "1",
     }
 
@@ -350,7 +611,10 @@ def _resolve_track_window(
 
 
 @app.get("/api/vessels/{slug}/sanctions")
-async def get_vessel_sanctions(slug: str) -> dict[str, Any]:
+@limiter.limit(os.getenv("KRILL_RATE_LIMIT_SANCTIONS", "60/5minutes"))
+async def get_vessel_sanctions(
+    request: Request, response: Response, slug: str
+) -> dict[str, Any]:
     """OpenSanctions matches for one vessel — IMO + name + flag query.
 
     Backed by ``src.sanctions_client.OpenSanctionsClient`` which caches each
@@ -399,7 +663,10 @@ async def get_vessel_sanctions(slug: str) -> dict[str, Any]:
 
 
 @app.get("/api/vessels/{slug}/operator-background")
-async def get_vessel_operator_background(slug: str) -> dict[str, Any]:
+@limiter.limit(os.getenv("KRILL_RATE_LIMIT_OPERATOR_BG", "60/5minutes"))
+async def get_vessel_operator_background(
+    request: Request, response: Response, slug: str
+) -> dict[str, Any]:
     """Operator background sourced from Wikidata + Wikipedia REST.
 
     Returns a uniform payload (always 200) with structured metadata
@@ -652,6 +919,49 @@ async def positions_in_zone(
     }
 
 
+@app.get("/api/firms/recent")
+@limiter.limit(os.getenv("KRILL_RATE_LIMIT_FIRMS", "30/5minutes"))
+async def firms_recent(
+    request: Request,
+    response: Response,
+    days: int = Query(5, ge=1, le=5, description="Rolling window length, days (1..5)"),
+    offshore_only: bool = Query(
+        True,
+        description="Filter to FIRMS detection_type=3 (offshore — candidate fishing vessels)",
+    ),
+    bbox: str | None = Query(
+        None,
+        description="Override bbox 'west,south,east,north' (default keeps the CCAMLR-48 zone south of -54°S)",
+    ),
+) -> dict[str, Any]:
+    """NASA FIRMS thermal hot-spots in the krill operating area.
+
+    Surfaces VIIRS-NRT detections that are *not* visible in the AIS feed —
+    e.g. fishing vessels operating with their work-deck lights at night
+    inside CCAMLR-48 while broadcasting no AIS. The frontend renders them
+    as pulsing dots colour-graded by age (newer = brighter).
+
+    Returns a stable shape even when ``FIRMS_MAP_KEY`` is unset or the
+    upstream is down: ``{ "configured": false, "count": 0, "detections": [] }``.
+    The frontend treats every degraded mode the same.
+    """
+    client: FirmsClient = app.state.firms_client
+    detections = await client.fetch_async(
+        bbox=bbox or os.getenv("FIRMS_BBOX", "-70,-78,-20,-54"),
+        day_range=int(days),
+        offshore_only=bool(offshore_only),
+    )
+    return {
+        "configured": client.configured,
+        "generated_at": datetime.now(UTC).isoformat(),
+        "source": os.getenv("FIRMS_SOURCE", "VIIRS_NOAA20_NRT"),
+        "day_range": int(days),
+        "offshore_only": bool(offshore_only),
+        "count": len(detections),
+        "detections": [d.to_dict() for d in detections],
+    }
+
+
 @app.post("/api/_dev/test-alert")
 async def dev_test_alert(
     vessel: str = Query(..., description="Vessel slug (e.g. antarctic_endurance)"),
@@ -884,7 +1194,10 @@ async def get_digest(isoweek: str) -> dict[str, Any]:
 
 
 @app.post("/api/contributions")
-async def submit_public_contribution(request: Request) -> dict[str, Any]:
+@limiter.limit(os.getenv("KRILL_RATE_LIMIT_CONTRIBUTE", "5/hour"))
+async def submit_public_contribution(
+    request: Request, response: Response
+) -> dict[str, Any]:
     """Public form submission. multipart/form-data with optional photo."""
     from .services.contributions_store import (
         ContributionError,

@@ -39,6 +39,48 @@ def test_health(client: TestClient) -> None:
     assert "cache_only_mode" in cache
     assert "ceiling_seconds" in cache
     assert "ais_stream" in body
+    # Backup block is always present; ``None`` when no snapshot has run yet.
+    assert "backup" in body
+    assert body["backup"] is None or "last_backup_at" in body["backup"]
+
+
+def test_health_surfaces_backup_status_when_present(
+    client: TestClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """If `scripts/backup_duckdb.py` left a sentinel, /api/health surfaces it."""
+    import json
+    from datetime import UTC, datetime, timedelta
+
+    from server.app import app
+
+    store = app.state.store
+    sentinel = store.db_path.parent / ".backup_status.json"
+    ts = datetime.now(UTC) - timedelta(hours=2)
+    sentinel.write_text(
+        json.dumps(
+            {
+                "last_backup_at": ts.isoformat(),
+                "bucket": "krill-backups",
+                "key": "krill-watch/duckdb/2026-05-01_020000.tar.gz",
+                "size_bytes": 1234567,
+                "snapshots_kept": 14,
+                "snapshots_pruned": 1,
+            }
+        ),
+        encoding="utf-8",
+    )
+    try:
+        r = client.get("/api/health")
+        assert r.status_code == 200
+        backup = r.json()["backup"]
+        assert backup is not None
+        assert backup["bucket"] == "krill-backups"
+        assert backup["snapshots_kept"] == 14
+        # `age_seconds` is derived server-side; ~2h with some test slack.
+        assert backup["age_seconds"] is not None
+        assert 7100 <= backup["age_seconds"] <= 7400
+    finally:
+        sentinel.unlink(missing_ok=True)
 
 
 def test_zones_returns_geojson(client: TestClient) -> None:

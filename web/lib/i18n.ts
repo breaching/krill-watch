@@ -76,6 +76,7 @@ export type Dict = {
     incidentConfidenceLow: string;
     incidentSourcesLabel: string;
     windowLabel: string;
+    flagLabel: string;
     eventFilter: {
       all: string;
       zoneEntered: string;
@@ -108,6 +109,7 @@ export type Dict = {
   };
   footer: {
     tagline: string;
+    disclaimer: string;
     sources: string;
     project: string;
     about: string;
@@ -148,7 +150,7 @@ const FR: Dict = {
     vessels: "Navires",
   },
   home: {
-    badge: "OSINT maritime — quatre campagnes CPWF suivies en continu",
+    badge: "OSINT maritime — quatre campagnes suivies en continu",
     title: "Collecte de preuves",
     titleAccent: "sur les flottes industrielles qui opèrent en zones protégées.",
     heroLead:
@@ -166,7 +168,7 @@ const FR: Dict = {
     alertsViewAll: "Voir toute la flotte →",
     missionsHeading: "Quatre campagnes suivies",
     missionsLead:
-      "Le même pipeline OSINT alimente les quatre campagnes prioritaires de la Captain Paul Watson Foundation.",
+      "Le même pipeline OSINT couvre quatre fronts où des flottes industrielles opèrent en lisière, ou à l'intérieur, d'aires protégées — krill antarctique, chasse à la baleine, Galápagos, Afrique de l'Ouest.",
     missionsCount: "{count} navires",
     missionsLink: "Voir la flotte →",
     missions: {
@@ -217,7 +219,7 @@ const FR: Dict = {
   },
   vessels: {
     title: "Navires suivis",
-    lead: "Chaque navire industriel suivi par krill-watch dans le cadre des campagnes CPWF. Le statut, les zones et les positions live sont fournis par le service OSINT companion.",
+    lead: "Chaque navire industriel suivi par krill-watch sur les quatre campagnes du projet. Le statut, les zones et les positions live sont fournis par le service OSINT companion.",
     embedTitle: "Tracker live",
     embedBody:
       "La carte interactive ci-dessus est alimentée par krill-watch. Cliquez sur un navire pour son suivi détaillé, son journal d'événements et ses signalements de zone.",
@@ -241,6 +243,7 @@ const FR: Dict = {
     incidentConfidenceLow: "Confiance faible",
     incidentSourcesLabel: "Sources",
     windowLabel: "Fenêtre",
+    flagLabel: "Pavillon",
     eventFilter: {
       all: "Tous",
       zoneEntered: "Entrée zone",
@@ -256,7 +259,7 @@ const FR: Dict = {
       "Pourquoi krill-watch existe, ce qui se joue derrière les campagnes que nous suivons, comment l'outil collecte ses preuves, et où sont ses limites.",
     whyHeading: "Pourquoi cet outil",
     whyBody:
-      "krill-watch est l'outil OSINT de la Captain Paul Watson Foundation. Il rend visibles les flottes industrielles qui opèrent dans des aires marines protégées, des sanctuaires baleiniers ou les zones économiques exclusives d'États qui n'ont pas les moyens de les surveiller. Le rôle de l'outil n'est pas de juger, c'est de documenter — et de mettre les éléments à disposition des enquêteurs, journalistes et régulateurs qui pourront agir.",
+      "krill-watch est un projet indépendant qui rend visibles les flottes industrielles opérant dans des aires marines protégées, des sanctuaires baleiniers ou les zones économiques exclusives d'États qui n'ont pas les moyens de les surveiller. L'outil s'inspire du travail de terrain de la Captain Paul Watson Foundation et a vocation à le soutenir, sans en faire officiellement partie. Son rôle n'est pas de juger, c'est de documenter — et de mettre les éléments à disposition des enquêteurs, journalistes et régulateurs qui pourront agir.",
     stakesHeading: "Ce qui est en jeu",
     stakesLead:
       "Quatre campagnes, quatre écosystèmes, quatre cadres réglementaires. Un même outil de collecte.",
@@ -292,7 +295,9 @@ const FR: Dict = {
   },
   footer: {
     tagline:
-      "Outil OSINT open-source pour le suivi des flottes industrielles dans les zones protégées, par mission CPWF.",
+      "Outil OSINT open-source, indépendant, pour le suivi des flottes industrielles dans les zones marines protégées.",
+    disclaimer:
+      "Projet indépendant. Non affilié à la Captain Paul Watson Foundation — krill-watch s'inspire de leur travail et soutient leurs campagnes, sans en faire officiellement partie.",
     sources: "Sources",
     project: "Le projet",
     about: "À propos",
@@ -337,7 +342,7 @@ const EN: Dict = {
     vessels: "Vessels",
   },
   home: {
-    badge: "Maritime OSINT — four CPWF campaigns under continuous watch",
+    badge: "Maritime OSINT — four campaigns under continuous watch",
     title: "Evidence collection",
     titleAccent: "on industrial fleets operating inside protected waters.",
     heroLead:
@@ -354,7 +359,7 @@ const EN: Dict = {
     alertsViewAll: "View the full fleet →",
     missionsHeading: "Four campaigns tracked",
     missionsLead:
-      "The same OSINT pipeline powers all four priority campaigns of the Captain Paul Watson Foundation.",
+      "One OSINT pipeline covers four fronts where industrial fleets operate at the edge — or inside — protected waters: Antarctic krill, commercial whaling, Galápagos, West Africa.",
     missionsCount: "{count} vessels",
     missionsLink: "View the fleet →",
     missions: {
@@ -405,7 +410,7 @@ const EN: Dict = {
   },
   vessels: {
     title: "Tracked vessels",
-    lead: "Every industrial vessel currently tracked by krill-watch across CPWF campaigns. Status, zones and live positions are provided by the companion OSINT service.",
+    lead: "Every industrial vessel currently tracked by krill-watch across the four campaigns. Status, zones and live positions are provided by the companion OSINT service.",
     embedTitle: "Live tracker",
     embedBody:
       "The interactive map above is powered by krill-watch. Click any vessel for its detailed track, event log and zone alerts.",
@@ -429,6 +434,7 @@ const EN: Dict = {
     incidentConfidenceLow: "Low confidence",
     incidentSourcesLabel: "Sources",
     windowLabel: "Window",
+    flagLabel: "Flag",
     eventFilter: {
       all: "All",
       zoneEntered: "Zone entered",
@@ -444,7 +450,7 @@ const EN: Dict = {
       "Why krill-watch exists, what's at stake behind the campaigns we track, how the tool collects its evidence, and where its limits are.",
     whyHeading: "Why this tool exists",
     whyBody:
-      "krill-watch is the OSINT tool of the Captain Paul Watson Foundation. It makes industrial fleets visible inside marine protected areas, whale sanctuaries, and the exclusive economic zones of states that lack the resources to monitor them. The tool's role is not to judge — it is to document, and to put the elements in the hands of investigators, journalists and regulators who can act.",
+      "krill-watch is an independent open-source project that makes industrial fleets visible inside marine protected areas, whale sanctuaries, and the exclusive economic zones of states that lack the resources to monitor them. It is built in support of the Captain Paul Watson Foundation's field campaigns, and aims to help that work — without being an official part of it. The tool's role is not to judge: it is to document, and to put the elements in the hands of investigators, journalists and regulators who can act.",
     stakesHeading: "What's at stake",
     stakesLead:
       "Four campaigns, four ecosystems, four regulatory frameworks. One collection pipeline.",
@@ -480,7 +486,9 @@ const EN: Dict = {
   },
   footer: {
     tagline:
-      "Open-source OSINT tool tracking industrial fleets inside protected waters, across CPWF missions.",
+      "Independent open-source OSINT tool tracking industrial fleets inside protected waters.",
+    disclaimer:
+      "Independent project. Not affiliated with the Captain Paul Watson Foundation — krill-watch is built in support of their work, but is not part of it.",
     sources: "Sources",
     project: "The project",
     about: "About",

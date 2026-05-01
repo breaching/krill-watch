@@ -97,6 +97,10 @@ export type Incident = {
   incident_type: string;
   title: string;
   summary: string;
+  /** Optional French translation. When present, /fr renders this instead of `title`. */
+  title_fr?: string | null;
+  /** Optional French translation. When present, /fr renders this instead of `summary`. */
+  summary_fr?: string | null;
   source_urls: string[];
   confidence: "HIGH" | "MEDIUM" | "LOW" | string;
   tags: string[];
@@ -128,9 +132,19 @@ export type VesselSummary = {
   flag: string | null;
   severity: string;
   current_zones: string[];
-  last_position: { lat: number; lon: number; ts: string } | null;
+  last_position: {
+    lat: number;
+    lon: number;
+    ts: string | null;
+    port_name?: string | null;
+    port_country?: string | null;
+    port_note?: string | null;
+  } | null;
   last_seen: string | null;
   friendly: boolean;
+  // "ais" = real (or last) AIS ping; "home_port" = no AIS, fallback to
+  // last known public-record port. ``null`` for vessels with neither.
+  position_source?: "ais" | "home_port" | null;
 };
 
 // Best-effort wrapper around /api/vessels — the dashboard returns either
@@ -318,6 +332,51 @@ export type VesselOperatorBackgroundResponse = {
   provider_url?: string;
   queried_at: string;
 };
+
+// NASA FIRMS thermal hot-spot detections in the krill operating area.
+// Surfaces fishing-vessel candidates that are *not* visible in AIS — the
+// satellite picks up the work-deck lights at night. Returns an empty array
+// (and configured=false) when the upstream key is missing so the map layer
+// can render a clean empty state instead of throwing.
+export type FirmsDetection = {
+  lat: number;
+  lon: number;
+  ts: string; // ISO 8601 UTC; FIRMS rounds to the satellite pass minute
+  confidence: string;
+  bright_ti4: number | null;
+  frp: number | null;
+  daynight: string;
+  type: number;
+  satellite: string;
+  instrument: string;
+};
+
+export type FirmsResponse = {
+  configured: boolean;
+  generated_at: string;
+  source: string;
+  day_range: number;
+  offshore_only: boolean;
+  count: number;
+  detections: FirmsDetection[];
+};
+
+export async function fetchFirmsRecent(
+  apiBase: string | null,
+  days = 5,
+): Promise<FirmsResponse | null> {
+  if (!apiBase) return null;
+  try {
+    const res = await fetch(
+      `${apiBase.replace(/\/+$/, "")}/api/firms/recent?days=${days}`,
+      { cache: "no-store", headers: { accept: "application/json" } },
+    );
+    if (!res.ok) return null;
+    return (await res.json()) as FirmsResponse;
+  } catch {
+    return null;
+  }
+}
 
 export async function fetchVesselOperatorBackground(
   slug: string,

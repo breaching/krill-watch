@@ -21,11 +21,11 @@ function confidenceTone(c: string): "good" | "warn" | "info" {
   return "info";
 }
 
-// Curated incidents in `config/incidents.json` are written in English (the
-// only canonical version). On /fr we still render them but flag the source
-// language so a French reader doesn't mistake the body for a partial
-// translation. Localised copy lives in vesselDetail.incidentSourceLangEn.
-const SOURCE_LANG_LABELS: Record<Locale, string | null> = {
+// Curated incidents in `config/incidents.json` carry both English (canonical)
+// and optional French (`title_fr`/`summary_fr`) copy. On /fr we render the
+// French variant when available; otherwise we fall back to English and badge
+// the card with `Source · EN` so the reader knows the body is untranslated.
+const SOURCE_LANG_FALLBACK_BADGE: Record<Locale, string | null> = {
   fr: "Source · EN",
   en: null,
 };
@@ -46,7 +46,12 @@ export function IncidentList({ incidents, locale }: Props) {
   });
   return (
     <ul className="space-y-3">
-      {sorted.map((inc) => (
+      {sorted.map((inc) => {
+        const useFr = locale === "fr" && Boolean(inc.title_fr || inc.summary_fr);
+        const title = useFr && inc.title_fr ? inc.title_fr : inc.title;
+        const summary = useFr && inc.summary_fr ? inc.summary_fr : inc.summary;
+        const showFallbackBadge = locale === "fr" && !inc.title_fr && !inc.summary_fr;
+        return (
         <li key={inc.id}>
           <article className="card card-static p-5">
             <header className="flex flex-wrap items-baseline justify-between gap-3">
@@ -54,12 +59,12 @@ export function IncidentList({ incidents, locale }: Props) {
                 {inc.date}
               </p>
               <div className="flex items-center gap-1.5">
-                {SOURCE_LANG_LABELS[locale] ? (
+                {showFallbackBadge && SOURCE_LANG_FALLBACK_BADGE[locale] ? (
                   <span
                     className="text-[0.6rem] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded border border-[color:var(--color-border)] text-[color:var(--color-text-muted)]"
-                    title={SOURCE_LANG_LABELS[locale] ?? undefined}
+                    title={SOURCE_LANG_FALLBACK_BADGE[locale] ?? undefined}
                   >
-                    {SOURCE_LANG_LABELS[locale]}
+                    {SOURCE_LANG_FALLBACK_BADGE[locale]}
                   </span>
                 ) : null}
                 <span className={`tag tag-${confidenceTone(inc.confidence)} text-[0.65rem]`}>
@@ -67,9 +72,9 @@ export function IncidentList({ incidents, locale }: Props) {
                 </span>
               </div>
             </header>
-            <h3 className="font-bold mt-1 leading-snug">{inc.title}</h3>
+            <h3 className="font-bold mt-1 leading-snug">{title}</h3>
             <p className="text-sm text-[color:var(--color-text-muted)] mt-2 leading-relaxed">
-              {inc.summary}
+              {summary}
             </p>
             {inc.tags.length > 0 && (
               <ul className="flex flex-wrap gap-1.5 mt-3">
@@ -103,7 +108,8 @@ export function IncidentList({ incidents, locale }: Props) {
             )}
           </article>
         </li>
-      ))}
+        );
+      })}
     </ul>
   );
 }

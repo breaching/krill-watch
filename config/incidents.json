@@ -1,8 +1,8 @@
 {
   "metadata": {
     "source": "Curated by krill-watch maintainers from public CCAMLR observer reports, NGO investigations, and press coverage.",
-    "last_updated": "2026-04-27",
-    "notes": "These are documented incidents involving CCAMLR-licensed krill vessels or the campaign opposing them. Each entry MUST cite a public source URL — invented or unverifiable incidents must not appear here. Confidence indicates the strength of the source chain: HIGH = official document or court record, MEDIUM = investigative journalism, LOW = single-source claim."
+    "last_updated": "2026-05-01",
+    "notes": "These are documented incidents involving CCAMLR-licensed krill vessels or the campaign opposing them. Each entry MUST cite a public source URL — invented or unverifiable incidents must not appear here. Confidence indicates the strength of the source chain: HIGH = official document or court record, MEDIUM = investigative journalism, LOW = single-source claim. Optional title_fr/summary_fr fields carry the French translation; the front-end picks the locale-matching variant when available."
   },
   "incidents": [
     {
@@ -12,6 +12,8 @@
       "incident_type": "campaign_collision",
       "title": "Antarctic Sea / Bandero collision · Bransfield Strait",
       "summary": "CPWF campaign vessel Bandero in physical contact with Aker BioMarine trawler Antarctic Sea during a confrontation over krill operations adjacent to penguin colonies on the Antarctic Peninsula. Triggered the wider Krill Wars campaign cycle.",
+      "title_fr": "Collision Antarctic Sea / Bandero · détroit de Bransfield",
+      "summary_fr": "Le navire de campagne Bandero (CPWF) est entré en contact physique avec le chalutier Antarctic Sea (Aker BioMarine) lors d'une confrontation visant les opérations de pêche au krill à proximité immédiate des colonies de manchots de la péninsule Antarctique. L'incident a déclenché le cycle Krill Wars.",
       "source_urls": [
         "https://www.paulwatsonfoundation.org/operation-krill-wars/"
       ],
@@ -25,6 +27,8 @@
       "incident_type": "closure_violation",
       "title": "Five Chinese trawlers reported fishing past Subarea 48.1 closure",
       "summary": "ASOC and Mongabay reporting documents at least five Chinese-flagged krill vessels recorded operating in CCAMLR Subarea 48.1 after the trigger-level closure date. No formal IUU listing followed; the incident is the canonical example of CCAMLR's enforcement gap on closure breaches.",
+      "title_fr": "Cinq chalutiers chinois en pêche après la fermeture de la Sous-zone 48.1",
+      "summary_fr": "Des enquêtes de l'ASOC et de Mongabay documentent au moins cinq navires chinois opérant en Sous-zone 48.1 de la CCAMLR après la date de fermeture déclenchée. Aucune inscription INN formelle n'a suivi : l'incident illustre la faille d'application de la CCAMLR face aux dépassements de fermeture.",
       "source_urls": [
         "https://news.mongabay.com/2025/11/antarctic-conservation-summit-closes-with-stalemate-on-mpas-krill-fishing-rules/",
         "https://www.asoc.org/wp-content/uploads/2025/11/CCAMLR-44-Krill-Fishery-Management-Approach-and-the-D1MPA.pdf"
@@ -39,6 +43,8 @@
       "incident_type": "bycatch",
       "title": "Aker BioMarine: documented humpback / minke entanglements 2020-2024",
       "summary": "Independent observer reports cited by Mongabay and Sea Shepherd describe repeated whale entanglements in continuous-pumping krill nets operated by Aker BioMarine vessels. Aker disputes the framing; the underlying observer logs are not publicly searchable, which is itself a CCAMLR transparency concern.",
+      "title_fr": "Aker BioMarine : prises accessoires documentées de baleines à bosse et de petits rorquals 2020-2024",
+      "summary_fr": "Des rapports d'observateurs indépendants relayés par Mongabay et Sea Shepherd décrivent des emmêlements répétés de baleines dans les chaluts à pompage continu d'Aker BioMarine. Aker conteste la formulation ; les journaux d'observation sous-jacents ne sont pas consultables publiquement, ce qui constitue en soi une préoccupation de transparence à la CCAMLR.",
       "source_urls": [
         "https://seashepherd.org/2025/04/02/sea-shepherd-fights-krill-trawlers-in-the-last-wild-ocean/",
         "https://news.mongabay.com/2025/11/antarctic-conservation-summit-closes-with-stalemate-on-mpas-krill-fishing-rules/"
@@ -53,6 +59,8 @@
       "incident_type": "policy_block",
       "title": "Domain 1 MPA proposal blocked at CCAMLR for the 8th consecutive year",
       "summary": "The Antarctic Peninsula Domain 1 MPA, on the table since 2018, was blocked again at CCAMLR-44 by Russia and China. Without it, the ~30-40 km buffers around penguin colonies remain non-binding, which is the legal gap the Krill Wars campaign is attempting to surface to the public.",
+      "title_fr": "Le projet d'AMP Domaine 1 bloqué à la CCAMLR pour la 8e année consécutive",
+      "summary_fr": "Le projet d'aire marine protégée du Domaine 1 (péninsule Antarctique), sur la table depuis 2018, a de nouveau été bloqué à la CCAMLR-44 par la Russie et la Chine. Sans cette AMP, les zones tampons d'environ 30 à 40 km autour des colonies de manchots restent non contraignantes — c'est précisément le vide juridique que la campagne Krill Wars cherche à mettre sur la place publique.",
       "source_urls": [
         "https://news.mongabay.com/2025/11/antarctic-conservation-summit-closes-with-stalemate-on-mpas-krill-fishing-rules/",
         "https://www.asoc.org/wp-content/uploads/2025/11/CCAMLR-44-Krill-Fishery-Management-Approach-and-the-D1MPA.pdf"
