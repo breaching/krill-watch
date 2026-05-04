@@ -31,6 +31,7 @@ def client_with_digests(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Test
     # Re-import the app fresh so the constants pick up the new CWD-based
     # output dir resolution.
     import importlib
+
     import server.app as app_mod
 
     importlib.reload(app_mod)

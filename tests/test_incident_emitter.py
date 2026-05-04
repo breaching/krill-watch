@@ -24,7 +24,6 @@ from server.services.incident_emitter import (
 )
 from server.store import Store
 
-
 # ---------- Slug determinism --------------------------------------------
 
 

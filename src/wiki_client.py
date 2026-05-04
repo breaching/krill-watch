@@ -281,6 +281,9 @@ class WikiClient:
         return payload
 
     def _search_entity_sync(self, client: httpx.Client, query: str) -> str | None:
+        # Refuse placeholder strings — they yield spurious hits.
+        if _is_placeholder_query(query):
+            return None
         params = {
             "action": "wbsearchentities",
             "search": query,
@@ -289,10 +292,28 @@ class WikiClient:
             "limit": 3,
             "type": "item",
         }
-        r = client.get(WIKIDATA_API, params=params)
-        r.raise_for_status()
-        data = r.json()
-        return _pick_top_search_result(data)
+        # Try a series of progressively cleaner queries until one returns
+        # a hit. Each step drops a different layer of noise:
+        #   1. Original string
+        #   2. Without parenthetical aliases / "/" suffix
+        #   3. Without the trailing corporate suffix (Kaisha, Ltd, Co, …)
+        seen: set[str] = set()
+        for candidate in (
+            query,
+            _strip_aliases(query),
+            _strip_corp_suffix(_strip_aliases(query)),
+        ):
+            cand = (candidate or "").strip()
+            if not cand or cand in seen:
+                continue
+            seen.add(cand)
+            params["search"] = cand
+            r = client.get(WIKIDATA_API, params=params)
+            r.raise_for_status()
+            qid = _pick_top_search_result(r.json())
+            if qid:
+                return qid
+        return None
 
     def _fetch_entity_sync(
         self, client: httpx.Client, qid: str
@@ -343,6 +364,10 @@ class WikiClient:
     async def _search_entity_async(
         self, client: httpx.AsyncClient, query: str
     ) -> str | None:
+        # Same shape as :meth:`_search_entity_sync` — refer to that for the
+        # cascading-query rationale.
+        if _is_placeholder_query(query):
+            return None
         params = {
             "action": "wbsearchentities",
             "search": query,
@@ -351,9 +376,23 @@ class WikiClient:
             "limit": 3,
             "type": "item",
         }
-        r = await client.get(WIKIDATA_API, params=params)
-        r.raise_for_status()
-        return _pick_top_search_result(r.json())
+        seen: set[str] = set()
+        for candidate in (
+            query,
+            _strip_aliases(query),
+            _strip_corp_suffix(_strip_aliases(query)),
+        ):
+            cand = (candidate or "").strip()
+            if not cand or cand in seen:
+                continue
+            seen.add(cand)
+            params["search"] = cand
+            r = await client.get(WIKIDATA_API, params=params)
+            r.raise_for_status()
+            qid = _pick_top_search_result(r.json())
+            if qid:
+                return qid
+        return None
 
     async def _fetch_entity_async(
         self, client: httpx.AsyncClient, qid: str
@@ -419,6 +458,101 @@ def _from_cache(payload: dict[str, Any]) -> OperatorBackground:
         wikipedia_extract=payload.get("wikipedia_extract"),
         wikipedia_thumbnail=payload.get("wikipedia_thumbnail"),
     )
+
+
+_PLACEHOLDER_QUERIES: frozenset[str] = frozenset(
+    {"tbd", "unknown", "n/a", "na", "?", "-", "—"}
+)
+
+# Trailing tokens that turn ``Kyodo Senpaku Kaisha`` into ``Kyodo Senpaku``,
+# matching how Wikidata typically labels the canonical entity for a
+# corporation. Order matters — longer / more-specific suffixes first so they
+# are stripped before shorter generic ones.
+_CORP_SUFFIXES: tuple[str, ...] = (
+    "Kabushiki Kaisha",
+    "Foundation",
+    "Corporation",
+    "Industries",
+    "Enterprises",
+    "Enterprise",
+    "Holdings",
+    "Holding",
+    "Company",
+    "Limited",
+    "Kaisha",
+    "Group",
+    "Corp.",
+    "Corp",
+    "GmbH",
+    "S.A.",
+    "S.A",
+    "SA",
+    "Inc.",
+    "Inc",
+    "Ltd.",
+    "Ltd",
+    "Co.",
+    "Co",
+)
+
+
+def _is_placeholder_query(query: str) -> bool:
+    """Detect operator strings we should never send to Wikidata.
+
+    "TBD", "Unknown" and friends are fleet-roster placeholders that yield
+    spurious hits like Q-ids for unrelated entities (e.g. Wikidata returns
+    a destroyer ship for ``"TBD"``). Returning early avoids the network
+    round-trip and keeps the dossier blank rather than misleading.
+    """
+    if not query:
+        return True
+    norm = query.strip().casefold()
+    return norm in _PLACEHOLDER_QUERIES or len(norm) < 3
+
+
+def _strip_aliases(query: str) -> str:
+    """Drop trailing parenthetical aliases (and similar suffixes) from an
+    operator label so Wikidata's full-text search can match the canonical
+    company name.
+
+    Example: ``"Aker BioMarine (Aker QRILL)"`` → ``"Aker BioMarine"``. The
+    upstream ``wbsearchentities`` does an exact-prefix match on the entered
+    string, so any extra characters (parens, slashes, "/", "—") cause an
+    empty hit list. We don't lose precision: the canonical name is still
+    matched against the relevance heuristic in :func:`_pick_top_search_result`.
+    """
+    # Strip the first "(...)" group and anything after it, plus the
+    # following whitespace. Also handle "X / Y", "X — Y", "X - Y" splits.
+    cleaned = re.sub(r"\s*\([^)]*\)\s*.*$", "", query).strip()
+    if not cleaned:
+        cleaned = query
+    cleaned = re.split(r"\s+(?:/|—|–|-)\s+", cleaned, maxsplit=1)[0].strip()
+    return cleaned or query
+
+
+def _strip_corp_suffix(query: str) -> str:
+    """Trim a single trailing corporate suffix (e.g. "Kaisha", "Ltd").
+
+    Wikidata's canonical entity often omits the suffix — ``Kyodo Senpaku``
+    is the entity, ``Kyodo Senpaku Kaisha`` returns no hit. We try this
+    trim AFTER :func:`_strip_aliases` has already removed parens.
+    """
+    s = query.strip()
+    if not s:
+        return query
+    for suffix in _CORP_SUFFIXES:
+        # Match case-insensitively, optionally followed by a trailing comma
+        # or period. Anchor at end-of-string so we don't touch internal
+        # occurrences ("Kaisha Ltd Co.").
+        m = re.search(
+            rf"(?i)\s+{re.escape(suffix)}\.?\s*$",
+            s,
+        )
+        if m:
+            trimmed = s[: m.start()].rstrip(", .;").strip()
+            if trimmed and trimmed != s:
+                return trimmed
+    return query
 
 
 def _pick_top_search_result(data: dict[str, Any]) -> str | None:

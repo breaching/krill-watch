@@ -384,6 +384,24 @@ class Store:
             for r in rows
         ]
 
+    def newest_position_ts(self) -> datetime | None:
+        """Return the timestamp of the most recent AIS position across all
+        MMSIs, or ``None`` if the table is empty.
+
+        Used by the AIS-quiet watchdog (``run_ais_watchdog``) to detect a
+        silent feed and ping ops on Discord.
+        """
+        with self._lock:
+            row = self._con.execute(
+                "SELECT MAX(ts) FROM ais_positions"
+            ).fetchone()
+        if not row or row[0] is None:
+            return None
+        ts = row[0]
+        if isinstance(ts, datetime):
+            return ts if ts.tzinfo else ts.replace(tzinfo=UTC)
+        return None
+
     def track(self, mmsi: str, since: datetime) -> list[dict[str, Any]]:
         """Return the AIS track for a single MMSI since ``since`` (open-ended)."""
         return self.track_range(mmsi, since, None)
