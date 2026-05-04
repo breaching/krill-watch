@@ -45,7 +45,10 @@ const STRINGS = {
 // truth for the latest secure channels.
 const SENSITIVE_LINK = "https://www.cpwf.foundation/contact";
 
-export const dynamic = "force-static";
+// Render at request time so the root layout reads x-pathname and sets
+// the correct <html lang>. `force-static` would prerender once with
+// no request and bake `lang="fr"` into the EN build.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
