@@ -44,5 +44,10 @@ web/.turbo
 web/next-env.d.ts
 web/*.tsbuildinfo
 
+# Playwright artefacts
+web/test-results/
+web/playwright-report/
+web/playwright/.cache/
+
 # Superpowers brainstorming working directory (mockups, server state)
 .superpowers/
