@@ -26,7 +26,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from server.store import Store
-from server.zones import ZoneIndex, Zone
+from server.zones import Zone, ZoneIndex
 
 # Window during which an AIS gap (no observations) is considered "suspicious"
 # at the per-point severity level. Mirrors GAP_SUSPICIOUS_HOURS used by the

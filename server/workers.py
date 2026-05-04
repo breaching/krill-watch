@@ -27,7 +27,7 @@ from src.vessel_db import Fleet, Vessel
 from .bus import EventBus
 from .services.incident_emitter import IncidentPayload, emit_incident
 from .store import Store
-from .zones import ZoneIndex, Zone
+from .zones import Zone, ZoneIndex
 
 logger = logging.getLogger(__name__)
 
@@ -521,6 +521,204 @@ def seed_profiles_from_disk(
             )
     logger.info("seeded %d profiles from %s", len(profiles), p)
     return len(profiles)
+
+
+async def run_ais_watchdog(*, store: Store) -> None:
+    """Ping ops on Discord when the AIS feed has been silent for too long.
+
+    The AIS feed is the lifeblood of the dashboard — a 24h+ gap usually
+    means one of:
+
+    * AISStream subscription dropped (transient, retried by
+      :func:`run_aisstream_worker`'s reconnect loop, but a sustained silence
+      is suspicious).
+    * Our subscribed MMSIs are all in port / outside the bounding box
+      (legitimate, but ops want to know so they don't sit blind for days).
+    * AISStream upstream incident (their auth flow, peering, etc.).
+
+    The watchdog polls every 30 minutes (cheap), looks at the
+    ``ais_positions`` table's MAX(ts), and fires a single Discord webhook
+    crossing each threshold. We dedupe in-memory so a flapping feed
+    doesn't spam — once we've alerted at the 24h threshold, we don't
+    re-alert until the feed comes back AND goes quiet again.
+
+    Disabled by default. Enable by setting ``KRILL_AIS_WATCHDOG=1`` (and
+    a Discord URL via the existing notifier env). Threshold is configurable
+    via ``KRILL_AIS_QUIET_HOURS`` (default 24).
+    """
+    if os.getenv("KRILL_AIS_WATCHDOG", "0") != "1":
+        logger.info("ais watchdog disabled (set KRILL_AIS_WATCHDOG=1 to enable)")
+        return
+
+    poll_minutes = int(os.getenv("KRILL_AIS_WATCHDOG_POLL_MINUTES", "30"))
+    quiet_threshold_hours = float(os.getenv("KRILL_AIS_QUIET_HOURS", "24"))
+    discord_url = (
+        os.getenv("DISCORD_WEBHOOK_URL_OPS")
+        or os.getenv("DISCORD_WEBHOOK_URL_REPORTS")
+        or os.getenv("DISCORD_WEBHOOK_URL")
+        or ""
+    )
+    if not discord_url:
+        logger.warning(
+            "ais watchdog: no DISCORD_WEBHOOK_URL_OPS / _REPORTS / fallback — "
+            "running anyway, but alerts will only land in stdout"
+        )
+
+    last_alert_state: str | None = None  # "quiet" | "recovered" | None
+    import httpx
+
+    while True:
+        try:
+            newest = store.newest_position_ts()
+            now = datetime.now(UTC)
+            if newest is None:
+                gap_hours = float("inf")
+            else:
+                gap_hours = (now - newest).total_seconds() / 3600.0
+
+            if gap_hours >= quiet_threshold_hours and last_alert_state != "quiet":
+                msg = (
+                    f"⚠️ **AIS feed quiet** — no positions for "
+                    f"{gap_hours:.1f}h "
+                    f"(threshold: {quiet_threshold_hours:.0f}h). Newest: "
+                    f"{newest.isoformat() if newest else 'never'}."
+                )
+                logger.warning(
+                    "ais watchdog: feed quiet (gap=%.1fh, threshold=%.0fh)",
+                    gap_hours, quiet_threshold_hours,
+                )
+                if discord_url:
+                    try:
+                        async with httpx.AsyncClient(timeout=8.0) as client:
+                            await client.post(
+                                discord_url,
+                                json={"content": msg, "username": "krill-watch ops"},
+                            )
+                    except Exception as exc:  # noqa: BLE001 — non-fatal
+                        logger.warning("ais watchdog: discord post failed: %s", exc)
+                last_alert_state = "quiet"
+
+            elif gap_hours < quiet_threshold_hours and last_alert_state == "quiet":
+                msg = (
+                    f"✅ **AIS feed recovered** — newest position now "
+                    f"{gap_hours:.1f}h old."
+                )
+                logger.info("ais watchdog: feed recovered (gap=%.1fh)", gap_hours)
+                if discord_url:
+                    try:
+                        async with httpx.AsyncClient(timeout=8.0) as client:
+                            await client.post(
+                                discord_url,
+                                json={"content": msg, "username": "krill-watch ops"},
+                            )
+                    except Exception as exc:  # noqa: BLE001
+                        logger.warning("ais watchdog: discord post failed: %s", exc)
+                last_alert_state = "recovered"
+
+        except Exception as exc:  # noqa: BLE001 — never crash the worker
+            logger.warning("ais watchdog: poll failed: %s", exc)
+
+        await asyncio.sleep(poll_minutes * 60)
+
+
+async def run_firms_alerter(*, store: Store) -> None:
+    """Ping ops on Discord when NASA FIRMS publishes a new offshore
+    thermal anomaly inside CCAMLR-48.
+
+    A "new" detection is one whose ``(lat, lon, acq_iso)`` triplet we have
+    not yet seen. We persist the seen set in DuckDB (table
+    ``firms_seen``) so a server restart doesn't re-spam every detection
+    that's still inside the 5-day FIRMS window.
+
+    Off by default — set ``KRILL_FIRMS_ALERTER=1`` to enable. Runs every
+    ``KRILL_FIRMS_ALERT_POLL_MINUTES`` (default 60) which is well below
+    the satellite revisit cadence so a new pass surfaces in the next hour.
+    """
+    if os.getenv("KRILL_FIRMS_ALERTER", "0") != "1":
+        logger.info("firms alerter disabled (set KRILL_FIRMS_ALERTER=1 to enable)")
+        return
+
+    poll_minutes = int(os.getenv("KRILL_FIRMS_ALERT_POLL_MINUTES", "60"))
+    discord_url = (
+        os.getenv("DISCORD_WEBHOOK_URL_OPS")
+        or os.getenv("DISCORD_WEBHOOK_URL_REPORTS")
+        or os.getenv("DISCORD_WEBHOOK_URL")
+        or ""
+    )
+    if not discord_url:
+        logger.warning(
+            "firms alerter: no Discord webhook configured — alerts logged only"
+        )
+
+    # Persist the seen-set across restarts. We piggy-back on the Store's
+    # connection so we share the same DuckDB file lock.
+    with store._lock:  # noqa: SLF001 — same module, deliberately tight
+        store._con.execute(
+            """
+            CREATE TABLE IF NOT EXISTS firms_seen (
+                key TEXT PRIMARY KEY,
+                first_seen_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW()
+            )
+            """
+        )
+
+    from src.firms_client import default_client
+
+    client = default_client()
+    if not client.configured:
+        logger.warning("firms alerter: FIRMS_MAP_KEY missing — exiting")
+        return
+
+    import httpx as _httpx
+
+    while True:
+        try:
+            detections = await client.fetch_async(day_range=5, offshore_only=True)
+            fresh: list = []
+            with store._lock:  # noqa: SLF001
+                for d in detections:
+                    key = f"{d.lat:.4f},{d.lon:.4f},{d.acq_iso}"
+                    row = store._con.execute(
+                        "SELECT 1 FROM firms_seen WHERE key = ?", [key]
+                    ).fetchone()
+                    if row:
+                        continue
+                    store._con.execute(
+                        "INSERT INTO firms_seen (key) VALUES (?)", [key]
+                    )
+                    fresh.append(d)
+
+            if fresh:
+                logger.info("firms alerter: %d new detection(s)", len(fresh))
+                if discord_url:
+                    # One Discord message per batch — each line: "lat, lon · UTC time · FRP".
+                    lines = [
+                        f"• `{d.lat:.3f}, {d.lon:.3f}` · {d.acq_iso} · FRP {d.frp:.2f}MW · {d.daynight}"
+                        for d in fresh[:10]
+                    ]
+                    more = (
+                        f"\n…and {len(fresh) - 10} more."
+                        if len(fresh) > 10
+                        else ""
+                    )
+                    msg = (
+                        f"🛰️ **NASA FIRMS — {len(fresh)} new offshore "
+                        f"detection{'s' if len(fresh) > 1 else ''} in CCAMLR-48**\n"
+                        + "\n".join(lines)
+                        + more
+                    )
+                    try:
+                        async with _httpx.AsyncClient(timeout=8.0) as c:
+                            await c.post(
+                                discord_url,
+                                json={"content": msg, "username": "krill-watch firms"},
+                            )
+                    except Exception as exc:  # noqa: BLE001
+                        logger.warning("firms alerter: discord post failed: %s", exc)
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("firms alerter: poll failed: %s", exc)
+
+        await asyncio.sleep(poll_minutes * 60)
 
 
 async def run_gfw_refresher(*, fleet: Fleet, store: Store) -> None:

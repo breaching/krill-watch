@@ -23,7 +23,6 @@ from server.services.positions_history import (
 from server.store import Store
 from server.zones import ZoneIndex
 
-
 # ---------- Test fixtures ------------------------------------------------
 
 

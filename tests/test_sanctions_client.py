@@ -25,7 +25,6 @@ from src.sanctions_client import (
     _cache_key,
 )
 
-
 # ---------- Fixtures --------------------------------------------------------
 
 

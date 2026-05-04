@@ -8,11 +8,10 @@ from unittest.mock import AsyncMock, patch
 import pytest
 from shapely.geometry import Polygon
 
-from src.vessel_db import Vessel
-
 from server.store import Store
 from server.workers import _process_position
 from server.zones import Zone, ZoneIndex
+from src.vessel_db import Vessel
 
 
 def _zone_index(*zones: Zone) -> ZoneIndex:
