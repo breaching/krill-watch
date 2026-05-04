@@ -1,6 +1,8 @@
 # krill-watch
 
-**Maritime OSINT dashboard for CPWF-relevant fleets — Antarctic krill, commercial whaling, and IUU fishing.**
+**Independent open-source maritime OSINT dashboard — Antarctic krill, commercial whaling, and IUU fishing.**
+
+> **Disclaimer.** krill-watch is a personal, independent project. It is **not affiliated with the [Captain Paul Watson Foundation](https://www.paulwatsonfoundation.org/)**. The tool is built in support of the kind of campaigns CPWF runs (Krill Wars, anti-whaling, IUU exposure) and routes its donate CTA to them, but no formal partnership exists at the time of writing.
 
 [![CI](https://github.com/breaching/krill-watch/actions/workflows/ci.yml/badge.svg)](https://github.com/breaching/krill-watch/actions/workflows/ci.yml)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
@@ -11,9 +13,9 @@
 
 ## What it does
 
-- **Multi-mission vessel tracker** — four CPWF campaigns share the same pipeline: krill (CCAMLR-licensed Antarctic trawlers), whaling (Kangei Maru + Icelandic Hvalur), Galápagos (Chinese DWF squid jiggers), West Africa (Chinese + Russian super-trawlers in Senegal/Mauritania/Guinea EEZs). Vessels are grouped by mission on the catalogue page with mission-coloured badges.
+- **Multi-mission vessel tracker** — four campaigns share the same pipeline: krill (CCAMLR-licensed Antarctic trawlers), whaling (Kangei Maru + Icelandic Hvalur), Galápagos (Chinese DWF squid jiggers), West Africa (Chinese + Russian super-trawlers in Senegal/Mauritania/Guinea EEZs). Vessels are grouped by mission on the catalogue page with mission-coloured badges.
 - **Live AIS triage dashboard** — a Next.js investigator UI at `web/` that aggregates fleet positions, zone transitions, and severity alerts on a per-vessel basis. Home page surfaces CRITICAL and SUSPICIOUS vessels immediately; vessel detail shows a full-bleed MapLibre track with a configurable time window (24 h → 90 d).
-- **Bilingual campaign hubs** — `/[locale]/campagnes/<slug>` for each of the four CPWF campaigns: editorial intro, legal frame, fleet roster, season calendar, and source list. Hreflang fr↔en across the whole site.
+- **Bilingual campaign hubs** — `/[locale]/campagnes/<slug>` for each of the four campaigns: editorial intro, legal frame, fleet roster, season calendar, and source list. Hreflang fr↔en across the whole site.
 - **Auto-generated incident pages** — every protected-zone entry by a tracked vessel triggers an ISR page at `/[locale]/incident/<slug>` with severity chip, headline, 7-day map trail centred on the event, campaign context, and sources. Detection → live page in under 5 s via a FastAPI → Next.js revalidate webhook.
 - **Dynamic OG images** — `/api/og/incident/<slug>`, `/api/og/vessel/<slug>`, `/api/og/campaign/<slug>` render 1200×630 PNGs at the edge for Twitter/Bluesky/Mastodon/LinkedIn share previews.
 - **Public contribution form** — `/[locale]/contribuer` accepts vessel sightings, transhipment tips, AIS anomalies, and free-form testimony, with optional photo upload (5 MB max). Discord webhook notifies admins of new submissions without leaking submitter PII.
@@ -80,7 +82,7 @@ krill-watch/
 
 ---
 
-## Transhipment review (livrable principal CPWF)
+## Transhipment review (main investigator deliverable)
 
 Weekly multi-signal review of suspect at-sea transhipments in the CCAMLR Convention Area.
 
@@ -182,4 +184,4 @@ Open an issue or pull request. Follow [Conventional Commits](https://www.convent
 
 ## Author
 
-Built for the [Captain Paul Watson Foundation](https://www.paulwatsonfoundation.org/) investigator pipeline.
+Independent project. Built in support of investigator pipelines like the one the [Captain Paul Watson Foundation](https://www.paulwatsonfoundation.org/) runs on the Krill Wars front — not officially affiliated with them.
