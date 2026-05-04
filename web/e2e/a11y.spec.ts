@@ -1,0 +1,51 @@
+import { test, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+
+// Accessibility regression suite — runs axe-core against the routes
+// most journalists hit. We deliberately scope to WCAG 2.1 AA (the
+// public-sector legal target in the EU) and exclude .maplibregl-* nodes
+// because MapLibre's canvas/UI doesn't pass axe's colour-contrast rule
+// and we can't fix that upstream — the map is wrapped with proper ARIA
+// labels at the container level for screen readers.
+
+const routesToAudit = [
+  "/en",
+  "/en/about",
+  "/en/vessels",
+  "/en/campagnes",
+  "/en/privacy",
+  "/en/terms",
+  "/en/legal",
+];
+
+for (const route of routesToAudit) {
+  test(`a11y: ${route}`, async ({ page }) => {
+    await page.goto(route);
+    // Wait for hydration to settle so we don't catch transient states.
+    await page.waitForLoadState("networkidle");
+    const results = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+      // MapLibre injects its own controls; their contrast/aria patterns
+      // come from upstream and we can't patch them.
+      .exclude(".maplibregl-canvas-container")
+      .exclude(".maplibregl-ctrl")
+      .analyze();
+
+    if (results.violations.length > 0) {
+      // Pretty-print so the failed CI run shows the offending rule
+      // and the offending nodes, not just "1 violation".
+      // eslint-disable-next-line no-console
+      console.log(
+        results.violations
+          .map((v) => `[${v.impact}] ${v.id}: ${v.help}\n  → ${v.nodes.length} node(s)`)
+          .join("\n"),
+      );
+    }
+    // Fail on any "serious" or "critical" violation; tolerate minor +
+    // moderate so a single tag-soup edge case doesn't block deploys.
+    const blocking = results.violations.filter(
+      (v) => v.impact === "serious" || v.impact === "critical",
+    );
+    expect(blocking).toEqual([]);
+  });
+}
