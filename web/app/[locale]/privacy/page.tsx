@@ -5,10 +5,13 @@ import { isLocale, type Locale } from "@/lib/i18n";
 
 // Privacy policy. Lives outside the i18n dict because the copy is long
 // and editorial — easier to read and review here than buried in a fat
-// JSON-shaped object. The page is purely static (no data fetch); the
-// build pre-renders both locales.
-
-export const dynamic = "force-static";
+// JSON-shaped object.
+//
+// Rendered at request time so the root layout's `headers().get("x-pathname")`
+// resolves to the real /en or /fr URL — `force-static` would prerender
+// without a request and bake `<html lang="fr">` into the EN build (broke
+// SR/SEO on /en/privacy).
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,

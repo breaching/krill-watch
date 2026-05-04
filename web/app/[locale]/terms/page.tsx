@@ -3,7 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/lib/i18n";
 
-export const dynamic = "force-static";
+// Render at request time so the root layout reads x-pathname from the
+// real URL and emits the correct <html lang>. `force-static` baked
+// `lang="fr"` into the EN build.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,

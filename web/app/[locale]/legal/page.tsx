@@ -9,7 +9,10 @@ import { isLocale, type Locale } from "@/lib/i18n";
 // can fill in their real contact email at deploy time via env to avoid
 // scraping; for now the page falls back to a generic GitHub-issues channel.
 
-export const dynamic = "force-static";
+// Render at request time so the root layout's `headers().get("x-pathname")`
+// reads the real /en or /fr URL — `force-static` would prerender with no
+// request context and bake `<html lang="fr">` into the EN build.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
