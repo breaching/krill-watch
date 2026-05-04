@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import "./globals.css";
+import { Analytics } from "@/components/Analytics";
 
 // Locale-specific metadata (title, description, openGraph, alternates)
 // lives in [locale]/layout.tsx so the FR/EN pages get correct title and
@@ -30,6 +31,9 @@ export default async function RootLayout({
 
   return (
     <html lang={lang} suppressHydrationWarning>
+      <head>
+        <Analytics route="public" />
+      </head>
       <body>{children}</body>
     </html>
   );
