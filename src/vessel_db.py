@@ -16,6 +16,24 @@ VesselStatus = Literal["active", "verify", "placeholder", "friendly"]
 VesselMission = Literal["krill", "whaling", "iuu_fishing"]
 
 
+class HomePort(BaseModel):
+    """Public-record home port for a vessel that has no live AIS feed.
+
+    We expose this as a fall-back ``last_position`` so silent whaling /
+    IUU trawlers still appear on the map (clearly marked "no AIS — last
+    known port"). Source for these coordinates is open registry data
+    (port directories, vessel-tracking site profiles), not satellite or
+    AIS — the frontend distinguishes them visually so the journalist
+    never confuses a port marker for a live ping.
+    """
+
+    name: str
+    lat: float
+    lon: float
+    country: str | None = None
+    note: str | None = None
+
+
 class Vessel(BaseModel):
     """A single tracked vessel record.
 
@@ -39,6 +57,10 @@ class Vessel(BaseModel):
     mission: VesselMission = "krill"
     friendly: bool = False
     notes: str | None = None
+    # Optional last-known port. Used as a fallback "position" for vessels
+    # that have no MMSI / no live AIS. The API attaches a ``position_source``
+    # flag so the frontend can render these distinctly from real pings.
+    home_port: HomePort | None = None
 
     @field_validator("imo")
     @classmethod
