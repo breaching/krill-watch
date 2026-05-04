@@ -15,6 +15,8 @@ type Props = {
   onSelect: (slug: string | null) => void;
   layers: LayerVisibility;
   onLayerChange: (next: LayerVisibility) => void;
+  nasaOpacity?: number;
+  onNasaOpacityChange?: (next: number) => void;
   searchValue?: string;
   onSearchChange?: (next: string) => void;
   bucket?: FleetBucket;
@@ -34,6 +36,8 @@ export function MobileFiltersSheet({
   onSelect,
   layers,
   onLayerChange,
+  nasaOpacity,
+  onNasaOpacityChange,
   searchValue,
   onSearchChange,
   bucket,
@@ -70,6 +74,8 @@ export function MobileFiltersSheet({
         onSelect={onSelect}
         layers={layers}
         onLayerChange={onLayerChange}
+        nasaOpacity={nasaOpacity}
+        onNasaOpacityChange={onNasaOpacityChange}
         searchValue={searchValue}
         onSearchChange={onSearchChange}
         bucket={bucket}

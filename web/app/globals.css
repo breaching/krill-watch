@@ -32,8 +32,16 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-a {
-  color: inherit;
+/* Wrap `a { color: inherit }` in @layer base so it sits BEFORE the
+   Tailwind utility layer in the cascade. Without this, declaring
+   utilities like `text-[#06080d]` after this rule lose the cascade
+   tie-break and inherit colour wins, killing colour contrast on the
+   support-CTA button (axe flagged it at 2.38:1, requires 4.5). Now
+   utility colours always beat the default. */
+@layer base {
+  a {
+    color: inherit;
+  }
 }
 
 ::selection {

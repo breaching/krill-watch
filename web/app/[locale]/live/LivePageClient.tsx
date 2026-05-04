@@ -79,7 +79,10 @@ export function LivePageClient({
         prev.layers.zones === next.layers.zones &&
         prev.layers.d1mpa === next.layers.d1mpa &&
         prev.layers.tracks24h === next.layers.tracks24h &&
-        prev.layers.labels === next.layers.labels
+        prev.layers.labels === next.layers.labels &&
+        prev.layers.firms === next.layers.firms &&
+        prev.layers.nasa === next.layers.nasa &&
+        Math.abs(prev.nasaOpacity - next.nasaOpacity) < 0.005
       ) {
         return prev;
       }
@@ -105,6 +108,10 @@ export function LivePageClient({
             "selectedSlug" in patch ? patch.selectedSlug ?? null : prev.selectedSlug,
           filter: "filter" in patch && patch.filter ? patch.filter : prev.filter,
           layers: "layers" in patch && patch.layers ? patch.layers : prev.layers,
+          nasaOpacity:
+            "nasaOpacity" in patch && typeof patch.nasaOpacity === "number"
+              ? Math.max(0, Math.min(1, patch.nasaOpacity))
+              : prev.nasaOpacity,
         };
         writeUrl(next);
         return next;
@@ -122,6 +129,11 @@ export function LivePageClient({
 
   const handleLayerChange = React.useCallback(
     (layers: LayerVisibility) => updateState({ layers }),
+    [updateState],
+  );
+
+  const handleNasaOpacityChange = React.useCallback(
+    (next: number) => updateState({ nasaOpacity: next }),
     [updateState],
   );
 
@@ -165,6 +177,8 @@ export function LivePageClient({
           onSelect={handleSelect}
           layers={state.layers}
           onLayerChange={handleLayerChange}
+          nasaOpacity={state.nasaOpacity}
+          onNasaOpacityChange={handleNasaOpacityChange}
           searchValue={state.filter.text}
           onSearchChange={handleSearchChange}
           bucket={state.filter.bucket}
@@ -186,6 +200,9 @@ export function LivePageClient({
           showGraticule={state.layers.graticule}
           showLabels={state.layers.labels}
           show24hTracks={state.layers.tracks24h}
+          showFirms={state.layers.firms}
+          showNasa={state.layers.nasa}
+          nasaOpacity={state.nasaOpacity}
           locale={locale}
         />
         <LiveStatsOverlay vessels={vessels} locale={locale} />
@@ -209,6 +226,8 @@ export function LivePageClient({
       onSelect={handleSelect}
       layers={state.layers}
       onLayerChange={handleLayerChange}
+      nasaOpacity={state.nasaOpacity}
+      onNasaOpacityChange={handleNasaOpacityChange}
       searchValue={state.filter.text}
       onSearchChange={handleSearchChange}
       bucket={state.filter.bucket}

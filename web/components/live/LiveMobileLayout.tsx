@@ -20,6 +20,8 @@ type Props = {
   onSelect: (slug: string | null) => void;
   layers: LayerVisibility;
   onLayerChange: (next: LayerVisibility) => void;
+  nasaOpacity?: number;
+  onNasaOpacityChange?: (next: number) => void;
   searchValue?: string;
   onSearchChange?: (next: string) => void;
   bucket?: FleetBucket;
@@ -38,6 +40,8 @@ export function LiveMobileLayout({
   onSelect,
   layers,
   onLayerChange,
+  nasaOpacity,
+  onNasaOpacityChange,
   searchValue,
   onSearchChange,
   bucket,
@@ -73,6 +77,9 @@ export function LiveMobileLayout({
           showGraticule={layers.graticule}
           showLabels={layers.labels}
           show24hTracks={layers.tracks24h}
+          showFirms={layers.firms}
+          showNasa={layers.nasa}
+          nasaOpacity={nasaOpacity}
           locale={locale}
         />
       </div>
@@ -85,6 +92,8 @@ export function LiveMobileLayout({
         onSelect={onSelect}
         layers={layers}
         onLayerChange={onLayerChange}
+        nasaOpacity={nasaOpacity}
+        onNasaOpacityChange={onNasaOpacityChange}
         searchValue={searchValue}
         onSearchChange={onSearchChange}
         bucket={bucket}

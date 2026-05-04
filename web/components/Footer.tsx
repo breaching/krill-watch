@@ -111,14 +111,29 @@ export function Footer({ locale }: { locale: Locale }) {
         </div>
       </div>
       <div className="border-t border-[color:var(--color-border)]">
-        <div className="mx-auto max-w-6xl px-5 py-4 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-xs text-[color:var(--color-text-muted)]">
-            GPL-3 · {t.footer.rights}
+        <div className="mx-auto max-w-6xl px-5 py-4 flex flex-col md:flex-row md:flex-wrap md:items-center md:justify-between gap-3">
+          <p className="text-xs text-[color:var(--color-text-muted)] max-w-2xl leading-relaxed">
+            <span className="text-[color:var(--color-text-muted)]/80">
+              {t.footer.disclaimer}
+            </span>
+            <br className="md:hidden" />
+            <span className="md:ml-2">GPL-3 · {t.footer.rights}</span>
           </p>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-4 flex-shrink-0">
             <SupportCTA variant="minimal" locale={locale} />
             <HealthPill locale={locale} />
           </div>
+        </div>
+        <div className="mx-auto max-w-6xl px-5 pb-4 flex flex-wrap gap-x-5 gap-y-1 text-[0.7rem] font-mono uppercase tracking-wider text-[color:var(--color-text-muted)]">
+          <Link href={`/${locale}/privacy`} className="hover:text-[color:var(--color-text)]">
+            {locale === "fr" ? "Confidentialité" : "Privacy"}
+          </Link>
+          <Link href={`/${locale}/terms`} className="hover:text-[color:var(--color-text)]">
+            {locale === "fr" ? "Conditions" : "Terms"}
+          </Link>
+          <Link href={`/${locale}/legal`} className="hover:text-[color:var(--color-text)]">
+            {locale === "fr" ? "Mentions légales" : "Legal notice"}
+          </Link>
         </div>
       </div>
     </footer>

@@ -22,6 +22,8 @@ export type LayerVisibility = {
   d1mpa: boolean;
   tracks24h: boolean;
   labels: boolean;
+  firms: boolean;
+  nasa: boolean;
 };
 
 type Locale = "fr" | "en";
@@ -56,6 +58,8 @@ const STRINGS: Record<Locale, Strings> = {
       d1mpa: "D1MPA proposée",
       tracks24h: "Traces 24 h",
       labels: "Étiquettes navires",
+      firms: "Détections FIRMS (5 j)",
+      nasa: "Satellite NASA (J-1)",
     },
     search: {
       placeholder: "Nom, IMO, MMSI, drapeau…",
@@ -92,6 +96,8 @@ const STRINGS: Record<Locale, Strings> = {
       d1mpa: "Proposed D1MPA",
       tracks24h: "24 h tracks",
       labels: "Vessel labels",
+      firms: "FIRMS detections (5d)",
+      nasa: "NASA satellite (D-1)",
     },
     search: {
       placeholder: "Search name, IMO, MMSI, flag…",
@@ -131,6 +137,11 @@ type Props = {
   onSelect: (slug: string | null) => void;
   layers: LayerVisibility;
   onLayerChange: (next: LayerVisibility) => void;
+  // Opacity slider for the NASA GIBS overlay. Only rendered when
+  // layers.nasa is true. Range 0..1; the parent owns the value so it can
+  // round-trip through the URL.
+  nasaOpacity?: number;
+  onNasaOpacityChange?: (next: number) => void;
   severityVisibility?: SeverityVisibility;
   onSeverityVisibilityChange?: (next: SeverityVisibility) => void;
   // Controlled-mode filter inputs. When provided, the parent owns the value
@@ -150,6 +161,8 @@ export function FleetSidebar({
   onSelect,
   layers,
   onLayerChange,
+  nasaOpacity,
+  onNasaOpacityChange,
   severityVisibility,
   onSeverityVisibilityChange,
   searchValue,
@@ -291,6 +304,27 @@ export function FleetSidebar({
                     {t.layers[k]}
                   </span>
                 </label>
+                {k === "nasa" && layers.nasa && onNasaOpacityChange ? (
+                  <div className="flex items-center gap-2 px-1 py-1 pl-6">
+                    <input
+                      type="range"
+                      min={0}
+                      max={1}
+                      step={0.05}
+                      value={typeof nasaOpacity === "number" ? nasaOpacity : 0.6}
+                      onChange={(e) => onNasaOpacityChange(Number(e.target.value))}
+                      aria-label={
+                        locale === "fr"
+                          ? "Opacité du calque NASA"
+                          : "NASA layer opacity"
+                      }
+                      className="flex-1 accent-[color:var(--color-info)]"
+                    />
+                    <span className="text-[0.65rem] tabular-nums text-[color:var(--color-text-muted)] w-9 text-right">
+                      {Math.round(((typeof nasaOpacity === "number" ? nasaOpacity : 0.6) * 100))}%
+                    </span>
+                  </div>
+                ) : null}
               </li>
             ))}
           </ul>

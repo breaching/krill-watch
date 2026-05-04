@@ -1,4 +1,7 @@
-import { fetchVesselSanctions } from "@/lib/krill-watch";
+import {
+  fetchVesselSanctions,
+  type VesselSanctionsResponse,
+} from "@/lib/krill-watch";
 import type { Locale } from "@/lib/i18n";
 
 const STRINGS = {
@@ -72,14 +75,21 @@ function datasetLabel(dataset: string): string {
 // Server component — async fetch + SSR render. The Python backend caches
 // each query for 24 h and the Next.js fetch caches for 6 h, so this section
 // is essentially free to render on every vessel page hit.
+//
+// `prefetched` mirrors the same pattern as `OperatorBackgroundSection`:
+// the parent page can launch this fetch alongside the others via
+// Promise.all and pass the result in to skip a serial round-trip.
 export async function SanctionsSection({
   slug,
   locale,
+  prefetched,
 }: {
   slug: string;
   locale: Locale;
+  prefetched?: VesselSanctionsResponse | null;
 }) {
-  const data = await fetchVesselSanctions(slug);
+  const data =
+    prefetched !== undefined ? prefetched : await fetchVesselSanctions(slug);
   const t = STRINGS[locale];
 
   // Hide entirely when the OSINT API is unreachable rather than render an

@@ -8,7 +8,7 @@ export const revalidate = 600;
 const STRINGS = {
   fr: {
     title: "Quatre campagnes suivies",
-    lead: "Les hubs OSINT par mission CPWF — preuves, flotte, calendrier, sources.",
+    lead: "Les hubs OSINT par campagne — preuves, flotte, calendrier, sources.",
     krill: { tag: "CCAMLR", title: "Krill antarctique" },
     whaling: { tag: "IWC", title: "Chasse à la baleine" },
     galapagos: { tag: "INN", title: "Galápagos" },
@@ -17,7 +17,7 @@ const STRINGS = {
   },
   en: {
     title: "Four campaigns tracked",
-    lead: "OSINT hubs per CPWF mission — evidence, fleet, calendar, sources.",
+    lead: "OSINT hubs per campaign — evidence, fleet, calendar, sources.",
     krill: { tag: "CCAMLR", title: "Antarctic krill" },
     whaling: { tag: "IWC", title: "Commercial whaling" },
     galapagos: { tag: "IUU", title: "Galápagos" },
