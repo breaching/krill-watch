@@ -1,6 +1,6 @@
 # krill-watch — Full UX/UI Audit (activist/journalist persona)
 
-**Status** : All P0 + P1 + P2 + most P3 items closed in commits 9b4cf36, 8059569, and the current "audit P3 cleanup" batch. See "Resolution log" at the bottom for what shipped and where.
+**Status** : All P0 + P1 + P2 + most P3 items closed in commits 9b4cf36, 8059569, then the audit P3 batch landed in commits `edc6da2`/`c1ee3be`/`954e68f`/`1099815`/`1d46577`/`7906a26` on 2026-05-04. The same 2026-05-04 sweep also caught a regression where `/en/{contribuer,legal,privacy,terms}` shipped `<html lang="fr">` because of `force-static` (closed in `0b00010` — see Resolution log entry #20). See "Resolution log" at the bottom for what shipped and where.
 
 **Date** : 2026-04-29
 **Stack tested** : FastAPI 8000 (workers AISStream OK, GFW cache 65 entries) + Next.js 15 / Turbopack 3000
@@ -241,7 +241,7 @@ H1 "Weekly digests" + description + message : "No digest available yet. The firs
 |---|---|---|---|
 | 1 | Hydration mismatch TimelineScrubber | ✅ shipped | `web/components/timeline/TimelineScrubber.tsx` — `now` stays `null` until first effect |
 | 2 | Duplicate React keys event log | ✅ shipped | `web/components/vessels/EventLogWithFilters.tsx` — `key={ev.id}` |
-| 3 | `<html lang="fr">` on /en | ✅ shipped | `web/app/layout.tsx` derives `lang` from `x-pathname` header set in `web/middleware.ts` |
+| 3 | `<html lang="fr">` on /en | ✅ shipped (revisited — see #20 below) | `web/app/layout.tsx` derives `lang` from `x-pathname` header set in `web/middleware.ts`. NB: the lang fix only worked for dynamic pages — see entry #20 for the regression that hit `force-static` routes. |
 | 4 | `<title>` + meta-desc per locale | ✅ shipped | `web/app/[locale]/layout.tsx` `META_BY_LOCALE` |
 | 5 | hreflang alternates | ✅ shipped | `[locale]/layout.tsx` `alternates.languages` + per-page metadata |
 | 6 | og:image fallback /en home | ✅ shipped | `[locale]/layout.tsx` openGraph.images defaults to `/api/og/campaign/krill` |
@@ -258,5 +258,6 @@ H1 "Weekly digests" + description + message : "No digest available yet. The firs
 | 17 | Domain inconsistency | ✅ shipped | All production URLs canonicalised on `krill-free.org` (`metadataBase`, `SITE_URL`, share URLs) |
 | 18 | No CAPTCHA / SecureDrop | ⏸ deferred | Operational decision — not a code change |
 | 19 | Sporadic FR untranslated | ⚙️ partial (2026-05-01) | "Flag:" → "Pavillon:" via new `vesselDetail.flagLabel` i18n key; remaining untranslated proper nouns ("Global Fishing Watch", "Marine Regions", etc.) are intentional brand names |
+| 20 | `force-static` pages on /en still ship `<html lang="fr">` | ✅ shipped (2026-05-04) | `web/app/[locale]/{contribuer,legal,privacy,terms}/page.tsx` switched from `dynamic = "force-static"` to `"force-dynamic"`. Cause: `force-static` runs `headers()` at build time when no request exists, so `langFromPath("")` defaulted to `"fr"` and was baked into the EN cache key for all four pages. Verified end-to-end: every `/en/{contribuer,legal,privacy,terms}` now responds `<html lang="en">`; FR variants unchanged. Closed in commit `0b00010`. |
 
 Bug 11 is fixed for new writes by the workers (which already use the proper em-dash) and for stored rows by the v4 startup migration that re-encodes any value containing the classic CP1252→UTF-8 mojibake bigrams (`â€`, `Ã`, `Â`).
