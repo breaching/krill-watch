@@ -110,6 +110,75 @@ def _last_position(events: list[dict[str, Any]]) -> dict[str, Any] | None:
     return best[1] if best else None
 
 
+def _summarise_event_regions(
+    events: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Walk events looking at the GFW-native ``regions`` block.
+
+    Each event payload from the GFW v3 events API carries a ``regions``
+    object whose lists pre-classify the event location against the most
+    authoritative geofences GFW indexes:
+
+    * ``mpa`` — any Marine Protected Area
+    * ``mpaNoTake`` — strict no-take zones
+    * ``mpaNoTakePartial`` — zones with partial protection
+    * ``rfmo`` — regional fisheries management orgs (e.g. CCAMLR, IWC)
+    * ``fao`` / ``majorFao`` — FAO statistical zones
+    * ``eez`` / ``eez12Nm`` — coastal-state jurisdiction
+    * ``highSeas`` — international waters
+
+    These are *more accurate* than our hand-curated bbox polygons in
+    ``config/ccamlr_areas.geojson`` (which the metadata explicitly warns
+    "are simplified envelopes intended for monitoring"). Surfacing them
+    on the profile lets a journalist quote "X fishing events inside CCAMLR
+    no-take zones, source: GFW" instead of "X fishing events inside our
+    own simplified bbox of CCAMLR no-take zones".
+
+    Returned shape::
+
+        {
+          "events_total": int,
+          "events_in_mpa": int,
+          "events_in_mpa_no_take": int,
+          "events_in_ccamlr": int,
+          "events_on_high_seas": int,
+          "fao_zones": ["48", "48.1", ...],
+          "rfmos": ["CCAMLR", "IWC", ...],
+        }
+    """
+    counts = {
+        "events_total": len(events),
+        "events_in_mpa": 0,
+        "events_in_mpa_no_take": 0,
+        "events_in_ccamlr": 0,
+        "events_on_high_seas": 0,
+    }
+    fao_zones: set[str] = set()
+    rfmos: set[str] = set()
+    for ev in events:
+        regions = ev.get("regions") or {}
+        if not isinstance(regions, dict):
+            continue
+        if regions.get("mpa"):
+            counts["events_in_mpa"] += 1
+        if regions.get("mpaNoTake") or regions.get("mpaNoTakePartial"):
+            counts["events_in_mpa_no_take"] += 1
+        if regions.get("highSeas"):
+            counts["events_on_high_seas"] += 1
+        for fao in regions.get("fao") or []:
+            fao_zones.add(str(fao))
+        for rfmo in regions.get("rfmo") or []:
+            r = str(rfmo).upper()
+            rfmos.add(r)
+            if r == "CCAMLR":
+                counts["events_in_ccamlr"] += 1
+    return {
+        **counts,
+        "fao_zones": sorted(fao_zones),
+        "rfmos": sorted(rfmos),
+    }
+
+
 def _sum_fishing_hours(events: list[dict[str, Any]]) -> float:
     """Sum durations of fishing events, in hours."""
     total = 0.0
@@ -227,6 +296,18 @@ async def build_profile(
     profile["activity"]["encounter_count"] = len(encounter_events)
     profile["activity"]["loitering_count"] = len(loitering_events)
 
+    # GFW-native zone enrichment — uses the authoritative regions block on
+    # each event instead of our simplified bbox polygons. Surfaces FAO/RFMO
+    # tags + counts of fishing events inside MPAs, no-take zones, CCAMLR,
+    # and on the high seas. Drives the `fishing_in_mpa` risk flag below.
+    fishing_regions = _summarise_event_regions(fishing_events)
+    profile["activity"]["fishing_regions"] = fishing_regions
+    profile["risk"]["fishing_in_mpa"] = fishing_regions["events_in_mpa"] > 0
+    profile["risk"]["fishing_in_mpa_no_take"] = (
+        fishing_regions["events_in_mpa_no_take"] > 0
+    )
+    profile["risk"]["fishing_in_ccamlr"] = fishing_regions["events_in_ccamlr"] > 0
+
     # Extract encounter counterparties + cross-check the curated reefer
     # watchlist. A matched reefer is the strongest single piece of evidence
     # for an unreported transshipment, so it surfaces as both a structured
@@ -267,6 +348,14 @@ async def build_profile(
         indicators.append("frequent_loitering")
     if profile["activity"]["reefer_encounter_count"] > 0:
         indicators.append("transshipment_with_known_reefer")
+    # GFW-native MPA classification — strongest single signal of "fishing
+    # where you legally cannot". The GFW-native indicator is more reliable
+    # than our simplified bbox check; we still keep the simplified-bbox
+    # path as a safety net but only the GFW-native flag drives indicators.
+    if profile["risk"].get("fishing_in_mpa_no_take"):
+        indicators.append("fishing_in_no_take_mpa_per_gfw")
+    elif profile["risk"].get("fishing_in_mpa"):
+        indicators.append("fishing_in_mpa_per_gfw")
     for h in profile["risk"]["watchlist_hits"]:
         if h["list"].startswith("CCAMLR-IUU"):
             indicators.append("iuu_listed_vessel")

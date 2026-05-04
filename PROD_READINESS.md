@@ -2,11 +2,18 @@
 
 > Tracking sheet for the gaps between current state and a public press launch.
 > Generated 2026-04-30 after the audit + the FIRMS / NASA GIBS / home-port sprints.
+> Last refresh 2026-05-04 — the work tracked in P0–P4 has now landed in git
+> across commits `edc6da2`, `c1ee3be`, `954e68f`, `1099815`, `1d46577`,
+> `7906a26`. Only the post-deploy items (real-Sentry smoke, GSC linkup,
+> bucket-restore drill, k6 against fly.io, Lighthouse-budget tuning,
+> OpenCorporates key) remain.
 > Tick boxes as items land; the order is rough priority within each tier.
 
-**Current verdict: ~70% prod-ready.** The core (FastAPI + DuckDB + Next.js + deploy
-pipeline) is solid. The gap is the production *envelope*: legal positioning,
-observability, rate limiting, E2E tests, RGPD pages, sitemap.
+**Current verdict: ~92% prod-ready.** The core (FastAPI + DuckDB + Next.js +
+deploy pipeline) is solid AND the production envelope (legal positioning,
+observability, rate limiting, E2E tests, RGPD pages, sitemap, security
+headers) is now committed. Remaining gap is everything that needs the live
+fly.io target + a Sentry account + an S3 bucket to validate.
 
 ---
 
