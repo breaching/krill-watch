@@ -17,19 +17,19 @@ const META_BY_LOCALE: Record<
   fr: {
     title: "krill-free — exposez l'industrie du krill antarctique",
     description:
-      "Site indépendant en soutien à la campagne Krill Wars de la Captain Paul Watson Foundation. Marques, navires et décideurs derrière l'effondrement du krill antarctique.",
+      "Outil OSINT open-source, indépendant, en soutien aux campagnes type Krill Wars contre la pêche industrielle dans les eaux protégées. Marques, navires et décideurs derrière l'effondrement du krill antarctique.",
     ogTitle: "krill-free",
     ogDescription:
-      "Exposez l'industrie du krill antarctique. Site compagnon de la campagne Krill Wars de la Captain Paul Watson Foundation.",
+      "Exposez l'industrie du krill antarctique. Projet indépendant, en soutien au travail de la Captain Paul Watson Foundation.",
     ogLocale: "fr_FR",
   },
   en: {
     title: "krill-free — expose the Antarctic krill industry",
     description:
-      "Independent companion to the Captain Paul Watson Foundation Krill Wars campaign. Brands, vessels and policymakers behind the collapse of Antarctic krill.",
+      "Independent open-source OSINT tool in support of the kind of work the Captain Paul Watson Foundation does on the Krill Wars front. Brands, vessels and policymakers behind the collapse of Antarctic krill.",
     ogTitle: "krill-free",
     ogDescription:
-      "Expose the Antarctic krill industry. A campaign companion to the Captain Paul Watson Foundation.",
+      "Expose the Antarctic krill industry. Independent project, in support of the Captain Paul Watson Foundation's work.",
     ogLocale: "en_GB",
   },
 };
