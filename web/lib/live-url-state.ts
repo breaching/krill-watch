@@ -4,7 +4,8 @@
 //   q        = search text
 //   bucket   = all | at-risk | live | in-mpa
 //   layers   = comma-separated list of visible map layers
-//              (graticule, zones, d1mpa, tracks24h, labels)
+//              (graticule, zones, d1mpa, tracks24h, labels, firms, nasa)
+//   nasaO    = NASA-overlay opacity (0..1, default 0.6 — omitted at default)
 // Anything missing falls back to DEFAULT_LIVE_STATE.
 
 import type { FleetBucket, FleetFilter } from "@/lib/fleet-filtering";
@@ -14,7 +15,11 @@ export type LayerKey =
   | "zones"
   | "d1mpa"
   | "tracks24h"
-  | "labels";
+  | "labels"
+  | "firms"
+  | "nasa";
+
+export const DEFAULT_NASA_OPACITY = 0.6;
 
 export type LayerVisibility = Record<LayerKey, boolean>;
 
@@ -22,6 +27,7 @@ export type LiveState = {
   selectedSlug: string | null;
   filter: FleetFilter;
   layers: LayerVisibility;
+  nasaOpacity: number;
 };
 
 const ALL_LAYERS: LayerKey[] = [
@@ -30,6 +36,8 @@ const ALL_LAYERS: LayerKey[] = [
   "d1mpa",
   "tracks24h",
   "labels",
+  "firms",
+  "nasa",
 ];
 
 const VALID_BUCKETS: ReadonlySet<string> = new Set([
@@ -45,12 +53,15 @@ export const DEFAULT_LAYER_VISIBILITY: LayerVisibility = {
   d1mpa: true,
   tracks24h: false,
   labels: false,
+  firms: false,
+  nasa: false,
 };
 
 export const DEFAULT_LIVE_STATE: LiveState = {
   selectedSlug: null,
   filter: { text: "", bucket: "all" },
   layers: DEFAULT_LAYER_VISIBILITY,
+  nasaOpacity: DEFAULT_NASA_OPACITY,
 };
 
 function parseBucket(raw: string | null): FleetBucket {
@@ -83,15 +94,24 @@ function serializeLayers(layers: LayerVisibility): string | null {
   return visible.join(",");
 }
 
+function parseNasaOpacity(raw: string | null): number {
+  if (raw == null) return DEFAULT_NASA_OPACITY;
+  const n = Number(raw);
+  if (!Number.isFinite(n)) return DEFAULT_NASA_OPACITY;
+  return Math.max(0, Math.min(1, n));
+}
+
 export function readLiveState(searchParams: URLSearchParams): LiveState {
   const slug = searchParams.get("v");
   const text = searchParams.get("q") ?? "";
   const bucket = parseBucket(searchParams.get("bucket"));
   const layers = parseLayers(searchParams.get("layers"));
+  const nasaOpacity = parseNasaOpacity(searchParams.get("nasaO"));
   return {
     selectedSlug: slug && slug.trim().length > 0 ? slug : null,
     filter: { text, bucket },
     layers,
+    nasaOpacity,
   };
 }
 
@@ -102,6 +122,13 @@ export function writeLiveState(state: LiveState): URLSearchParams {
   if (state.filter.bucket !== "all") params.set("bucket", state.filter.bucket);
   const layersStr = serializeLayers(state.layers);
   if (layersStr != null) params.set("layers", layersStr);
+  // Persist NASA opacity only when off-default + the layer is on.
+  if (
+    state.layers.nasa &&
+    Math.abs(state.nasaOpacity - DEFAULT_NASA_OPACITY) > 0.005
+  ) {
+    params.set("nasaO", state.nasaOpacity.toFixed(2));
+  }
   return params;
 }
 

@@ -188,7 +188,7 @@ export function VesselHistoryMap({ slug, apiBase, locale }: Props) {
         {t.title}
       </h2>
       <div className="relative rounded-xl overflow-hidden border border-[color:var(--color-border)]" style={{ height: 480 }}>
-        <div ref={containerRef} className="absolute inset-0" />
+        <div ref={containerRef} className="w-full h-full" />
         <VesselTrail map={map} history={visibleHistory} />
         {loading ? (
           <div className="absolute inset-0 flex items-center justify-center text-sm text-[color:var(--color-text-muted)] bg-[color:var(--color-bg)]/40">

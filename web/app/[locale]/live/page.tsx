@@ -37,7 +37,7 @@ function searchParamsToURLSearchParams(
 
 function toLiveFleet(v: VesselSummary): LiveFleetVessel {
   return {
-    mmsi: v.mmsi ?? "",
+    mmsi: v.mmsi ?? v.slug,
     slug: v.slug,
     name: v.name,
     flag: v.flag,
@@ -51,9 +51,13 @@ function toLiveFleet(v: VesselSummary): LiveFleetVessel {
           ts: v.last_position.ts,
           sog: null,
           cog: null,
+          port_name: v.last_position.port_name ?? null,
+          port_country: v.last_position.port_country ?? null,
+          port_note: v.last_position.port_note ?? null,
         }
       : null,
     last_seen: v.last_seen,
+    position_source: v.position_source ?? null,
   };
 }
 
@@ -70,8 +74,11 @@ export default async function LivePage({ params, searchParams }: PageProps) {
   const apiBase = apiBaseUrl() ?? "";
 
   const initialVessels = await fetchVesselSummaries();
+  // Keep vessels with a live AIS position OR a fallback home_port — the
+  // map distinguishes them by ``position_source`` and home-port markers
+  // are rendered as a grey hollow ring (no live ping).
   const initialFleet: LiveFleetVessel[] = initialVessels
-    .filter((v) => v.mmsi)
+    .filter((v) => v.last_position && v.last_position.lat != null)
     .map(toLiveFleet);
 
   // Strict mode: if the initial state asks for a vessel that doesn't exist
@@ -89,6 +96,7 @@ export default async function LivePage({ params, searchParams }: PageProps) {
     selectedSlug: initialState.selectedSlug,
     filter: initialState.filter,
     layers: initialState.layers,
+    nasaOpacity: initialState.nasaOpacity,
   };
   // Surface defaults to satisfy strict no-null types on layers/filter when
   // somebody fed garbage params to URL.

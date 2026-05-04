@@ -8,8 +8,9 @@ import { Flag } from "@/components/Flag";
 import { LiveStatusBanner } from "@/components/LiveStatusBanner";
 import { MissionBadge } from "@/components/MissionBadge";
 import { Acronym } from "@/components/Acronym";
-import { fetchLivePositions, apiBaseUrl } from "@/lib/krill-watch";
+import { fetchVesselSummaries, apiBaseUrl, type VesselSummary } from "@/lib/krill-watch";
 import { VesselsMapClient } from "@/components/map/VesselsMapClient";
+import type { LiveFleetVessel } from "@/components/map/LiveTrackerMap";
 
 const MISSION_ORDER: VesselMission[] = [
   "krill",
@@ -48,7 +49,34 @@ export default async function VesselsPage({
   const typed: Locale = locale;
   const t = getDict(typed).vessels;
 
-  const [livePositions] = await Promise.all([fetchLivePositions()]);
+  const summaries = await fetchVesselSummaries();
+  // Include vessels with EITHER a live AIS position OR a fallback home_port
+  // — the map distinguishes them visually via ``position_source``.
+  const fleet: LiveFleetVessel[] = summaries
+    .filter((v: VesselSummary) => v.last_position && v.last_position.lat != null)
+    .map((v: VesselSummary) => ({
+      // mmsi is required by the type but irrelevant for home-port markers;
+      // fall back to slug so the dedupe key stays unique.
+      mmsi: v.mmsi ?? v.slug,
+      slug: v.slug,
+      name: v.name,
+      flag: v.flag,
+      severity: v.severity,
+      friendly: v.friendly,
+      current_zones: v.current_zones,
+      last_position: {
+        lat: v.last_position!.lat,
+        lon: v.last_position!.lon,
+        ts: v.last_position!.ts,
+        sog: null,
+        cog: null,
+        port_name: v.last_position!.port_name ?? null,
+        port_country: v.last_position!.port_country ?? null,
+        port_note: v.last_position!.port_note ?? null,
+      },
+      last_seen: v.last_seen,
+      position_source: v.position_source ?? null,
+    }));
   const base = apiBaseUrl();
 
   return (
@@ -61,7 +89,7 @@ export default async function VesselsPage({
       {/* Fleet map with ambient traffic toggle */}
       <Suspense fallback={<div className="mt-6 h-[480px] rounded-xl bg-[color:var(--color-surface)] border border-[color:var(--color-border)] animate-pulse" />}>
         <VesselsMapClient
-          fleet={livePositions}
+          fleet={fleet}
           apiBase={base}
           locale={typed}
         />

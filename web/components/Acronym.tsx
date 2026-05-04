@@ -56,9 +56,17 @@ export function Acronym({ term, locale, children, className }: Props) {
       <button
         type="button"
         aria-expanded={open}
-        aria-controls={popoverId}
+        aria-controls={open ? popoverId : undefined}
         title={tooltip}
-        onClick={() => setOpen((o) => !o)}
+        onClick={(e) => {
+          // Acronym is sometimes embedded inside a parent <a> (e.g. inside the
+          // LiveStatusBanner card link). Without stopPropagation, clicking the
+          // tooltip toggle would trigger the surrounding link instead of opening
+          // the popover.
+          e.stopPropagation();
+          e.preventDefault();
+          setOpen((o) => !o);
+        }}
         className={cn(
           "acronym bg-transparent border-0 p-0 cursor-help align-baseline inline",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent)] rounded-sm",

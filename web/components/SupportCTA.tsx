@@ -5,19 +5,19 @@ const STRINGS = {
   fr: {
     label: "Soutenir CPWF",
     bannerLead:
-      "Cette enquête est conduite par la Captain Paul Watson Foundation.",
+      "Soutenez les missions de terrain de la Captain Paul Watson Foundation.",
     bannerBody:
-      "Le pipeline OSINT que vous parcourez existe parce que CPWF finance les opérations en mer, le matériel d'observation, et la veille terrain qui produisent les preuves recoupées ici.",
-    bannerCta: "Soutenir les missions CPWF →",
+      "krill-watch est un projet indépendant qui s'inspire du travail de CPWF. La fondation finance les opérations en mer, le matériel d'observation et la veille terrain qui rendent ce type d'enquête possible. Soutenir leurs campagnes, c'est financer ce qui se passe sur l'eau.",
+    bannerCta: "Faire un don à CPWF →",
     minimalCta: "Soutenir CPWF →",
   },
   en: {
     label: "Support CPWF",
     bannerLead:
-      "This investigation is conducted by the Captain Paul Watson Foundation.",
+      "Support the Captain Paul Watson Foundation's field campaigns.",
     bannerBody:
-      "The OSINT pipeline you're browsing exists because CPWF funds the at-sea operations, the observation gear, and the on-the-ground watch that produce the cross-checked evidence here.",
-    bannerCta: "Support CPWF missions →",
+      "krill-watch is an independent project inspired by CPWF's work. The foundation funds the at-sea operations, the observation gear and the on-the-ground watch that make this kind of investigation possible. Backing their campaigns is backing what happens on the water.",
+    bannerCta: "Donate to CPWF →",
     minimalCta: "Support CPWF →",
   },
 } as const;

@@ -1,4 +1,8 @@
-import { fetchVesselOperatorBackground } from "@/lib/krill-watch";
+import Image from "next/image";
+import {
+  fetchVesselOperatorBackground,
+  type VesselOperatorBackgroundResponse,
+} from "@/lib/krill-watch";
 import type { Locale } from "@/lib/i18n";
 
 const STRINGS = {
@@ -69,14 +73,25 @@ function FactRow({
 // Server component — async fetch, SSR render. Returns null when the
 // upstream is unreachable or the operator has no Wikidata page so the
 // vessel page does not show an empty box.
+//
+// `prefetched` lets the parent page parallelise this fetch alongside
+// the other vessel-detail calls (Promise.all) and pass the result in
+// directly, instead of paying a serial round-trip when this component
+// is rendered. When unset we fall back to fetching ourselves so the
+// component remains usable in isolation.
 export async function OperatorBackgroundSection({
   slug,
   locale,
+  prefetched,
 }: {
   slug: string;
   locale: Locale;
+  prefetched?: VesselOperatorBackgroundResponse | null;
 }) {
-  const data = await fetchVesselOperatorBackground(slug);
+  const data =
+    prefetched !== undefined
+      ? prefetched
+      : await fetchVesselOperatorBackground(slug);
   const t = STRINGS[locale];
   if (!data || !data.background) return null;
   const bg = data.background;
@@ -131,11 +146,18 @@ export async function OperatorBackgroundSection({
         <div className="md:col-span-1">
           <div className="card p-4">
             {bg.wikipedia_thumbnail && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
+              // Wikimedia thumbnails are stable URLs and we don't know
+              // the dimensions ahead of time — `unoptimized` keeps the
+              // payload fetched directly from upstream while still
+              // benefiting from `loading="lazy"` and an explicit aspect
+              // ratio (no CLS). Hosts allowed via next.config.ts.
+              <Image
                 src={bg.wikipedia_thumbnail}
                 alt={operatorLabel}
-                className="w-full rounded-lg mb-3 object-cover"
+                width={320}
+                height={180}
+                unoptimized
+                className="w-full rounded-lg mb-3 object-cover h-auto"
                 style={{ maxHeight: 180 }}
               />
             )}
