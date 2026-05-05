@@ -111,10 +111,27 @@ Signal weights (v0.4.2):
 
 See [`calibration.md`](calibration.md) for weight justifications, validation cases, and the re-calibration procedure.
 
-**Known stubs** — scores are currently upper bounds because:
-- `config/ccamlr_transhipment_authorized.json` — CM 10-09 authorized reefer list is empty; every encounter triggers `reefer_not_authorized` by default (report displays a warning banner).
-- `config/ofac_fishing_sanctions.json` — 157 PRC-flagged vessel IMOs from the Dec 2022 OFAC designation are not yet extracted; operator-pattern fallback only.
-- CCAMLR transhipment zone polygons not yet in `config/ccamlr_areas.geojson` — `outside_authorized_zone` fires by default.
+**Live data sources powering the scorer:**
+- **OpenSanctions** (`src/sanctions_client.py`) is queried at vessel-build time
+  for SDN / EU / UK / UN / FOC / NCP-IUU matches. The frozen
+  `config/ofac_fishing_sanctions.json` only acts as an offline fallback when
+  the OpenSanctions API is unreachable (air-gapped runs, weekly digest jobs
+  without network).
+- **GFW v3 events `regions` block** (`src/osint_profiler._summarise_event_regions`)
+  classifies fishing events against authoritative MPA / no-take / FAO / RFMO
+  geofences. The simplified bboxes in `config/ccamlr_areas.geojson` are kept
+  as a fallback for AIS-gap zone classification only.
+- **Marine Regions** EEZ + GMR + IWC sanctuary GeoJSONs in
+  `config/maritime_zones/` cover the Galápagos, Senegal, Mauritania, Guinea,
+  and IWC Southern Ocean Whale Sanctuary campaigns.
+
+**Remaining gaps** — scores keep an upper bound when:
+- `config/ccamlr_transhipment_authorized.json` is still empty: the CM 10-09
+  authorized reefer list is restricted (CCAMLR member-state portal). The
+  curated `config/reefer_watchlist.json` covers the Aker BioMarine declared
+  reefers used in our test cases. When an encounter cannot be matched against
+  either list, the report shows a warning banner instead of asserting
+  unauthorized status.
 
 ---
 
@@ -132,7 +149,7 @@ Step-by-step workflows for weekly fleet triage, encounter deep-dives, and dossie
 | Transhipment detector | Shipped | v0.4.2 — six signals, 107 tests, weekly HTML report |
 | Weekly HTML review report | Shipped | `python main.py --mode transhipment-review` |
 | Investigator UI (`web/`) | Shipped | Home triage, `/vessels` fleet map, `/vessels/{slug}` full-bleed track, `/transhipments` review |
-| Datasets compilation | Stub | CM 10-09 authorized reefers, OFAC vessel list, transhipment zone polygons — see calibration.md |
+| Datasets compilation | Live + curated | OpenSanctions live (OFAC/EU/UN/UK/FOC), GFW-native MPA/RFMO regions, Marine Regions EEZs. CM 10-09 authorized-reefer list still requires CCAMLR member-state access. |
 | RPi / offline vessel mode | Deferred | Architecture documented; hardware integration not yet implemented |
 
 ---
