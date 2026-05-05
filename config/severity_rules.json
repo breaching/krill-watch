@@ -1,8 +1,8 @@
 {
   "metadata": {
-    "version": "1",
-    "last_updated": "2026-04-27",
-    "notes": "Severity scoring is intentionally external so a journalist or CCAMLR commissioner can audit *why* a vessel was flagged. Each rule contributes either a hard CRITICAL flag or points toward the suspicious/watch tier. The total points are mapped to a tier via the thresholds block."
+    "version": "2",
+    "last_updated": "2026-05-05",
+    "notes": "Severity scoring is intentionally external so a journalist or CCAMLR commissioner can audit *why* a vessel was flagged. Each rule contributes either a hard CRITICAL flag or points toward the suspicious/watch tier. The total points are mapped to a tier via the thresholds block. v2 (2026-05-05) wires GFW-native region tags from the v3 events API: fishing inside a no-take MPA is now hard_critical, fishing inside any MPA bumps SUSPICIOUS, and known transhipment hot-spots feed the watch tier."
   },
   "tiers": [
     { "name": "SUSPICIOUS", "min_score": 3 },
@@ -24,6 +24,22 @@
       "min": 1,
       "hard_critical": true,
       "reason": "AIS gap inside an MPA"
+    },
+    {
+      "id": "fishing_in_no_take_mpa",
+      "kind": "threshold",
+      "field": "activity.fishing_regions.events_in_mpa_no_take",
+      "min": 1,
+      "hard_critical": true,
+      "reason": "Fishing event inside a no-take MPA (GFW regions)"
+    },
+    {
+      "id": "fishing_in_mpa",
+      "kind": "threshold",
+      "field": "activity.fishing_regions.events_in_mpa",
+      "min": 1,
+      "score": 3,
+      "reason": "Fishing event inside a Marine Protected Area (GFW regions)"
     },
     {
       "id": "operator_watchlist",

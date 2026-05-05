@@ -107,3 +107,34 @@ def test_trace_carries_rule_reason() -> None:
 def test_rules_version_round_trips() -> None:
     out = _engine().score(_profile())
     assert out["rules_version"]
+
+
+def test_fishing_in_no_take_mpa_is_hard_critical() -> None:
+    p = _profile(activity={"fishing_regions": {"events_in_mpa_no_take": 1}})
+    out = _engine().score(p)
+    assert out["severity"] == "CRITICAL"
+    assert any(t["id"] == "fishing_in_no_take_mpa" and t["critical"] for t in out["trace"])
+
+
+def test_fishing_in_mpa_promotes_to_suspicious() -> None:
+    p = _profile(
+        activity={
+            "fishing_regions": {
+                "events_in_mpa": 4,
+                "events_in_mpa_no_take": 0,
+            }
+        }
+    )
+    out = _engine().score(p)
+    assert out["severity"] == "SUSPICIOUS"
+    ids = {t["id"] for t in out["trace"]}
+    assert "fishing_in_mpa" in ids
+    assert "fishing_in_no_take_mpa" not in ids
+
+
+def test_no_fishing_regions_does_not_fire_mpa_rules() -> None:
+    p = _profile(activity={"fishing_regions": {"events_in_mpa": 0, "events_in_mpa_no_take": 0}})
+    out = _engine().score(p)
+    ids = {t["id"] for t in out["trace"]}
+    assert "fishing_in_mpa" not in ids
+    assert "fishing_in_no_take_mpa" not in ids

@@ -562,7 +562,7 @@ export function LiveTrackerMap(props: Props) {
         const f = e.features[0];
         const slug = String(f.properties?.slug || "");
         if (clickActionRef.current === "popup") {
-          const name = escapeHtml(String(f.properties?.name || "Vessel"));
+          const name = escapeHtml(String(f.properties?.name || (localeRef.current === "fr" ? "Navire" : "Vessel")));
           const sev = String(f.properties?.severity || "UNKNOWN");
           const color = String(f.properties?.color || "#6b7a8c");
           const flagA2 = String(f.properties?.flag_a2 || "XX");
@@ -625,7 +625,7 @@ export function LiveTrackerMap(props: Props) {
         // Don't replace a sticky click-popup with a hover preview.
         if (popupStickyRef.current) return;
         const f = e.features[0];
-        const name = escapeHtml(String(f.properties?.name || "Vessel"));
+        const name = escapeHtml(String(f.properties?.name || (localeRef.current === "fr" ? "Navire" : "Vessel")));
         const sev = String(f.properties?.severity || "UNKNOWN");
         if (popupRef.current) popupRef.current.remove();
         void import("maplibre-gl").then(({ Popup }) => {
@@ -709,7 +709,7 @@ export function LiveTrackerMap(props: Props) {
         if (!e.features?.length) return;
         const f = e.features[0];
         const slug = String(f.properties?.slug || "");
-        const name = escapeHtml(String(f.properties?.name || "Vessel"));
+        const name = escapeHtml(String(f.properties?.name || (localeRef.current === "fr" ? "Navire" : "Vessel")));
         const flagA2 = String(f.properties?.flag_a2 || "XX");
         const portName = String(f.properties?.port_name || "");
         const portCountry = String(f.properties?.port_country || "");

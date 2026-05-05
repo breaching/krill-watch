@@ -48,6 +48,7 @@ web/*.tsbuildinfo
 web/test-results/
 web/playwright-report/
 web/playwright/.cache/
+test-results/
 
 # Superpowers brainstorming working directory (mockups, server state)
 .superpowers/
