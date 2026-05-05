@@ -47,6 +47,10 @@ export async function generateMetadata({
         en: "/en/digest",
       },
     },
+    openGraph: {
+      images: [{ url: "/api/og/default", width: 1200, height: 630, alt: "krill-watch" }],
+    },
+    twitter: { card: "summary_large_image", images: ["/api/og/default"] },
   };
 }
 
