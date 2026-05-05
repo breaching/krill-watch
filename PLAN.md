@@ -100,15 +100,15 @@
 - 🟢 Phases 0-7 : complètes — pipeline fonctionnel et validé en live
 - 🟢 Phase 1 (vessels) : 14/14 IMO+MMSI vérifiés contre GFW (`scripts/verify_fleet.py`)
 - 🟢 Pipeline en prod : 1er run live → 14 navires, 11 positions, données fishing/encounters/loitering réelles
-- 🟡 Phase 8 : 4/6 — manque screenshot, CI, GIF
-- ⚪ TODO opérationnel :
-  - **Score risque enrichi** : aujourd'hui `severity` repose uniquement sur AIS gaps. Sae In Leader (60 loitering, 10 encounters) ressort `NORMAL` faute de gap — à recalibrer (incorporer encounters_count, loitering_count, et `regions.mpa` issus des events GFW)
+- 🟢 Phase 8 : CI GitHub Actions livrée (`.github/workflows/ci.yml` — pytest + Next build + Playwright e2e + Lighthouse + axe-core).
+- 🟢 TODO opérationnel — fait :
+  - **Score risque enrichi** : `config/severity_rules.json` v2 incorpore désormais `encounter_count`, `loitering_count`, `reefer_encounter_count`, `fishing_regions.events_in_mpa` (SUSPICIOUS) et `events_in_mpa_no_take` (CRITICAL hard). Sae In Leader / Sejong sortent maintenant `SUSPICIOUS` sans dépendre des gaps AIS.
+  - **`regions.fao` + `regions.mpa`** : exploités via `_summarise_event_regions` dans `osint_profiler.py`. Profils exposent `activity.fishing_regions.{events_in_mpa, events_in_mpa_no_take, events_in_ccamlr, fao_zones, rfmos}`.
+  - **Yong Li / Fu Xing Hai pas de position** : résolu par le fallback `home_port` (commit `7906a26`) — chaque vaisseau de la flotte a maintenant une position publiée (via AIS si possible, sinon port d'attache annoté).
+- ⚪ TODO opérationnel — restant :
   - **Antarctic Sea retourne 0 events** : à investiguer (peut-être un GFW vesselId différent ; le navire a effectivement subi l'éperonnage le 31/03/2026)
-  - **Yong Li / Fu Xing Hai pas de position** : pas d'events suffisants — à recheck après quelques semaines
-  - **Polygones CCAMLR officiels** : remplacer les bbox simplifiés par les shapefiles depuis data.ccamlr.org
-  - **`regions.fao` + `regions.mpa`** : exploiter les champs zones natifs des events GFW (plus précis que mes polygones)
+  - **Polygones CCAMLR officiels** : remplacer les bbox simplifiés par les shapefiles depuis data.ccamlr.org. Mitigation actuelle : les `regions.mpa` GFW-native font autorité quand un event GFW existe ; les bbox ne servent que pour la zone-classification d'AIS gaps (path mineur).
   - Screenshot dashboard pour README + GIF démo
-  - CI GitHub Actions
 
 ## Résultats du 1er run live (2026-04-27)
 
