@@ -7,8 +7,10 @@ ENV PYTHONUNBUFFERED=1 \
 WORKDIR /app
 
 # System deps for shapely / duckdb wheels.
+# curl: pour les healthchecks Coolify (python:3.12-slim ne l'inclut pas par défaut).
 RUN apt-get update && apt-get install -y --no-install-recommends \
         ca-certificates \
+        curl \
         libgeos-c1v5 \
     && rm -rf /var/lib/apt/lists/*
 
