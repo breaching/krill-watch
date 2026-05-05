@@ -131,7 +131,7 @@ Test sur `2026-04-28-antarctic-endurance-zone-entered-d1mpa` (1 incident dans la
 ✅ **Incident OG** : CRITICAL badge + UTC timestamp, nom de l'événement en gros, vessel chip en bas-gauche avec score/coords, **radar stylisé avec target rouge** en bas-droite. Editorial design quality.
 ✅ Campaign OG : 1200×630 OK (visuel non vérifié en détail)
 
-⚠ `/api/og` (default) renvoie 404 — pas critique mais une OG default pour `/` serait utile.
+✅ `/api/og/default` rend une OG card générique 1200×630 PNG (edge runtime, cache 24 h) — utilisable comme fallback share target pour la home et les pages sans dossier dédié. Shipped 2026-05-05.
 
 ### 8. Contribute form `/contribuer`
 **Verdict : ✅ Functional, ⚠ UX security communication**
