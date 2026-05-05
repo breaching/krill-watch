@@ -5,4 +5,4 @@
 
 -r requirements-core.txt
 
-weasyprint==63.1
+weasyprint==68.1
