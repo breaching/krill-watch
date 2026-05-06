@@ -9,6 +9,9 @@ metric2Label: "Saison principale"
 metric2Value: "Nov–Mai"
 metric3Label: "Cadre"
 metric3Value: "CCAMLR"
+videoYoutubeId: vTOUfMZ4o3Y
+videoTitle: "Operation Krill Wars — l'intervention du M/V Bandero contre Aker (CPWF, mars 2026)"
+videoSourceUrl: https://www.paulwatsonfoundation.org/operation-krill-wars/
 legalHeading: "CCAMLR — un cadre, mais pas une protection garantie"
 legalBody: "La CCAMLR (Convention pour la conservation de la faune et la flore marines de l'Antarctique, en vigueur depuis 1982) régule la pêche dans la zone de Convention au sud de 60°S. Le krill est encadré par la mesure de conservation 51-07, avec un plafond global et un découpage en sous-zones (48.1, 48.2, 48.3, 48.4) pour éviter une concentration excessive d'effort.\n\nLa Commission décide par consensus — chaque membre dispose d'un veto de fait. Les propositions d'aires marines protégées D1MPA (péninsule antarctique) et MoSor (mer de Weddell) sont bloquées depuis plusieurs années par la Russie et la Chine. La conséquence opérationnelle : aucune zone fermée à la pêche industrielle dans le secteur où l'effort se concentre.\n\nQuand le quota d'une sous-zone est atteint, la CCAMLR notifie une fermeture déclenchée (trigger closure) et les navires doivent quitter la zone. La sous-zone 48.1, la plus productive et la plus proche des colonies de manchots, a été fermée par déclenchement plusieurs saisons consécutives — un signal d'alerte sur la concentration de l'effort de pêche."
 seasonMonths: 1,2,3,4,5,11,12

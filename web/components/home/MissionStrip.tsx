@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { type Locale, getDict } from "@/lib/i18n";
 import { VESSELS } from "@/data/vessels";
@@ -7,6 +8,13 @@ import { VESSELS } from "@/data/vessels";
 // `west_africa` mission tags, so no name-prefix workaround is needed.
 
 type TileKey = "krill" | "whaling" | "iuuGalapagos" | "iuuWestAfrica";
+
+function ogSlugFor(key: TileKey): string {
+  if (key === "krill") return "krill";
+  if (key === "whaling") return "whaling";
+  if (key === "iuuGalapagos") return "galapagos";
+  return "west-africa";
+}
 
 function countFor(key: TileKey): number {
   if (key === "krill") {
@@ -60,25 +68,37 @@ export function MissionStrip({ locale }: { locale: Locale }) {
             <li key={key}>
               <Link
                 href={campaignHrefFor(locale, key)}
-                className="card p-5 block h-full transition-all hover:scale-[1.01]"
+                className="card block h-full overflow-hidden transition-all hover:scale-[1.01]"
                 style={{
                   borderColor: `color-mix(in srgb, ${tone} 25%, var(--color-border))`,
                 }}
               >
-                <div
-                  className="text-xs font-mono uppercase tracking-wider mb-2"
-                  style={{ color: tone }}
-                >
-                  {tile.title}
+                <div className="relative w-full aspect-[1200/630] bg-[color:var(--color-surface)] border-b border-[color:var(--color-border)]">
+                  <Image
+                    src={`/api/og/campaign/${ogSlugFor(key)}?locale=${locale}`}
+                    alt={tile.title}
+                    fill
+                    sizes="(min-width: 1024px) 280px, (min-width: 768px) 45vw, 100vw"
+                    className="object-cover"
+                    unoptimized
+                  />
                 </div>
-                <p className="text-[0.95rem] leading-relaxed text-[color:var(--color-text)]">
-                  {tile.blurb}
-                </p>
-                <div className="mt-4 flex items-baseline justify-between text-xs text-[color:var(--color-text-muted)]">
-                  <span className="font-mono uppercase tracking-wider">
-                    {t.missionsCount.replace("{count}", String(count))}
-                  </span>
-                  <span style={{ color: tone }}>{t.missionsLink}</span>
+                <div className="p-5">
+                  <div
+                    className="text-xs font-mono uppercase tracking-wider mb-2"
+                    style={{ color: tone }}
+                  >
+                    {tile.title}
+                  </div>
+                  <p className="text-[0.95rem] leading-relaxed text-[color:var(--color-text)]">
+                    {tile.blurb}
+                  </p>
+                  <div className="mt-4 flex items-baseline justify-between text-xs text-[color:var(--color-text-muted)]">
+                    <span className="font-mono uppercase tracking-wider">
+                      {t.missionsCount.replace("{count}", String(count))}
+                    </span>
+                    <span style={{ color: tone }}>{t.missionsLink}</span>
+                  </div>
                 </div>
               </Link>
             </li>

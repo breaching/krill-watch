@@ -9,6 +9,9 @@ metric2Label: "Saisons clés"
 metric2Value: "Mai–Sep"
 metric3Label: "Cadre"
 metric3Value: "CBI / IWC"
+videoYoutubeId: hoRPKRxnwH8
+videoTitle: "Operation Kangei Maru — la nouvelle campagne CPWF contre la chasse industrielle japonaise"
+videoSourceUrl: https://www.paulwatsonfoundation.org/%F0%9F%93%A2-operation-kangei-maru-japan-must-be-stopped-%F0%9F%9A%A8/
 legalHeading: "CBI 1946 — un moratoire commercial sans force exécutoire"
 legalBody: "La Commission baleinière internationale, créée par la Convention internationale de 1946 sur la réglementation de la chasse à la baleine, a adopté en 1982 un moratoire sur la chasse commerciale, entré en vigueur lors de la saison 1985-86. Trois États membres y ont déposé une objection ou s'en sont retirés : l'Islande (objection puis retour conditionnel), la Norvège (objection en vigueur depuis 1992) et le Japon (qui a quitté la CBI en juillet 2019 pour reprendre une chasse commerciale dans ses propres eaux).\n\nLa CBI maintient deux sanctuaires baleiniers : l'océan Austral (1994) et l'océan Indien (1979). Toute incursion d'un baleinier industriel dans ces zones constitue un signal politique majeur. Le Japon a longtemps utilisé l'exception de chasse scientifique de l'article VIII jusqu'à un arrêt de la Cour internationale de Justice en 2014 condamnant le programme JARPA II.\n\nLa CBI ne dispose d'aucun mécanisme exécutoire — pas de tribunal, pas de sanctions, pas de force d'inspection. Les contrevenants encourent au maximum la pression diplomatique et l'opinion publique."
 seasonMonths: 5,6,7,8,9

@@ -9,6 +9,9 @@ metric2Label: "Main season"
 metric2Value: "Nov–May"
 metric3Label: "Framework"
 metric3Value: "CCAMLR"
+videoYoutubeId: vTOUfMZ4o3Y
+videoTitle: "Operation Krill Wars — M/V Bandero confronts Aker (CPWF, March 2026)"
+videoSourceUrl: https://www.paulwatsonfoundation.org/operation-krill-wars/
 legalHeading: "CCAMLR — a framework, not a guarantee"
 legalBody: "CCAMLR (Commission for the Conservation of Antarctic Marine Living Resources, in force since 1982) governs fishing in the Convention Area south of 60°S. Krill is regulated under conservation measure 51-07, with a global cap and a partition into subareas (48.1, 48.2, 48.3, 48.4) to limit concentrated effort.\n\nDecisions are made by consensus — every member effectively holds a veto. Marine Protected Area proposals D1MPA (Antarctic Peninsula) and MoSor (Weddell Sea) have been blocked for years by Russia and China. The operational consequence: no closed zone in the sector where fishing effort is heaviest.\n\nWhen a subarea quota is reached, CCAMLR issues a trigger closure and vessels must leave. Subarea 48.1 — the most productive and the closest to penguin colonies — has been triggered closed several seasons in a row, a signal of effort concentration."
 seasonMonths: 1,2,3,4,5,11,12

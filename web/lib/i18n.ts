@@ -150,11 +150,11 @@ const FR: Dict = {
     vessels: "Navires",
   },
   home: {
-    badge: "OSINT maritime — quatre campagnes suivies en continu",
+    badge: "OSINT maritime — projet indépendant, quatre campagnes suivies en continu",
     title: "Collecte de preuves",
     titleAccent: "sur les flottes industrielles qui opèrent en zones protégées.",
     heroLead:
-      "Nous suivons en continu les navires industriels qui opèrent dans des aires marines protégées et des sanctuaires. Chaque alerte est horodatée, sourcée et reproductible.",
+      "Outil OSINT open-source construit par un sympathisant des campagnes Captain Paul Watson Foundation et Sea Shepherd. Le pipeline suit en continu les navires industriels qui entrent dans des aires marines protégées et des sanctuaires. Chaque alerte est horodatée, sourcée et reproductible.",
     heroSub:
       "Tableau de bord OSINT — AIS public, Global Fishing Watch, registres officiels. Les coupures AIS en eaux protégées sont signalées automatiquement.",
     ctaPrimary: "Ouvrir le tracker",
@@ -259,7 +259,7 @@ const FR: Dict = {
       "Pourquoi krill-watch existe, ce qui se joue derrière les campagnes que nous suivons, comment l'outil collecte ses preuves, et où sont ses limites.",
     whyHeading: "Pourquoi cet outil",
     whyBody:
-      "krill-watch est un projet indépendant qui rend visibles les flottes industrielles opérant dans des aires marines protégées, des sanctuaires baleiniers ou les zones économiques exclusives d'États qui n'ont pas les moyens de les surveiller. L'outil s'inspire du travail de terrain de la Captain Paul Watson Foundation et a vocation à le soutenir, sans en faire officiellement partie. Son rôle n'est pas de juger, c'est de documenter — et de mettre les éléments à disposition des enquêteurs, journalistes et régulateurs qui pourront agir.",
+      "krill-watch est un projet personnel et indépendant, construit par un sympathisant des campagnes de la Captain Paul Watson Foundation et de Sea Shepherd, sensible à la cause de la pêche illégale. L'outil rend visibles les flottes industrielles opérant dans des aires marines protégées, des sanctuaires baleiniers ou les zones économiques exclusives d'États qui n'ont pas les moyens de les surveiller. Il s'inspire du travail de terrain de CPWF et de Sea Shepherd et a vocation à le soutenir — sans aucune affiliation officielle avec l'une ou l'autre de ces organisations. Son rôle n'est pas de juger, c'est de documenter, et de mettre les éléments à disposition des enquêteurs, journalistes et régulateurs qui pourront agir.",
     stakesHeading: "Ce qui est en jeu",
     stakesLead:
       "Quatre campagnes, quatre écosystèmes, quatre cadres réglementaires. Un même outil de collecte.",
@@ -297,7 +297,7 @@ const FR: Dict = {
     tagline:
       "Outil OSINT open-source, indépendant, pour le suivi des flottes industrielles dans les zones marines protégées.",
     disclaimer:
-      "Projet indépendant. Non affilié à la Captain Paul Watson Foundation — krill-watch s'inspire de leur travail et soutient leurs campagnes, sans en faire officiellement partie.",
+      "Projet personnel et indépendant, construit par un sympathisant. Aucune affiliation avec la Captain Paul Watson Foundation ni avec Sea Shepherd — krill-watch s'inspire de leur travail et soutient leurs campagnes, sans en faire officiellement partie.",
     sources: "Sources",
     project: "Le projet",
     about: "À propos",
@@ -342,11 +342,11 @@ const EN: Dict = {
     vessels: "Vessels",
   },
   home: {
-    badge: "Maritime OSINT — four campaigns under continuous watch",
+    badge: "Maritime OSINT — independent project, four campaigns under continuous watch",
     title: "Evidence collection",
     titleAccent: "on industrial fleets operating inside protected waters.",
     heroLead:
-      "We continuously track industrial vessels operating inside marine protected areas and sanctuaries. Every alert is timestamped, sourced, and reproducible.",
+      "Open-source OSINT tool built by a supporter of the Captain Paul Watson Foundation and Sea Shepherd campaigns. The pipeline continuously tracks industrial vessels entering marine protected areas and sanctuaries. Every alert is timestamped, sourced, and reproducible.",
     heroSub:
       "OSINT dashboard — public AIS, Global Fishing Watch, official registries. AIS gaps inside protected waters are flagged automatically.",
     ctaPrimary: "Open the tracker",
@@ -450,7 +450,7 @@ const EN: Dict = {
       "Why krill-watch exists, what's at stake behind the campaigns we track, how the tool collects its evidence, and where its limits are.",
     whyHeading: "Why this tool exists",
     whyBody:
-      "krill-watch is an independent open-source project that makes industrial fleets visible inside marine protected areas, whale sanctuaries, and the exclusive economic zones of states that lack the resources to monitor them. It is built in support of the Captain Paul Watson Foundation's field campaigns, and aims to help that work — without being an official part of it. The tool's role is not to judge: it is to document, and to put the elements in the hands of investigators, journalists and regulators who can act.",
+      "krill-watch is a personal, independent open-source project built by a supporter of the Captain Paul Watson Foundation and Sea Shepherd campaigns, who cares deeply about IUU fishing. The tool makes industrial fleets visible inside marine protected areas, whale sanctuaries, and the exclusive economic zones of states that lack the resources to monitor them. It is built in support of CPWF and Sea Shepherd's field work — but is in no way officially affiliated with either organisation. The tool's role is not to judge: it is to document, and to put the elements in the hands of investigators, journalists and regulators who can act.",
     stakesHeading: "What's at stake",
     stakesLead:
       "Four campaigns, four ecosystems, four regulatory frameworks. One collection pipeline.",
@@ -488,7 +488,7 @@ const EN: Dict = {
     tagline:
       "Independent open-source OSINT tool tracking industrial fleets inside protected waters.",
     disclaimer:
-      "Independent project. Not affiliated with the Captain Paul Watson Foundation — krill-watch is built in support of their work, but is not part of it.",
+      "Personal, independent project built by a supporter. No affiliation with the Captain Paul Watson Foundation or Sea Shepherd — krill-watch is inspired by and supports their campaigns, but is not officially part of them.",
     sources: "Sources",
     project: "The project",
     about: "About",

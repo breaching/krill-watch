@@ -15,6 +15,7 @@ import { CampaignSeasonCalendar } from "@/components/campaign/CampaignSeasonCale
 import {
   CampaignSourcesList,
 } from "@/components/campaign/CampaignSourcesList";
+import { CampaignVideo } from "@/components/campaign/CampaignVideo";
 import { ShareButton } from "@/components/share/ShareButton";
 import { SupportCTA } from "@/components/SupportCTA";
 import { buildShareTitle } from "@/lib/share-urls";
@@ -43,6 +44,9 @@ type CampaignCopy = {
   seasonMonths?: number[];
   seasonCaption?: string;
   sources: { label: string; url: string; note?: string }[];
+  videoYoutubeId?: string;
+  videoTitle?: string;
+  videoSourceUrl?: string;
 };
 
 // Tiny inline parser for the placeholder YAML-frontmatter MDs delivered by
@@ -135,6 +139,9 @@ async function loadCampaignCopy(slug: CampaignSlug, locale: Locale): Promise<Cam
     sources: Array.isArray(fm.sources)
       ? (fm.sources as { label: string; url: string; note?: string }[])
       : [],
+    videoYoutubeId: (fm.videoYoutubeId as string) || undefined,
+    videoTitle: (fm.videoTitle as string) || undefined,
+    videoSourceUrl: (fm.videoSourceUrl as string) || undefined,
   };
 }
 
@@ -196,6 +203,12 @@ export default async function CampaignHubPage({
         locale={typedLocale}
         heading={copy.legalHeading}
         body={copy.legalBody}
+      />
+      <CampaignVideo
+        locale={typedLocale}
+        youtubeId={copy.videoYoutubeId}
+        title={copy.videoTitle}
+        sourceUrl={copy.videoSourceUrl}
       />
       <CampaignFleetList slug={typedSlug} locale={typedLocale} />
       <CampaignTimeline slug={typedSlug} locale={typedLocale} />
