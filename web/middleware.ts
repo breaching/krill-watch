@@ -75,6 +75,14 @@ const CSP_DIRECTIVES: Record<string, string[]> = {
     ...ANALYTICS_SCRIPT_HOSTS,
   ].filter(Boolean),
   "worker-src": ["'self'", "blob:"],
+  // YouTube nocookie embeds for the home featured video and per-campaign
+  // CPWF support videos. www.youtube.com is included as a fallback in
+  // case a nocookie URL ever bounces to the canonical host.
+  "frame-src": [
+    "'self'",
+    "https://www.youtube-nocookie.com",
+    "https://www.youtube.com",
+  ],
   "frame-ancestors": ["'none'"],
   "form-action": ["'self'"],
   "base-uri": ["'self'"],

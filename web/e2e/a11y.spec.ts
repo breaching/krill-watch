@@ -21,14 +21,22 @@ const routesToAudit = [
 for (const route of routesToAudit) {
   test(`a11y: ${route}`, async ({ page }) => {
     await page.goto(route);
-    // Wait for hydration to settle so we don't catch transient states.
-    await page.waitForLoadState("networkidle");
+    // Wait for the document + critical resources, but NOT networkidle:
+    // the home page embeds a YouTube iframe that streams heartbeats and
+    // never lets the network fully settle. `domcontentloaded` plus a
+    // brief settle window is enough for axe to scan a hydrated page.
+    await page.waitForLoadState("domcontentloaded");
+    await page.waitForTimeout(750);
     const results = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
       // MapLibre injects its own controls; their contrast/aria patterns
       // come from upstream and we can't patch them.
       .exclude(".maplibregl-canvas-container")
       .exclude(".maplibregl-ctrl")
+      // YouTube embeds (CPWF support video on home + per-campaign hubs)
+      // ship their own player markup with axe violations we can't fix
+      // upstream — exclude the iframe subtree.
+      .exclude("iframe")
       .analyze();
 
     if (results.violations.length > 0) {
