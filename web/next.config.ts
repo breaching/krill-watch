@@ -26,6 +26,14 @@ const config: NextConfig = {
       { protocol: "https", hostname: "upload.wikimedia.org", pathname: "/**" },
       { protocol: "https", hostname: "commons.wikimedia.org", pathname: "/**" },
     ],
+    // Allow next/image to consume our own /api/og/* endpoints with the
+    // ?locale=… query string. Required from Next 16 onward; quiets the
+    // dev-time warning today.
+    localPatterns: [
+      { pathname: "/api/og/**", search: "" },
+      { pathname: "/api/og/**", search: "?locale=fr" },
+      { pathname: "/api/og/**", search: "?locale=en" },
+    ],
   },
 };
 
