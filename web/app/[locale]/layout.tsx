@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
+import { FanProjectBanner } from "@/components/FanProjectBanner";
 import { isLocale, LOCALES, type Locale } from "@/lib/i18n";
 
 export function generateStaticParams() {
@@ -97,6 +98,7 @@ export default async function LocaleLayout({
   // the lang attribute from the pathname header set by middleware.ts.
   return (
     <>
+      <FanProjectBanner locale={typed} />
       <Nav locale={typed} />
       <main className="min-h-[60vh]">{children}</main>
       <Footer locale={typed} />

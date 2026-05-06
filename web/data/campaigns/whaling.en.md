@@ -9,6 +9,9 @@ metric2Label: "Key season"
 metric2Value: "May–Sep"
 metric3Label: "Framework"
 metric3Value: "IWC"
+videoYoutubeId: hoRPKRxnwH8
+videoTitle: "Operation Kangei Maru — CPWF's new campaign against Japanese industrial whaling"
+videoSourceUrl: https://www.paulwatsonfoundation.org/%F0%9F%93%A2-operation-kangei-maru-japan-must-be-stopped-%F0%9F%9A%A8/
 legalHeading: "IWC 1946 — a commercial moratorium with no enforcement teeth"
 legalBody: "The International Whaling Commission, created by the 1946 International Convention for the Regulation of Whaling, adopted a commercial whaling moratorium in 1982 that took effect in the 1985-86 season. Three member states have either filed an objection or withdrawn: Iceland (objection then conditional return), Norway (objection in force since 1992) and Japan (which left the IWC in July 2019 to resume commercial whaling in its own waters).\n\nThe IWC maintains two whale sanctuaries: the Southern Ocean Sanctuary (1994) and the Indian Ocean Sanctuary (1979). Any industrial whaler entering those zones is a major political signal. Japan long invoked the Article VIII scientific-research exception until the International Court of Justice ruled against the JARPA II program in 2014.\n\nThe IWC has no enforcement mechanism — no tribunal, no sanctions, no inspection force. Violators face at most diplomatic pressure and public opinion."
 seasonMonths: 5,6,7,8,9

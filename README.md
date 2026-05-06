@@ -2,7 +2,7 @@
 
 **Independent open-source maritime OSINT dashboard — Antarctic krill, commercial whaling, and IUU fishing.**
 
-> **Disclaimer.** krill-watch is a personal, independent project. It is **not affiliated with the [Captain Paul Watson Foundation](https://www.paulwatsonfoundation.org/)**. The tool is built in support of the kind of campaigns CPWF runs (Krill Wars, anti-whaling, IUU exposure) and routes its donate CTA to them, but no formal partnership exists at the time of writing.
+> **Disclaimer.** krill-watch is a personal, independent project built by a supporter of the [Captain Paul Watson Foundation](https://www.paulwatsonfoundation.org/) and [Sea Shepherd](https://seashepherd.org/), and someone who cares about the IUU-fishing fight. It is **not affiliated** with either organisation. The tool is built in support of the kind of campaigns these groups run (Krill Wars, anti-whaling, IUU exposure) and routes its donate CTA to CPWF, but no formal partnership exists at the time of writing.
 
 [![CI](https://github.com/breaching/krill-watch/actions/workflows/ci.yml/badge.svg)](https://github.com/breaching/krill-watch/actions/workflows/ci.yml)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
@@ -201,4 +201,4 @@ Open an issue or pull request. Follow [Conventional Commits](https://www.convent
 
 ## Author
 
-Independent project. Built in support of investigator pipelines like the one the [Captain Paul Watson Foundation](https://www.paulwatsonfoundation.org/) runs on the Krill Wars front — not officially affiliated with them.
+Personal, independent project. Built by a supporter of [CPWF](https://www.paulwatsonfoundation.org/) and [Sea Shepherd](https://seashepherd.org/) in support of investigator pipelines like the ones they run (Krill Wars, anti-whaling, IUU exposure) — not officially affiliated with either organisation.
