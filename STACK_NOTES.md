@@ -84,13 +84,13 @@ This is fine at the current scale (~50 keys). If the site expands to 10+ pages,
 consider splitting into `web/locales/en.ts` and `web/locales/fr.ts` with the
 shared `Dict` type in a third file.
 
-### 5. `/api/stream` SSE — no heartbeat
+### 5. `/api/stream` SSE — heartbeat + disconnect detection landed
 
-The SSE endpoint (`server/app.py:385`) yields a position snapshot every 5 seconds
-but has no heartbeat ping and no server-side client-disconnect detection. Nginx
-or a load balancer with a 60s idle timeout will silently kill the connection; the
-browser will reconnect (EventSource auto-reconnects), but the gap is invisible to
-the app. Low urgency for a single-operator campaign tool.
+✅ **Resolved.** The endpoint at `server/app.py:1399` now emits
+`: keepalive\n\n` every 15 s when the bus is quiet and short-circuits via
+`await request.is_disconnected()` so a client tab close drops the
+subscription instead of leaking the queue. Verified 2026-05-07 — kept the
+note as a reminder of the design intent.
 
 ### 6. No frontend tests
 
