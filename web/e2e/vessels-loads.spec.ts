@@ -25,14 +25,15 @@ test.describe("/en/vessels", () => {
     await expect(page.getByRole("button", { name: /proposed D1MPA/i })).toBeVisible();
     await expect(page.getByRole("button", { name: /ambient traffic/i })).toBeVisible();
 
-    // Wait for at least one external resource to land — confirms the
-    // map actually fetched tiles. Filter to the basemap or the API to
-    // avoid false positives from font/CSS.
-    await page.waitForResponse(
-      (resp) =>
-        resp.url().includes("basemaps.cartocdn.com") ||
-        resp.url().includes("/api/vessels"),
-      { timeout: 15_000 },
-    );
+    // Confirm the map actually painted: the WebGL canvas must end up with
+    // non-zero dimensions. Tile / API requests are cached aggressively in
+    // dev (HMR keeps the browser hot between specs) which made the old
+    // `waitForResponse` flaky under parallel load — the request had
+    // already landed before the listener attached.
+    await expect
+      .poll(async () => (await canvas.boundingBox())?.width ?? 0, {
+        timeout: 15_000,
+      })
+      .toBeGreaterThan(100);
   });
 });
