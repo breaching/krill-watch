@@ -16,6 +16,11 @@ const routesToAudit = [
   "/en/privacy",
   "/en/terms",
   "/en/legal",
+  // Surfaces a journalist actually lands on through the navigation —
+  // tip-line, weekly digest archive, transhipment review.
+  "/en/contribuer",
+  "/en/digest",
+  "/en/transhipments",
 ];
 
 for (const route of routesToAudit) {
