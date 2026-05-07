@@ -34,20 +34,20 @@ FastAPI (uvicorn)          Next.js 15 (App Router)
 
 ## Friction points (priority order)
 
-### 1. Schema drift between FastAPI and TypeScript — highest risk
+### 1. Schema drift between FastAPI and TypeScript — drift gate landed
 
-TypeScript types in `web/lib/krill-watch.ts` (`KrillWatchStats`, `VesselDetail`,
-`VesselEvent`, `LivePosition`) are manually maintained. FastAPI generates an
-OpenAPI spec at `/openapi.json` at runtime but nothing consumes it on the TS side.
-Any endpoint response shape change will silently break the frontend — TypeScript
-will not catch it because `res.json()` is cast with `as`.
+✅ **CI gate** — `npm --prefix web run gen:types` regenerates
+`web/lib/api-types.ts` from the live `/openapi.json`. The `api-contract`
+job in `.github/workflows/ci.yml` boots the API, regenerates, and fails if
+the committed file is stale. Updated 2026-05-07.
 
-**Fix:** Add `openapi-typescript` to the web build step:
-```
-npx openapi-typescript http://localhost:8000/openapi.json -o web/lib/api-types.ts
-```
-Then import from `api-types.ts` in `krill-watch.ts` instead of hand-rolling
-interfaces. This should be a CI gate — generate types, then `tsc --noEmit`.
+🔜 **Next step (deferred):** migrate the hand-rolled types in
+`web/lib/krill-watch.ts` (`KrillWatchStats`, `VesselDetail`, `VesselEvent`,
+`LivePosition`, `VesselSanctionsResponse`, `OperatorBackgroundPayload`,
+`FirmsResponse`, `KrillWatchHealth`, …) to import from `api-types.ts`. The
+hand-rolled set is currently the source of truth for SSR fetch helpers.
+Migrating in one sweep risks regression in routes that already render
+correctly; do this incrementally as each helper gets touched.
 
 ### 2. DuckDB single-writer constraint
 
