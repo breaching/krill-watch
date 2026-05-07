@@ -20,17 +20,30 @@ The script lives at [`web/scripts/capture-readme-screenshots.mjs`](../web/script
 | `landing-fr` | `/fr` | Full page. Banner, hero, sources, video, missions, method, footer. |
 | `landing-en` | `/en` | Full page. English copy. |
 | `campaign-krill` | `/fr/campagnes/krill` | Full page. Legal frame, video, fleet, timeline, calendar, sources. |
-| `vessels` | `/fr/vessels` | Above the fold. Fleet roster and map. |
-| `live-tracker` | `/fr/live` | Above the fold. Filter panel and MapLibre map. |
-| `transhipments` | `/fr/transhipments` | Above the fold. Filters and tier list. |
-| `about` | `/fr/about` | Full page. Project description and glossary. |
+| `vessels` | `/fr/vessels` | Wide viewport. Fleet roster, live status banner, MapLibre map with vessel pins. |
+| `live-tracker` | `/fr/live` | Wide viewport. Filter panel and dark MapLibre basemap. |
+| `vessel-detail` | `/fr/vessels/antarctic_endurance` | Wide viewport. Severity badge, 30-day track, event log header. |
+| `about` | `/fr/about` | Tall viewport. Why + Stakes section. Full page is too dense for a README image. |
 
 ## Settings
 
-- Viewport 1440 by 900, device scale factor 2 for crisp text on Retina.
+- Default viewport 1440 by 900, device scale factor 2 for crisp text on Retina. Map and editorial pages declare their own taller viewport in the script config.
 - Dark colour scheme.
 - YouTube iframes are blanked to a flat dark colour so the layout is captured without third-party loading spinners.
-- Pulsing animations are paused.
+- All animations (pulse, accent indicators) are paused.
+- Each shot waits on a CSS selector that proves the live data has rendered (vessel link, map canvas, video section). A blank dashboard never gets through.
+
+## Prerequisites
+
+The API must be reachable on `:8000` with non-empty data. From a clean clone:
+
+```bash
+npm run dev          # boots the API + UI together
+# in another shell, optional, if the DuckDB file is empty:
+python scripts/seed_for_screenshots.py
+```
+
+Verify with `curl -s http://127.0.0.1:8000/api/stats` — `by_severity` should show at least one CRITICAL or SUSPICIOUS entry. If it's all zeros the screenshots will look empty.
 
 ## Custom base URL
 

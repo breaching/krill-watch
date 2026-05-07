@@ -48,11 +48,11 @@ MapLibre dark basemap. Filter panel for severity, zone overlays (CCAMLR areas, p
 
 Every tracked vessel grouped by mission with mission-coloured badges, and the same MapLibre layer for context.
 
-### Transhipment review
+### Vessel dossier
 
-![Transhipment review page with day range and tier filters](docs/screenshots/transhipments.png)
+![Antarctic Endurance vessel dossier with CRITICAL severity badge, CCAMLR-48.1 zone tag, 30-day track on the South Georgia map, and event log](docs/screenshots/vessel-detail.png)
 
-Multi-signal scorer over a rolling window. Day-range and tier filters.
+One page per vessel. Severity badge, current zones, 30-day MapLibre track with a scrubbable timeline, event log filtered by zone entry, severity change, AIS gap, AIS regain.
 
 ### About
 
