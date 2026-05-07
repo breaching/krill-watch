@@ -4,9 +4,14 @@
 
 **Persona cible** : journaliste / activiste préparant un dossier IUU/krill avec sources vérifiables.
 
+**État au 2026-05-07** : Sprints 1 + 2 ✅ livrés (commits `6380b1e`
+OpenSanctions et `8a3e59b` Marine Regions). Sprint 3 Skylight reste
+bloqué sur l'approbation NGO (admin lag 1-2 semaines). Cf. les sections
+ci-dessous pour le détail livré.
+
 ---
 
-## Sprint 1 — OpenSanctions (1 jour)
+## Sprint 1 — OpenSanctions ✅ livré (1 jour)
 
 ### Pourquoi
 README documente comme stub : « OFAC Dec 2022 PRC-IUU 157 vessel IMOs not yet extracted; operator-pattern fallback only ». Le scorer `transhipment_detector.py` v0.4.2 a un signal `iuu_or_sanctions_hit` pondéré 0.20 mais sans données réelles → tous les scores sont des bornes inférieures et les rapports affichent un warning banner.
@@ -53,7 +58,7 @@ Retourne match scores 0.0-1.0 et entités liées (sanctions IDs, dates, programm
 
 ---
 
-## Sprint 2 — Marine Regions (1 jour)
+## Sprint 2 — Marine Regions ✅ livré (1 jour)
 
 ### Pourquoi
 Les campagnes **Galápagos** et **West Africa** existent en frontend mais n'ont aucune zone détectable côté backend. Les ZEE de Sénégal/Mauritanie/Guinée ne sont pas dans `config/ccamlr_areas.geojson` (qui ne contient que CCAMLR Convention Area). La GMR Galápagos (60 nm) idem. Conséquence : aucun event `ZONE_ENTERED` ne peut être émis pour ces campagnes → aucune alerte CRITICAL → aucun incident page auto-généré.
@@ -102,7 +107,7 @@ src/
 
 ---
 
-## Sprint 3 — Skylight (3-4 jours)
+## Sprint 3 — Skylight ⏸️ bloqué sur accès NGO (3-4 jours d'effort une fois débloqué)
 
 ### Pourquoi
 Le scorer transhipment a un signal `ais_gap_during_encounter` (poids 0.20) mais aucun moyen de **vérifier ce que faisait le vaisseau** pendant la coupure AIS. Skylight (Allen Institute) détecte les vaisseaux par radar SAR (Sentinel-1) → c'est exactement ce qui transforme « 36 h sans AIS » en « 36 h sans AIS + détection SAR à 23 nm dans la ZEE mauritanienne ». C'est ce que les autorités utilisent (NOAA, Equasis, Trygg Mat). Crédibilité décuplée pour usage presse.
