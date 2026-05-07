@@ -10,6 +10,7 @@ import { MobileTopBar } from "./MobileTopBar";
 import { MobileSatelliteFAB } from "./MobileSatelliteFAB";
 import { MobileFiltersSheet } from "./MobileFiltersSheet";
 import { MobileVesselDrawer } from "./MobileVesselDrawer";
+import { LiveStatsOverlay } from "./LiveStatsOverlay";
 
 type Locale = "fr" | "en";
 
@@ -82,6 +83,11 @@ export function LiveMobileLayout({
           nasaOpacity={nasaOpacity}
           locale={locale}
         />
+        {/* Same stats pill as the desktop tracker so mobile users see the
+            "AIS FEED QUIET" warning when the freshest position is older
+            than 6 h. Without this, the mobile layout silently shows
+            "Live: 0" with no explanation. */}
+        <LiveStatsOverlay vessels={vessels} locale={locale} />
       </div>
 
       <MobileSatelliteFAB locale={locale} />
