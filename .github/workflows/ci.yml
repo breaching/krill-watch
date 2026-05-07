@@ -80,6 +80,66 @@ jobs:
         run: npx next build
         working-directory: web
 
+  api-contract:
+    name: API contract (openapi-typescript drift)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: [test, web]
+    # Regenerates web/lib/api-types.ts against the live FastAPI OpenAPI
+    # spec and fails if a developer changed the API response shape without
+    # rerunning `npm --prefix web run gen:types`. Catches TS/Python schema
+    # drift (STACK_NOTES.md priority #1) before it reaches production.
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: System deps
+        run: sudo apt-get update && sudo apt-get install -y libgeos-c1v5
+
+      - name: Python deps
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-core.txt
+
+      - name: Web deps
+        run: npm ci
+        working-directory: web
+
+      - name: Start API
+        env:
+          DISABLE_WORKERS: "1"
+          KRILL_DB_PATH: ":memory:"
+        run: |
+          python -m uvicorn server.app:app --host 127.0.0.1 --port 8000 &
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            curl -sf http://127.0.0.1:8000/api/health && break
+            sleep 1
+          done
+
+      - name: Regenerate types from OpenAPI
+        run: npm run gen:types
+        working-directory: web
+
+      - name: Fail if drift detected
+        run: |
+          if ! git diff --exit-code -- web/lib/api-types.ts; then
+            echo "::error::web/lib/api-types.ts is stale. Run 'npm --prefix web run gen:types' and commit the result."
+            exit 1
+          fi
+
   e2e:
     name: E2E (Playwright)
     runs-on: ubuntu-latest
