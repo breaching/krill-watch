@@ -106,9 +106,11 @@
   - **`regions.fao` + `regions.mpa`** : exploités via `_summarise_event_regions` dans `osint_profiler.py`. Profils exposent `activity.fishing_regions.{events_in_mpa, events_in_mpa_no_take, events_in_ccamlr, fao_zones, rfmos}`.
   - **Yong Li / Fu Xing Hai pas de position** : résolu par le fallback `home_port` (commit `7906a26`) — chaque vaisseau de la flotte a maintenant une position publiée (via AIS si possible, sinon port d'attache annoté).
 - ⚪ TODO opérationnel — restant :
-  - **Antarctic Sea retourne 0 events** : à investiguer (peut-être un GFW vesselId différent ; le navire a effectivement subi l'éperonnage le 31/03/2026)
   - **Polygones CCAMLR officiels** : remplacer les bbox simplifiés par les shapefiles depuis data.ccamlr.org. Mitigation actuelle : les `regions.mpa` GFW-native font autorité quand un event GFW existe ; les bbox ne servent que pour la zone-classification d'AIS gaps (path mineur).
   - Screenshot dashboard pour README + GIF démo
+
+- 🟢 TODO opérationnel — clos en 2026-05-08 :
+  - **Antarctic Sea retourne 0 events** : non-bug. Le vesselId GFW est bien résolu (`b030b3c3b-bf13-de92-a11c-dd1ad26d46e2` via IMO 9160358), mais GFW classe le navire comme `CARRIER` dans `combinedSourcesInfo`/`geartypes` (pas `FISHING`). Conséquence attendue : `get_fishing_events` renvoie 0. Les datasets `encounters`/`loitering` côté CARRIER restent vides aussi côté GFW. Cohérent avec le rôle réel du navire (krill trawler/processor classé carrier dans la catégorisation GFW). Ce n'est donc pas un bug de pipeline mais une donnée GFW.
 
 ## Résultats du 1er run live (2026-04-27)
 

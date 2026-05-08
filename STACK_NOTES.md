@@ -41,13 +41,21 @@ FastAPI (uvicorn)          Next.js 15 (App Router)
 job in `.github/workflows/ci.yml` boots the API, regenerates, and fails if
 the committed file is stale. Updated 2026-05-07.
 
-🔜 **Next step (deferred):** migrate the hand-rolled types in
+🔜 **Next step (deferred, blocked):** migrate the hand-rolled types in
 `web/lib/krill-watch.ts` (`KrillWatchStats`, `VesselDetail`, `VesselEvent`,
 `LivePosition`, `VesselSanctionsResponse`, `OperatorBackgroundPayload`,
 `FirmsResponse`, `KrillWatchHealth`, …) to import from `api-types.ts`. The
 hand-rolled set is currently the source of truth for SSR fetch helpers.
-Migrating in one sweep risks regression in routes that already render
-correctly; do this incrementally as each helper gets touched.
+
+**Blocker (2026-05-08):** the FastAPI route handlers in `server/app.py`
+all return `dict[str, Any]` with no `response_model=` declaration, so the
+`/openapi.json` schema is `{[key: string]: unknown}` for every response.
+`openapi-typescript` faithfully emits that — meaning `api-types.ts`
+currently has zero typing power on the response side. Migrating is a
+no-op until Pydantic response models land on the backend (likely
+`KrillWatchHealth` → `HealthResponse`, `KrillWatchStats` → `StatsResponse`,
+`VesselSummary` → `VesselSummaryModel`, etc.). Add `response_model=` to
+each route, regenerate types, then migrate.
 
 ### 2. DuckDB single-writer constraint
 
