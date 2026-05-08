@@ -1,8 +1,38 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import { isLocale, getDict, type Locale } from "@/lib/i18n";
 import { AboutSection } from "@/components/about/AboutSection";
 import { GLOSSARY, GLOSSARY_ORDER, glossaryAnchor } from "@/lib/glossary";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  if (!isLocale(locale)) return {};
+  const t = getDict(locale).about;
+  return {
+    title: `${t.pageTitle} · krill-watch`,
+    description: t.pageLead,
+    alternates: {
+      canonical: `/${locale}/about`,
+      languages: { fr: "/fr/about", en: "/en/about" },
+    },
+    openGraph: {
+      title: `${t.pageTitle} · krill-watch`,
+      description: t.pageLead,
+      images: [{ url: "/api/og/default", width: 1200, height: 630, alt: "krill-watch" }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${t.pageTitle} · krill-watch`,
+      description: t.pageLead,
+      images: ["/api/og/default"],
+    },
+  };
+}
 
 export default async function AboutPage({
   params,

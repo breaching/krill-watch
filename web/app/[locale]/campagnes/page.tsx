@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import { isLocale, type Locale } from "@/lib/i18n";
 import { CAMPAIGNS, CAMPAIGN_SLUGS } from "@/lib/campaigns";
 
@@ -25,6 +26,35 @@ const STRINGS = {
     open: "Open hub →",
   },
 } as const;
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  if (!isLocale(locale)) return {};
+  const t = STRINGS[locale];
+  return {
+    title: `${t.title} · krill-watch`,
+    description: t.lead,
+    alternates: {
+      canonical: `/${locale}/campagnes`,
+      languages: { fr: "/fr/campagnes", en: "/en/campagnes" },
+    },
+    openGraph: {
+      title: `${t.title} · krill-watch`,
+      description: t.lead,
+      images: [{ url: "/api/og/campaign/krill", width: 1200, height: 630, alt: "krill-watch campaigns" }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${t.title} · krill-watch`,
+      description: t.lead,
+      images: ["/api/og/campaign/krill"],
+    },
+  };
+}
 
 export default async function CampaignsIndexPage({
   params,

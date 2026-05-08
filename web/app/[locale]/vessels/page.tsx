@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import { VESSELS, type VesselMission } from "@/data/vessels";
 import { isLocale, getDict, localized, type Locale } from "@/lib/i18n";
 import { slugify } from "@/lib/utils";
@@ -37,6 +38,35 @@ function missionTone(m: VesselMission): string {
   if (m === "west_africa") return "var(--color-info)";
   if (m === "iuu_fishing") return "var(--color-warn)";
   return "var(--color-accent)";
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  if (!isLocale(locale)) return {};
+  const t = getDict(locale).vessels;
+  return {
+    title: `${t.title} · krill-watch`,
+    description: t.lead,
+    alternates: {
+      canonical: `/${locale}/vessels`,
+      languages: { fr: "/fr/vessels", en: "/en/vessels" },
+    },
+    openGraph: {
+      title: `${t.title} · krill-watch`,
+      description: t.lead,
+      images: [{ url: "/api/og/default", width: 1200, height: 630, alt: "krill-watch" }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${t.title} · krill-watch`,
+      description: t.lead,
+      images: ["/api/og/default"],
+    },
+  };
 }
 
 export default async function VesselsPage({

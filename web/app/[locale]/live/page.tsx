@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import { isLocale, type Locale } from "@/lib/i18n";
 import {
   apiBaseUrl,
@@ -14,6 +15,48 @@ import type { LiveFleetVessel } from "@/components/map/LiveTrackerMap";
 import { LivePageClient } from "./LivePageClient";
 
 export const dynamic = "force-dynamic";
+
+const META: Record<Locale, { title: string; description: string }> = {
+  fr: {
+    title: "Live tracker",
+    description:
+      "Carte live des navires industriels suivis par krill-watch — krill antarctique, sanctuaires IWC, Galápagos et Afrique de l'Ouest. Positions AIS, ports d'attache et zones protégées.",
+  },
+  en: {
+    title: "Live tracker",
+    description:
+      "Live map of the industrial vessels tracked by krill-watch — Antarctic krill, IWC sanctuaries, Galápagos and West Africa. AIS positions, home ports and protected zones.",
+  },
+};
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  if (!isLocale(locale)) return {};
+  const t = META[locale];
+  return {
+    title: `${t.title} · krill-watch`,
+    description: t.description,
+    alternates: {
+      canonical: `/${locale}/live`,
+      languages: { fr: "/fr/live", en: "/en/live" },
+    },
+    openGraph: {
+      title: `${t.title} · krill-watch`,
+      description: t.description,
+      images: [{ url: "/api/og/default", width: 1200, height: 630, alt: "krill-watch" }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${t.title} · krill-watch`,
+      description: t.description,
+      images: ["/api/og/default"],
+    },
+  };
+}
 
 type PageProps = {
   params: Promise<{ locale: string }>;
