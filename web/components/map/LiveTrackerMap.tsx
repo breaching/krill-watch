@@ -22,6 +22,7 @@ import {
   makeStyleToggleControl,
   getInitialStyle,
   pickControlPosition,
+  localizeNavigationControl,
   type StyleMode,
 } from "@/components/map/style-toggle-control";
 
@@ -1112,6 +1113,7 @@ export function LiveTrackerMap(props: Props) {
       mapRef.current = map;
 
       map.addControl(new NavigationControl({ showCompass: false }), "bottom-right");
+      localizeNavigationControl(map.getContainer(), props.locale);
       map.addControl(new ScaleControl({ unit: "nautical" }), "bottom-left");
       map.addControl(
         makeStyleToggleControl({

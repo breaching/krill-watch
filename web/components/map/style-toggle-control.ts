@@ -95,3 +95,27 @@ export function pickControlPosition(): "top-right" | "bottom-left" {
   if (typeof window === "undefined") return "top-right";
   return window.innerWidth >= 768 ? "top-right" : "bottom-left";
 }
+
+/**
+ * Localise the post-mount NavigationControl tooltips. MapLibre's built-in
+ * locale option requires the full key catalogue to be present; we just want
+ * to flip ``Zoom in`` / ``Zoom out`` for the FR build, so we patch the two
+ * buttons directly. No-op when the map element doesn't carry the controls
+ * yet (or when the locale is ``en`` — the default labels are already EN).
+ */
+export function localizeNavigationControl(
+  mapContainer: HTMLElement,
+  locale: "fr" | "en",
+): void {
+  if (locale !== "fr") return;
+  const zin = mapContainer.querySelector<HTMLButtonElement>(".maplibregl-ctrl-zoom-in");
+  const zout = mapContainer.querySelector<HTMLButtonElement>(".maplibregl-ctrl-zoom-out");
+  if (zin) {
+    zin.title = "Zoom avant";
+    zin.setAttribute("aria-label", "Zoom avant");
+  }
+  if (zout) {
+    zout.title = "Zoom arrière";
+    zout.setAttribute("aria-label", "Zoom arrière");
+  }
+}

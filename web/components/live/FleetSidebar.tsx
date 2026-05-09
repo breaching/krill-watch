@@ -36,7 +36,7 @@ type Strings = {
   legendTitle: string;
   layersTitle: string;
   layers: Record<keyof LayerVisibility, string>;
-  search: { placeholder: string; ariaLabel: string };
+  search: { placeholder: string; ariaLabel: string; clearLabel: string };
   buckets: Record<FleetBucket, string>;
   severities: Record<SeverityKey, string>;
   empty: string;
@@ -64,6 +64,7 @@ const STRINGS: Record<Locale, Strings> = {
     search: {
       placeholder: "Nom, IMO, MMSI, drapeau…",
       ariaLabel: "Rechercher un navire",
+      clearLabel: "Effacer la recherche",
     },
     buckets: {
       all: "Tous",
@@ -102,6 +103,7 @@ const STRINGS: Record<Locale, Strings> = {
     search: {
       placeholder: "Search name, IMO, MMSI, flag…",
       ariaLabel: "Search vessels",
+      clearLabel: "Clear search",
     },
     buckets: {
       all: "All",
@@ -336,6 +338,7 @@ export function FleetSidebar({
             onChange={setSearch}
             placeholder={t.search.placeholder}
             ariaLabel={t.search.ariaLabel}
+            clearLabel={t.search.clearLabel}
           />
           <FleetFilters
             value={bucket}

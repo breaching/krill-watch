@@ -8,6 +8,7 @@ type Props = {
   onChange: (next: string) => void;
   placeholder: string;
   ariaLabel?: string;
+  clearLabel?: string;
   debounceMs?: number;
   className?: string;
 };
@@ -17,6 +18,7 @@ export function FleetSearchBar({
   onChange,
   placeholder,
   ariaLabel,
+  clearLabel,
   debounceMs = 200,
   className,
 }: Props) {
@@ -75,7 +77,7 @@ export function FleetSearchBar({
       {local ? (
         <button
           type="button"
-          aria-label="Clear search"
+          aria-label={clearLabel ?? "Clear search"}
           onClick={() => {
             setLocal("");
             if (timer.current) clearTimeout(timer.current);

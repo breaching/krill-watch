@@ -4,6 +4,7 @@ import * as React from "react";
 import type { Map as MaplibreMap } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { VesselTrail } from "@/components/map/VesselTrail";
+import { localizeNavigationControl } from "@/components/map/style-toggle-control";
 import { TimelineScrubber } from "@/components/timeline/TimelineScrubber";
 import {
   type TimelineRange,
@@ -145,6 +146,7 @@ export function VesselHistoryMap({ slug, apiBase, locale }: Props) {
         attributionControl: { compact: true },
       });
       m.addControl(new NavigationControl({ showCompass: false }), "bottom-right");
+      localizeNavigationControl(m.getContainer(), locale);
       m.addControl(new ScaleControl({ unit: "nautical" }), "bottom-left");
       m.on("load", () => {
         if (!cancelled) setMap(m);
