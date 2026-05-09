@@ -100,6 +100,21 @@ export function LivePageClient({
     [pathname, router],
   );
 
+  // Pending URL push, applied in an effect so we never call router.replace
+  // from inside a setState updater (React would treat that as a setState in
+  // render and warn "Cannot update a component while rendering a different
+  // component"). Storing the next state in a ref + a counter trigger lets
+  // us serialise the URL write to a layout effect, after the state commit.
+  const pendingStateRef = React.useRef<LiveState | null>(null);
+  const [urlVersion, setUrlVersion] = React.useState(0);
+
+  React.useEffect(() => {
+    const pending = pendingStateRef.current;
+    if (!pending) return;
+    pendingStateRef.current = null;
+    writeUrl(pending);
+  }, [urlVersion, writeUrl]);
+
   const updateState = React.useCallback(
     (patch: Partial<LiveState>) => {
       setState((prev) => {
@@ -113,11 +128,12 @@ export function LivePageClient({
               ? Math.max(0, Math.min(1, patch.nasaOpacity))
               : prev.nasaOpacity,
         };
-        writeUrl(next);
+        pendingStateRef.current = next;
         return next;
       });
+      setUrlVersion((n) => n + 1);
     },
-    [writeUrl],
+    [],
   );
 
   const handleSelect = React.useCallback(
