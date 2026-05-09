@@ -304,6 +304,33 @@ def test_events_endpoint(client: TestClient) -> None:
     body = r.json()
     assert "events" in body
     assert isinstance(body["count"], int)
+    # Pagination block surfaces alongside the legacy fields so the web side
+    # can advance through the log; ``has_more`` is False on a fresh test DB.
+    assert body["limit"] == 10
+    assert body["offset"] == 0
+    assert isinstance(body["total"], int)
+    assert isinstance(body["has_more"], bool)
+
+
+def test_events_pagination(client: TestClient) -> None:
+    """``limit`` + ``offset`` produce non-overlapping windows.
+
+    We don't seed events in this fixture's DB, so the assertion is the
+    weaker "behaves consistently when no events exist": ``total=0``,
+    ``has_more=False`` regardless of offset.
+    """
+    r = client.get("/api/events?limit=5&offset=0")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["total"] == body["count"]
+    assert body["has_more"] is False
+
+    r2 = client.get("/api/events?limit=5&offset=999")
+    assert r2.status_code == 200
+    body2 = r2.json()
+    assert body2["events"] == []
+    assert body2["offset"] == 999
+    assert body2["has_more"] is False
 
 
 def test_stream_route_is_registered() -> None:

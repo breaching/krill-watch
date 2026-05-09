@@ -321,7 +321,15 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Events */
+        /**
+         * Events
+         * @description Vessel event log with optional filters and offset-based pagination.
+         *
+         *     The legacy shape (``{count, events}``) is preserved for old clients;
+         *     when ``offset`` is supplied or the result is truncated by ``limit``,
+         *     we additionally surface ``total``, ``limit``, ``offset``, ``has_more``
+         *     so a paginating UI can advance through the log without race conditions.
+         */
         get: operations["events_api_events_get"];
         put?: never;
         post?: never;
@@ -544,10 +552,166 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AisStreamBlock */
+        AisStreamBlock: {
+            /** Configured */
+            configured: boolean;
+        } & {
+            [key: string]: unknown;
+        };
+        /** BackupBlock */
+        BackupBlock: {
+            /** Last Backup At */
+            last_backup_at?: string | null;
+            /** Age Seconds */
+            age_seconds?: number | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /** EventsResponse */
+        EventsResponse: {
+            /** Count */
+            count: number;
+            /** Events */
+            events: components["schemas"]["VesselEventModel"][];
+            /** Total */
+            total?: number | null;
+            /** Limit */
+            limit?: number | null;
+            /** Offset */
+            offset?: number | null;
+            /** Has More */
+            has_more?: boolean | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /** GfwBlock */
+        GfwBlock: {
+            /** Snapshot At */
+            snapshot_at?: string | null;
+            /** Next Refresh At */
+            next_refresh_at?: string | null;
+            cache: components["schemas"]["GfwCacheStatus"];
+        } & {
+            [key: string]: unknown;
+        };
+        /** GfwCacheStatus */
+        GfwCacheStatus: {
+            /** Has Api Key */
+            has_api_key: boolean;
+            /** Cache Only Mode */
+            cache_only_mode: boolean;
+            /** Entries */
+            entries: number;
+            /** Newest Age Seconds */
+            newest_age_seconds?: number | null;
+            /** Stale Entries */
+            stale_entries: number;
+        } & {
+            [key: string]: unknown;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** HealthResponse */
+        HealthResponse: {
+            /** Status */
+            status: string;
+            /** Ts */
+            ts: string;
+            /** Version */
+            version: string;
+            /** Schema Version */
+            schema_version: number;
+            ais_stream: components["schemas"]["AisStreamBlock"];
+            gfw: components["schemas"]["GfwBlock"];
+            backup?: components["schemas"]["BackupBlock"] | null;
+            /** Workers Disabled */
+            workers_disabled: boolean;
+        } & {
+            [key: string]: unknown;
+        };
+        /** HomePortPosition */
+        HomePortPosition: {
+            /** Lat */
+            lat?: number | null;
+            /** Lon */
+            lon?: number | null;
+            /** Ts */
+            ts?: string | null;
+            /** Port Name */
+            port_name?: string | null;
+            /** Port Country */
+            port_country?: string | null;
+            /** Port Note */
+            port_note?: string | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /** LivePositionModel */
+        LivePositionModel: {
+            /** Mmsi */
+            mmsi: string;
+            /** Ts */
+            ts?: string | null;
+            /** Lat */
+            lat?: number | null;
+            /** Lon */
+            lon?: number | null;
+            /** Sog Knots */
+            sog_knots?: number | null;
+            /** Cog Deg */
+            cog_deg?: number | null;
+            /** Name */
+            name?: string | null;
+            /** Slug */
+            slug?: string | null;
+            /** Flag */
+            flag?: string | null;
+            /** Friendly */
+            friendly?: boolean | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /** LivePositionsResponse */
+        LivePositionsResponse: {
+            /** Generated At */
+            generated_at: string;
+            /** Count */
+            count: number;
+            /** Positions */
+            positions: components["schemas"]["LivePositionModel"][];
+        } & {
+            [key: string]: unknown;
+        };
+        /** StatsResponse */
+        StatsResponse: {
+            /** Fleet Size */
+            fleet_size: number;
+            /** Tracked */
+            tracked: number;
+            /** By Severity */
+            by_severity: {
+                [key: string]: number;
+            };
+            /** In Mpa */
+            in_mpa: number;
+            /** In Penguin Buffer */
+            in_penguin_buffer: number;
+            /** In Ccamlr Subarea */
+            in_ccamlr_subarea: number;
+            /** Ownership Pending */
+            ownership_pending: number;
+            /** Last Position Seen At */
+            last_position_seen_at?: string | null;
+            /** Gfw Snapshot At */
+            gfw_snapshot_at?: string | null;
+            /** Generated At */
+            generated_at: string;
+        } & {
+            [key: string]: unknown;
         };
         /** ValidationError */
         ValidationError: {
@@ -557,6 +721,106 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /** VesselDetailResponse */
+        VesselDetailResponse: {
+            summary: components["schemas"]["VesselSummaryModel"];
+            /** Profile */
+            profile?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Events
+             * @default []
+             */
+            events: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * Incidents
+             * @default []
+             */
+            incidents: {
+                [key: string]: unknown;
+            }[];
+        } & {
+            [key: string]: unknown;
+        };
+        /** VesselEventModel */
+        VesselEventModel: {
+            /** Id */
+            id: number;
+            /** Vessel Slug */
+            vessel_slug: string;
+            /** Vessel Name */
+            vessel_name?: string | null;
+            /** Mmsi */
+            mmsi?: string | null;
+            /** Ts */
+            ts: string;
+            /** Event Type */
+            event_type: string;
+            /** Zone Id */
+            zone_id?: string | null;
+            /** Zone Name */
+            zone_name?: string | null;
+            /** Severity */
+            severity?: string | null;
+            /** Lat */
+            lat?: number | null;
+            /** Lon */
+            lon?: number | null;
+            /** Payload */
+            payload?: {
+                [key: string]: unknown;
+            } | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /** VesselSummaryModel */
+        VesselSummaryModel: {
+            /** Slug */
+            slug: string;
+            /** Name */
+            name: string;
+            /** Imo */
+            imo?: string | null;
+            /** Mmsi */
+            mmsi?: string | null;
+            /** Flag */
+            flag?: string | null;
+            /** Operator */
+            operator?: string | null;
+            /** Severity */
+            severity: string;
+            /**
+             * Current Zones
+             * @default []
+             */
+            current_zones: string[];
+            last_position?: components["schemas"]["HomePortPosition"] | null;
+            /** Last Seen */
+            last_seen?: string | null;
+            /**
+             * Friendly
+             * @default false
+             */
+            friendly: boolean;
+            /** Position Source */
+            position_source?: string | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /** VesselsListResponse */
+        VesselsListResponse: {
+            /** Generated At */
+            generated_at?: string | null;
+            /** Count */
+            count: number;
+            /** Vessels */
+            vessels: components["schemas"]["VesselSummaryModel"][];
+        } & {
+            [key: string]: unknown;
         };
     };
     responses: never;
@@ -582,9 +846,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["HealthResponse"];
                 };
             };
         };
@@ -624,9 +886,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["VesselsListResponse"];
                 };
             };
         };
@@ -648,9 +908,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["VesselDetailResponse"];
                 };
             };
             /** @description Validation Error */
@@ -863,9 +1121,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["LivePositionsResponse"];
                 };
             };
             /** @description Validation Error */
@@ -1000,6 +1256,7 @@ export interface operations {
                 vessel?: string | null;
                 type?: string | null;
                 limit?: number;
+                offset?: number;
             };
             header?: never;
             path?: never;
@@ -1013,9 +1270,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["EventsResponse"];
                 };
             };
             /** @description Validation Error */
@@ -1274,9 +1529,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["StatsResponse"];
                 };
             };
         };

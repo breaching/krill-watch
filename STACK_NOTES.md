@@ -34,28 +34,32 @@ FastAPI (uvicorn)          Next.js 15 (App Router)
 
 ## Friction points (priority order)
 
-### 1. Schema drift between FastAPI and TypeScript — drift gate landed
+### 1. Schema drift between FastAPI and TypeScript — drift gate + response models landed
 
 ✅ **CI gate** — `npm --prefix web run gen:types` regenerates
 `web/lib/api-types.ts` from the live `/openapi.json`. The `api-contract`
 job in `.github/workflows/ci.yml` boots the API, regenerates, and fails if
 the committed file is stale. Updated 2026-05-07.
 
-🔜 **Next step (deferred, blocked):** migrate the hand-rolled types in
-`web/lib/krill-watch.ts` (`KrillWatchStats`, `VesselDetail`, `VesselEvent`,
-`LivePosition`, `VesselSanctionsResponse`, `OperatorBackgroundPayload`,
-`FirmsResponse`, `KrillWatchHealth`, …) to import from `api-types.ts`. The
-hand-rolled set is currently the source of truth for SSR fetch helpers.
+✅ **Response models** (2026-05-09) — `server/models.py` declares
+permissive (`extra="allow"`) Pydantic models for the six high-traffic
+endpoints feeding the SSR fetch helpers: `/api/health` → `HealthResponse`,
+`/api/stats` → `StatsResponse`, `/api/vessels` → `VesselsListResponse`,
+`/api/vessels/{slug}` → `VesselDetailResponse`, `/api/positions/live` →
+`LivePositionsResponse`, `/api/events` → `EventsResponse`. Each route
+now declares `response_model=` so `/openapi.json` carries usable
+schemas. `openapi-typescript` regenerates `web/lib/api-types.ts` with
+real field-level types instead of the previous `{[key: string]: unknown}`.
 
-**Blocker (2026-05-08):** the FastAPI route handlers in `server/app.py`
-all return `dict[str, Any]` with no `response_model=` declaration, so the
-`/openapi.json` schema is `{[key: string]: unknown}` for every response.
-`openapi-typescript` faithfully emits that — meaning `api-types.ts`
-currently has zero typing power on the response side. Migrating is a
-no-op until Pydantic response models land on the backend (likely
-`KrillWatchHealth` → `HealthResponse`, `KrillWatchStats` → `StatsResponse`,
-`VesselSummary` → `VesselSummaryModel`, etc.). Add `response_model=` to
-each route, regenerate types, then migrate.
+🔜 **Next step (incremental migration ready):** the hand-rolled types in
+`web/lib/krill-watch.ts` can now be replaced one fetch-helper at a time
+with `components["schemas"]["…"]` from `api-types.ts`. The hand-rolled
+set stays in place to avoid a big-bang migration and to keep helpers
+(`fetchTopAlerts`, severity ordering) co-located with their types. The
+remaining endpoints (sanctions, operator-background, FIRMS, transhipments,
+auto-incidents, digests, contributions) keep `dict[str, Any]` because
+they are either complex (sanctions) or in-flux; lift them as their
+shapes stabilise.
 
 ### 2. DuckDB single-writer constraint
 
@@ -124,8 +128,11 @@ non-trivial state logic (`useState<FilterKey>`, URL sync via `useSearchParams`).
   the TS client.
 - `/api/stream` is SSE but is listed alongside REST endpoints. If a REST-to-event
   gateway is ever added, the mixed protocol surface will need versioning.
-- No pagination on any list endpoint. `/api/events` could return thousands of rows
-  on a long-running deployment. Add `?limit=&offset=` before the database grows.
+- ~~No pagination on any list endpoint.~~ **Resolved 2026-05-09** for `/api/events`:
+  the route now accepts `?limit=&offset=` and surfaces `total` / `has_more` so a
+  paginating UI can advance through the log without race conditions. `Store.count_events`
+  fronts the count query. The other list endpoints (`/api/vessels`, `/api/incidents`)
+  return bounded fleet data and don't need pagination yet.
 
 ---
 

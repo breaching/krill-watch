@@ -68,6 +68,14 @@ from src.wiki_client import WikiClient
 from src.wiki_client import default_client as default_wiki_client
 
 from .bus import EventBus
+from .models import (
+    EventsResponse,
+    HealthResponse,
+    LivePositionsResponse,
+    StatsResponse,
+    VesselDetailResponse,
+    VesselsListResponse,
+)
 from .store import Store
 from .workers import (
     run_ais_watchdog,
@@ -446,7 +454,7 @@ app.add_middleware(
 # ---------- API routes ---------------------------------------------------
 
 
-@app.get("/api/health")
+@app.get("/api/health", response_model=HealthResponse)
 async def health() -> dict[str, Any]:
     """Liveness + data-freshness probe.
 
@@ -531,7 +539,7 @@ async def get_zones() -> JSONResponse:
     )
 
 
-@app.get("/api/vessels")
+@app.get("/api/vessels", response_model=VesselsListResponse)
 async def list_vessels() -> dict[str, Any]:
     """Roster + latest status for every vessel."""
     fleet: Fleet = app.state.fleet
@@ -549,7 +557,7 @@ async def list_vessels() -> dict[str, Any]:
     }
 
 
-@app.get("/api/vessels/{slug}")
+@app.get("/api/vessels/{slug}", response_model=VesselDetailResponse)
 async def get_vessel(slug: str) -> dict[str, Any]:
     fleet: Fleet = app.state.fleet
     store: Store = app.state.store
@@ -839,7 +847,7 @@ async def get_vessel_timeline(
     }
 
 
-@app.get("/api/positions/live")
+@app.get("/api/positions/live", response_model=LivePositionsResponse)
 async def live_positions(hours: int = Query(24, ge=1, le=168)) -> dict[str, Any]:
     """Last position per MMSI within the requested window."""
     store: Store = app.state.store
@@ -1013,15 +1021,37 @@ async def dev_test_alert(
     }
 
 
-@app.get("/api/events")
+@app.get("/api/events", response_model=EventsResponse)
 async def events(
     vessel: str | None = None,
     type: str | None = None,
     limit: int = Query(200, ge=1, le=1000),
+    offset: int = Query(0, ge=0),
 ) -> dict[str, Any]:
+    """Vessel event log with optional filters and offset-based pagination.
+
+    The legacy shape (``{count, events}``) is preserved for old clients;
+    when ``offset`` is supplied or the result is truncated by ``limit``,
+    we additionally surface ``total``, ``limit``, ``offset``, ``has_more``
+    so a paginating UI can advance through the log without race conditions.
+    """
     store: Store = app.state.store
-    rows = store.recent_events(vessel_slug=vessel, event_type=type, limit=limit)
-    return {"count": len(rows), "events": rows}
+    total = store.count_events(vessel_slug=vessel, event_type=type)
+    rows = store.recent_events(
+        vessel_slug=vessel,
+        event_type=type,
+        limit=limit,
+        offset=offset,
+    )
+    has_more = offset + len(rows) < total
+    return {
+        "count": len(rows),
+        "events": rows,
+        "total": total,
+        "limit": limit,
+        "offset": offset,
+        "has_more": has_more,
+    }
 
 
 @app.get("/api/incidents")
@@ -1294,7 +1324,7 @@ async def list_closures(
     }
 
 
-@app.get("/api/stats")
+@app.get("/api/stats", response_model=StatsResponse)
 async def stats() -> dict[str, Any]:
     """Headline numbers for the dashboard footer / shareable summary."""
     fleet: Fleet = app.state.fleet

@@ -491,6 +491,7 @@ class Store:
         vessel_slug: str | None = None,
         event_type: str | None = None,
         limit: int = 200,
+        offset: int = 0,
     ) -> list[dict[str, Any]]:
         clauses: list[str] = []
         params: list[Any] = []
@@ -501,7 +502,7 @@ class Store:
             clauses.append("event_type = ?")
             params.append(event_type)
         where = ("WHERE " + " AND ".join(clauses)) if clauses else ""
-        params.append(limit)
+        params.extend([limit, offset])
         with self._lock:
             rows = self._con.execute(
                 f"""
@@ -510,7 +511,7 @@ class Store:
                 FROM vessel_events
                 {where}
                 ORDER BY ts DESC
-                LIMIT ?
+                LIMIT ? OFFSET ?
                 """,
                 params,
             ).fetchall()
@@ -531,6 +532,33 @@ class Store:
                 "payload": json.loads(r[11]) if r[11] else None,
             })
         return out
+
+    def count_events(
+        self,
+        *,
+        vessel_slug: str | None = None,
+        event_type: str | None = None,
+    ) -> int:
+        """Total event count under the same filters as ``recent_events``.
+
+        Cheap aggregate (DuckDB indexes on ``vessel_slug`` and ``ts``); used
+        by the paginating ``/api/events`` endpoint to surface ``has_more``.
+        """
+        clauses: list[str] = []
+        params: list[Any] = []
+        if vessel_slug:
+            clauses.append("vessel_slug = ?")
+            params.append(vessel_slug)
+        if event_type:
+            clauses.append("event_type = ?")
+            params.append(event_type)
+        where = ("WHERE " + " AND ".join(clauses)) if clauses else ""
+        with self._lock:
+            row = self._con.execute(
+                f"SELECT COUNT(*) FROM vessel_events {where}",
+                params,
+            ).fetchone()
+        return int(row[0]) if row else 0
 
     # ----- Status snapshot ------------------------------------------------
 
