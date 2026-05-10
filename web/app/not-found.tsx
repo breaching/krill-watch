@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { headers } from "next/headers";
+import type { Metadata } from "next";
 
 // Top-level 404 — fires when no [locale]/... route catches the URL.
 // We pick the locale from the request pathname (set by middleware) so
@@ -7,6 +8,18 @@ import { headers } from "next/headers";
 //
 // Brand-aligned with the rest of the site: orange accent, mono font for
 // labels, clear next steps for an investigator who hit a stale link.
+
+export async function generateMetadata(): Promise<Metadata> {
+  const h = await headers();
+  const path = h.get("x-pathname") ?? "";
+  const isFr = !path.startsWith("/en");
+  return {
+    title: isFr
+      ? "Page introuvable · krill-watch · krill-free"
+      : "Page not found · krill-watch · krill-free",
+    robots: { index: false, follow: true },
+  };
+}
 
 export default async function NotFound() {
   const h = await headers();
