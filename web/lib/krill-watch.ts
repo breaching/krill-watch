@@ -2,19 +2,17 @@
 // dashboard at the repo root. Reads `NEXT_PUBLIC_KRILL_WATCH_API` (server side,
 // since we render server-side) — falls back to `null` if unset or unreachable,
 // and the UI falls back to static seed data. Cached for 5 minutes.
+//
+// Type strategy: types backed by FastAPI Pydantic response_model declarations
+// (HealthResponse, StatsResponse, LivePositionsResponse, EventsResponse) are
+// imported directly from the openapi-typescript-generated `api-types.ts`. Types
+// that are stricter on the client than the server (VesselSummary, VesselDetail —
+// where lat/lon non-null is enforced before reaching the renderer) stay
+// hand-rolled until the Pydantic models tighten the same fields.
 
-export type KrillWatchStats = {
-  fleet_size: number;
-  tracked: number;
-  by_severity: Record<string, number>;
-  in_mpa: number;
-  in_penguin_buffer: number;
-  in_ccamlr_subarea: number;
-  ownership_pending: number;
-  last_position_seen_at: string | null;
-  gfw_snapshot_at: string | null;
-  generated_at: string;
-};
+import type { components } from "@/lib/api-types";
+
+export type KrillWatchStats = components["schemas"]["StatsResponse"];
 
 const REVALIDATE_SECONDS = 300; // 5 min — keep load on the OSINT box low.
 
@@ -46,18 +44,7 @@ export function apiBaseUrl(): string | null {
   return baseUrl();
 }
 
-export type LivePosition = {
-  mmsi: string;
-  ts: string | null;
-  lat: number | null;
-  lon: number | null;
-  sog_knots: number | null;
-  cog_deg: number | null;
-  name?: string;
-  slug?: string;
-  flag?: string;
-  friendly?: boolean;
-};
+export type LivePosition = components["schemas"]["LivePositionModel"];
 
 export async function fetchLivePositions(): Promise<LivePosition[]> {
   const base = baseUrl();
@@ -75,20 +62,7 @@ export async function fetchLivePositions(): Promise<LivePosition[]> {
   }
 }
 
-export type VesselEvent = {
-  id: number;
-  vessel_slug: string;
-  vessel_name: string | null;
-  mmsi: string | null;
-  ts: string;
-  event_type: string;
-  zone_id: string | null;
-  zone_name: string | null;
-  severity: string | null;
-  lat: number | null;
-  lon: number | null;
-  payload: Record<string, unknown> | null;
-};
+export type VesselEvent = components["schemas"]["VesselEventModel"];
 
 export type Incident = {
   id: string;
@@ -201,25 +175,7 @@ export async function fetchTopAlerts(n: number): Promise<VesselSummary[]> {
     .slice(0, n);
 }
 
-export type KrillWatchHealth = {
-  status: string;
-  ts: string;
-  version: string;
-  schema_version: number;
-  ais_stream: { configured: boolean };
-  gfw: {
-    snapshot_at: string | null;
-    next_refresh_at: string | null;
-    cache: {
-      has_api_key: boolean;
-      cache_only_mode: boolean;
-      entries: number;
-      newest_age_seconds: number | null;
-      stale_entries: number;
-    };
-  };
-  workers_disabled: boolean;
-};
+export type KrillWatchHealth = components["schemas"]["HealthResponse"];
 
 // Health check is short-lived: 30s revalidate so the freshness pill in the
 // footer reflects the current state of the OSINT box without polling.

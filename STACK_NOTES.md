@@ -51,15 +51,38 @@ now declares `response_model=` so `/openapi.json` carries usable
 schemas. `openapi-typescript` regenerates `web/lib/api-types.ts` with
 real field-level types instead of the previous `{[key: string]: unknown}`.
 
-🔜 **Next step (incremental migration ready):** the hand-rolled types in
-`web/lib/krill-watch.ts` can now be replaced one fetch-helper at a time
-with `components["schemas"]["…"]` from `api-types.ts`. The hand-rolled
-set stays in place to avoid a big-bang migration and to keep helpers
-(`fetchTopAlerts`, severity ordering) co-located with their types. The
-remaining endpoints (sanctions, operator-background, FIRMS, transhipments,
-auto-incidents, digests, contributions) keep `dict[str, Any]` because
-they are either complex (sanctions) or in-flux; lift them as their
-shapes stabilise.
+✅ **First wave migrated (2026-05-10).** The four hand-rolled types whose
+schemas match the Pydantic response models 1:1 are now type aliases over
+`components["schemas"]["…"]`:
+
+- `KrillWatchStats` → `StatsResponse`
+- `KrillWatchHealth` → `HealthResponse`
+- `LivePosition` → `LivePositionModel`
+- `VesselEvent` → `VesselEventModel`
+
+Surface-area: zero — the 28 consumer files still import the same names
+from `@/lib/krill-watch`. tsc clean, 221 pytest pass, smoke-tested live
+on /en, /en/live, /en/vessels, /en/vessels/{slug} (no console errors,
+DOM matches expected counts).
+
+🔜 **Held back from this wave on purpose:**
+
+- `VesselSummary` and `VesselDetail.summary` — the schema's
+  `HomePortPosition` allows `lat`/`lon` to be `null`, but the hand-rolled
+  type requires them as numbers. Consumers (FleetRow, LiveStatsOverlay,
+  og-image-renderer) lean on that strictness; migrating to the schema
+  would force a null-check audit across ~10 files. Defer until
+  `HomePortPosition` is split into two models on the backend (one for
+  AIS pings with required lat/lon, one for home-port fallback).
+- `VesselDetail.events` and `.incidents` — schema currently emits
+  `Record<string, unknown>[]` because the route still returns
+  `dict[str, Any]` payloads inside those arrays. Lift after the
+  per-element models land server-side.
+
+The remaining endpoints (sanctions, operator-background, FIRMS,
+transhipments, auto-incidents, digests, contributions) keep
+`dict[str, Any]` server-side, so their TS types stay hand-rolled until
+their Pydantic models land.
 
 ### 2. DuckDB single-writer constraint
 
