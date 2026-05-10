@@ -127,12 +127,33 @@ shared `Dict` type in a third file.
 subscription instead of leaking the queue. Verified 2026-05-07 — kept the
 note as a reminder of the design intent.
 
-### 6. No frontend tests
+### 6. No frontend tests — vitest scaffolded (2026-05-10)
 
-All 92 tests are Python. The Next.js side has zero component or integration tests.
-The `EventLogWithFilters` chip-filter component and `VesselsMapClient` toggle are
-the highest-value targets for a first Vitest + Testing Library pass — both have
-non-trivial state logic (`useState<FilterKey>`, URL sync via `useSearchParams`).
+✅ **Resolved.** Vitest + happy-dom + @testing-library/react now run via
+`npm --prefix web test` and are wired into the `web` CI job (after the
+type-check step, before `next build`). 19 tests in two files:
+
+- `web/__tests__/fleet-filtering.test.ts` — 12 cases over the pure
+  helpers in `web/lib/fleet-filtering.ts`: bucket filtering (all, at-risk,
+  live, in-mpa), text search across name/IMO/MMSI/flag/slug, `live`
+  window edge cases (stale, never-seen, unparseable timestamp), severity
+  ordering with intra-tier alphabetic tiebreak, and `countBySeverity`
+  behaviour including the empty-severity → UNKNOWN fallback.
+- `web/__tests__/EventLogWithFilters.test.tsx` — 7 cases that render the
+  client component end-to-end: empty state, label dictionary, filter
+  chips appearing only for present event types, click-filter narrowing
+  the visible list, the active chip's `(N)` counter, fr↔en label parity,
+  severity-chip rendering.
+
+The `VesselsMapClient` toggle stays Playwright-only — it depends on
+`useSearchParams` + a MapLibre client we don't want to mount in
+happy-dom. The existing `web/e2e/vessels-loads.spec.ts` already covers
+the user-visible behaviour.
+
+Add new tests under `web/__tests__/`. Setup file at `web/vitest.setup.ts`
+(jest-dom matchers + `cleanup()` after each test). Config in
+`web/vitest.config.ts` — uses `@vitejs/plugin-react` and aliases `@/` to
+the web root.
 
 ---
 
