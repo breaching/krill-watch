@@ -102,12 +102,25 @@ optional fields (`VesselActivityTab` only reads `lat`/`lon` from
 on /en/vessels/antarctic_endurance — all 6 sections (history, context,
 last position, incidents, operator background, sanctions) render.
 
+✅ **Fourth wave landed on the server side (2026-05-11).**
+`VesselDetailResponse.events` is now `list[VesselEventModel]` and
+`VesselDetailResponse.incidents` is now `list[Incident]` (the curated
+Pydantic model in `src/incidents.py`, surfaced as a new
+`#/components/schemas/Incident` in `/openapi.json`). The regenerated
+`web/lib/api-types.ts` now carries field-level types for both arrays —
+``components["schemas"]["Incident"]`` includes the literal-union
+``incident_type`` enum and the ``HIGH | MEDIUM | LOW`` confidence
+enum. Web-side consumers (`IncidentList`, `VesselIncidentsTab`)
+still import the hand-rolled `Incident` from `@/lib/krill-watch` —
+those callsites read `.source_urls.length`/`.map` and `.tags.length`
+unguarded, and the schema declares both arrays optional. Leaving the
+web alias for a separate pass once the consumers are hardened with
+``?? []`` defaults.
+
 🔜 **Held back from this wave on purpose:**
 
-- `VesselDetail.events` and `.incidents` — schema currently emits
-  `Record<string, unknown>[]` because the route still returns
-  `dict[str, Any]` payloads inside those arrays. Lift after the
-  per-element models land server-side.
+- Web-side `Incident` alias (see above) — needs a callsite audit
+  first.
 
 The remaining endpoints (sanctions, operator-background, FIRMS,
 transhipments, auto-incidents, digests, contributions) keep

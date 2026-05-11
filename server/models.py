@@ -17,6 +17,8 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict
 
+from src.incidents import Incident as CuratedIncident
+
 
 class _Permissive(BaseModel):
     """Base for response shapes — accepts extra keys without validation errors."""
@@ -128,11 +130,28 @@ class VesselsListResponse(_Permissive):
     vessels: list[VesselSummaryModel]
 
 
+# VesselEventModel is declared here (before VesselDetailResponse) so the
+# detail response can reference it without a forward declaration.
+class VesselEventModel(_Permissive):
+    id: int
+    vessel_slug: str
+    vessel_name: str | None = None
+    mmsi: str | None = None
+    ts: str
+    event_type: str
+    zone_id: str | None = None
+    zone_name: str | None = None
+    severity: str | None = None
+    lat: float | None = None
+    lon: float | None = None
+    payload: dict[str, Any] | None = None
+
+
 class VesselDetailResponse(_Permissive):
     summary: VesselSummaryModel
     profile: dict[str, Any] | None = None
-    events: list[dict[str, Any]] = []
-    incidents: list[dict[str, Any]] = []
+    events: list[VesselEventModel] = []
+    incidents: list[CuratedIncident] = []
 
 
 # ---------- /api/positions/live -------------------------------------------
@@ -158,21 +177,6 @@ class LivePositionsResponse(_Permissive):
 
 
 # ---------- /api/events ---------------------------------------------------
-
-
-class VesselEventModel(_Permissive):
-    id: int
-    vessel_slug: str
-    vessel_name: str | None = None
-    mmsi: str | None = None
-    ts: str
-    event_type: str
-    zone_id: str | None = None
-    zone_name: str | None = None
-    severity: str | None = None
-    lat: float | None = None
-    lon: float | None = None
-    payload: dict[str, Any] | None = None
 
 
 class EventsResponse(_Permissive):

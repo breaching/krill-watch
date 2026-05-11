@@ -634,6 +634,43 @@ export interface components {
             [key: string]: unknown;
         };
         /**
+         * Incident
+         * @description A single documented incident.
+         *
+         *     A vessel_slug of ``None`` means the incident is fleet-wide or policy-level
+         *     (e.g. a CCAMLR closure breach involving multiple unnamed vessels).
+         */
+        Incident: {
+            /** Id */
+            id: string;
+            /** Date */
+            date: string;
+            /** Vessel Slug */
+            vessel_slug?: string | null;
+            /**
+             * Incident Type
+             * @enum {string}
+             */
+            incident_type: "campaign_collision" | "closure_violation" | "bycatch" | "policy_block" | "ais_outage" | "transshipment" | "observer_report" | "sanction" | "other";
+            /** Title */
+            title: string;
+            /** Summary */
+            summary: string;
+            /** Title Fr */
+            title_fr?: string | null;
+            /** Summary Fr */
+            summary_fr?: string | null;
+            /** Source Urls */
+            source_urls?: string[];
+            /**
+             * Confidence
+             * @enum {string}
+             */
+            confidence: "HIGH" | "MEDIUM" | "LOW";
+            /** Tags */
+            tags?: string[];
+        };
+        /**
          * LastPosition
          * @description Last known position for a tracked vessel.
          *
@@ -751,16 +788,12 @@ export interface components {
              * Events
              * @default []
              */
-            events: {
-                [key: string]: unknown;
-            }[];
+            events: components["schemas"]["VesselEventModel"][];
             /**
              * Incidents
              * @default []
              */
-            incidents: {
-                [key: string]: unknown;
-            }[];
+            incidents: components["schemas"]["Incident"][];
         } & {
             [key: string]: unknown;
         };
