@@ -10,7 +10,7 @@ Independent maritime OSINT dashboard for industrial krill, whaling, and IUU fish
 [![Node](https://img.shields.io/badge/node-20%2B-green)](web/package.json)
 ![Scoring](https://img.shields.io/badge/scoring-CCAMLR%20CM%2010--04%2F06%2F07%2F09-orange)
 
-![Landing page in dark mode showing the fan project banner, hero, sources strip, featured CPWF video, mission tiles, and methodology](docs/screenshots/landing-fr.png)
+![Landing page in dark mode showing the fan project banner, hero, sources strip, featured CPWF video, mission tiles, and methodology](docs/screenshots/landing-en.png)
 
 ## What it does
 
