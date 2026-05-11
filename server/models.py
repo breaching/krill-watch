@@ -18,6 +18,7 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, Field
 
 from src.incidents import Incident as CuratedIncident
+from src.incidents import IncidentMetadata as CuratedIncidentMetadata
 
 
 class _Permissive(BaseModel):
@@ -353,3 +354,14 @@ class AutoIncidentModel(_Permissive):
 class AutoIncidentsListResponse(_Permissive):
     count: int
     incidents: list[AutoIncidentModel]
+
+
+# ---------- /api/incidents (curated) --------------------------------------
+
+
+class IncidentsListResponse(_Permissive):
+    """Curated, source-cited timeline from ``config/incidents.json``."""
+
+    metadata: CuratedIncidentMetadata
+    count: int
+    incidents: list[CuratedIncident]

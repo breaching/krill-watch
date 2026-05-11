@@ -795,6 +795,28 @@ export interface components {
             /** Tags */
             tags?: string[];
         };
+        /** IncidentMetadata */
+        IncidentMetadata: {
+            /** Source */
+            source: string;
+            /** Last Updated */
+            last_updated: string;
+            /** Notes */
+            notes?: string | null;
+        };
+        /**
+         * IncidentsListResponse
+         * @description Curated, source-cited timeline from ``config/incidents.json``.
+         */
+        IncidentsListResponse: {
+            metadata: components["schemas"]["IncidentMetadata"];
+            /** Count */
+            count: number;
+            /** Incidents */
+            incidents: components["schemas"]["Incident"][];
+        } & {
+            [key: string]: unknown;
+        };
         /**
          * LastPosition
          * @description Last known position for a tracked vessel.
@@ -1602,9 +1624,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["IncidentsListResponse"];
                 };
             };
             /** @description Validation Error */

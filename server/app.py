@@ -74,6 +74,7 @@ from .models import (
     EventsResponse,
     FirmsResponse,
     HealthResponse,
+    IncidentsListResponse,
     LivePositionsResponse,
     StatsResponse,
     VesselDetailResponse,
@@ -1062,7 +1063,7 @@ async def events(
     }
 
 
-@app.get("/api/incidents")
+@app.get("/api/incidents", response_model=IncidentsListResponse)
 async def list_incidents(
     vessel: str | None = Query(None, description="Filter to a specific vessel slug"),
     confidence: str | None = Query(None, description="HIGH/MEDIUM/LOW"),
