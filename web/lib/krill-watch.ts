@@ -81,19 +81,11 @@ export type Incident = {
 };
 
 export type VesselDetail = {
-  summary: {
-    slug: string;
-    name: string;
-    imo: string | null;
-    mmsi: string | null;
-    flag: string | null;
-    operator: string | null;
-    severity: string;
-    current_zones: string[];
-    last_position: { lat: number; lon: number; ts: string } | null;
-    last_seen: string | null;
-    friendly: boolean;
-  };
+  // STACK_NOTES priority #1 wave 3 (2026-05-11): summary now reuses the
+  // schema-derived ``VesselSummary``. ``VesselDetailResponse.summary`` is
+  // declared as ``VesselSummaryModel`` server-side, so the two were
+  // already in sync; this collapses the duplicate declaration.
+  summary: VesselSummary;
   events: VesselEvent[];
   incidents?: Incident[];
 };

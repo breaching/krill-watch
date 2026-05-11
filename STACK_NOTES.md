@@ -89,13 +89,21 @@ is `null`), so the model was over-permissive. Closed by:
 221 pytest + 136 vitest + tsc clean. Smoke-tested live on /en, /en/live,
 /en/vessels (no console errors, /api/vessels emits the new shape).
 
+✅ **Third wave migrated (2026-05-11).** `VesselDetail.summary` is now
+`VesselSummary` (i.e. the schema alias from wave 2). The two were
+already in sync at the server boundary — `VesselDetailResponse.summary`
+declares `VesselSummaryModel` — so this collapsed a duplicate
+declaration that had drifted slightly (the old inline shape required
+`last_position.ts: string` even though the wire payload accepts
+`null`). All vessel-detail tab consumers were already defensive against
+optional fields (`VesselActivityTab` only reads `lat`/`lon` from
+`last_position`, `VesselIdentityTab` already declared `flag`/`imo`/
+`mmsi` as optional+nullable). tsc surfaced zero new errors. Smoke-tested
+on /en/vessels/antarctic_endurance — all 6 sections (history, context,
+last position, incidents, operator background, sanctions) render.
+
 🔜 **Held back from this wave on purpose:**
 
-- `VesselDetail.summary` — the consumer-facing `VesselDetail` type
-  inlines a stricter summary shape (`last_position.ts: string`,
-  non-null) than the schema. Lift in a follow-up once
-  `fetchVesselDetail` is wired through a parser that asserts the
-  expected non-null fields.
 - `VesselDetail.events` and `.incidents` — schema currently emits
   `Record<string, unknown>[]` because the route still returns
   `dict[str, Any]` payloads inside those arrays. Lift after the
