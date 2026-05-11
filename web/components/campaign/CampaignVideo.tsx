@@ -4,14 +4,14 @@ const STRINGS = {
   fr: {
     section: "Vidéo · Captain Paul Watson Foundation",
     intro:
-      "Vidéo officielle de la Captain Paul Watson Foundation sur cette campagne. krill-watch n'est pas affilié à CPWF — cette vidéo est intégrée à titre de soutien.",
+      "Vidéo officielle de la Captain Paul Watson Foundation sur cette campagne. krill-watch n'est pas affilié à CPWF - cette vidéo est intégrée à titre de soutien.",
     sourceLabel: "Source CPWF →",
     fallbackTitle: "Vidéo CPWF",
   },
   en: {
     section: "Video · Captain Paul Watson Foundation",
     intro:
-      "Official Captain Paul Watson Foundation video on this campaign. krill-watch is not affiliated with CPWF — the video is embedded as a sign of support.",
+      "Official Captain Paul Watson Foundation video on this campaign. krill-watch is not affiliated with CPWF - the video is embedded as a sign of support.",
     sourceLabel: "CPWF source →",
     fallbackTitle: "CPWF video",
   },

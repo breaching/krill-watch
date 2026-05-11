@@ -14,7 +14,7 @@ if (dsn) {
     environment: process.env.SENTRY_ENVIRONMENT || "production",
     release: process.env.KRILL_WATCH_GIT_SHA || "0.2.0",
     tracesSampleRate: Number(process.env.SENTRY_TRACES_SAMPLE_RATE || "0.1"),
-    // Server-side we have access to the request body — we never want it
+    // Server-side we have access to the request body - we never want it
     // shipped to Sentry (the privacy policy says so).
     sendDefaultPii: false,
     maxBreadcrumbs: 50,

@@ -21,29 +21,29 @@ const FALLBACK_SOURCES: Record<Locale, IncidentSource[]> = {
   fr: [
     {
       url: "https://aisstream.io/",
-      title: "AIS public — feed AISStream.io",
+      title: "AIS public - feed AISStream.io",
     },
     {
       url: "https://globalfishingwatch.org/our-apis/",
-      title: "Profils navires — Global Fishing Watch",
+      title: "Profils navires - Global Fishing Watch",
     },
     {
       url: "https://github.com/dubusalexispro/krill-watch",
-      title: "Pipeline open-source — krill-watch",
+      title: "Pipeline open-source - krill-watch",
     },
   ],
   en: [
     {
       url: "https://aisstream.io/",
-      title: "Public AIS — AISStream.io feed",
+      title: "Public AIS - AISStream.io feed",
     },
     {
       url: "https://globalfishingwatch.org/our-apis/",
-      title: "Vessel profiles — Global Fishing Watch",
+      title: "Vessel profiles - Global Fishing Watch",
     },
     {
       url: "https://github.com/dubusalexispro/krill-watch",
-      title: "Open-source pipeline — krill-watch",
+      title: "Open-source pipeline - krill-watch",
     },
   ],
 };

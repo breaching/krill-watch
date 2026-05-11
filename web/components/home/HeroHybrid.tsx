@@ -50,7 +50,7 @@ function pickHottestZone(
 }
 
 function normalizeZone(raw: string): string | null {
-  // Accepts "CCAMLR-48.1", "48.1", "Subarea 48.1" etc. — extracts "48.1"
+  // Accepts "CCAMLR-48.1", "48.1", "Subarea 48.1" etc. - extracts "48.1"
   const m = raw.match(/(\d{2}\.\d)/);
   return m?.[1] ?? null;
 }

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { headers } from "next/headers";
 import type { Metadata } from "next";
 
-// Top-level 404 — fires when no [locale]/... route catches the URL.
+// Top-level 404 - fires when no [locale]/... route catches the URL.
 // We pick the locale from the request pathname (set by middleware) so
 // the page reads natively on /fr/blah-typo and /en/blah-typo alike.
 //

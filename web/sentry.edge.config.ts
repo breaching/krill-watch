@@ -1,4 +1,4 @@
-// Edge-runtime Sentry init — applies to middleware.ts and any route that
+// Edge-runtime Sentry init - applies to middleware.ts and any route that
 // opts into the edge runtime. The middleware itself doesn't currently
 // throw (it just sets headers), but having this in place means a future
 // edge-only route inherits error tracking automatically.

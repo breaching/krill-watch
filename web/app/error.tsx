@@ -1,6 +1,6 @@
 "use client";
 
-// Global error boundary — fires when a server component or client
+// Global error boundary - fires when a server component or client
 // component throws inside the rendering tree. Next mandates this be a
 // CLIENT component (it owns the reset() function that re-renders the
 // segment).
@@ -38,7 +38,7 @@ export default function GlobalError({
         kicker: "500",
         title: "Quelque chose s'est cassé",
         body:
-          "Une erreur s'est produite côté serveur. Elle a été remontée à notre suivi d'erreurs — on regarde.",
+          "Une erreur s'est produite côté serveur. Elle a été remontée à notre suivi d'erreurs - on regarde.",
         retry: "Réessayer",
         home: "← Retour à l'accueil",
         ref: "Référence d'erreur :",
@@ -47,7 +47,7 @@ export default function GlobalError({
         kicker: "500",
         title: "Something broke",
         body:
-          "A server-side error occurred. It's been routed to our error tracking — we're looking at it.",
+          "A server-side error occurred. It's been routed to our error tracking - we're looking at it.",
         retry: "Try again",
         home: "← Back to home",
         ref: "Error reference:",

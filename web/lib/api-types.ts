@@ -100,13 +100,13 @@ export interface paths {
         };
         /**
          * Get Vessel Sanctions
-         * @description OpenSanctions matches for one vessel — IMO + name + flag query.
+         * @description OpenSanctions matches for one vessel - IMO + name + flag query.
          *
          *     Backed by ``src.sanctions_client.OpenSanctionsClient`` which caches each
          *     response on disk for 24 h, so this endpoint is cheap to call from the
          *     UI and does not hammer the upstream public API. When the network is
          *     unreachable the client returns an empty list and we still respond 200
-         *     with ``count=0`` — the caller never breaks because of OpenSanctions.
+         *     with ``count=0`` - the caller never breaks because of OpenSanctions.
          */
         get: operations["get_vessel_sanctions_api_vessels__slug__sanctions_get"];
         put?: never;
@@ -272,7 +272,7 @@ export interface paths {
          * Firms Recent
          * @description NASA FIRMS thermal hot-spots in the krill operating area.
          *
-         *     Surfaces VIIRS-NRT detections that are *not* visible in the AIS feed —
+         *     Surfaces VIIRS-NRT detections that are *not* visible in the AIS feed -
          *     e.g. fishing vessels operating with their work-deck lights at night
          *     inside CCAMLR-48 while broadcasting no AIS. The frontend renders them
          *     as pulsing dots colour-graded by age (newer = brighter).
@@ -301,7 +301,7 @@ export interface paths {
         put?: never;
         /**
          * Dev Test Alert
-         * @description Fire a synthetic event through the live notifier — dev-only.
+         * @description Fire a synthetic event through the live notifier - dev-only.
          *
          *     Disabled outside ``DISABLE_WORKERS=1`` mode unless ``KRILL_ALLOW_DEV_ENDPOINTS=1``
          *     is also set. Lets you verify webhook delivery + embed rendering without
@@ -371,7 +371,7 @@ export interface paths {
         };
         /**
          * List Auto Incidents
-         * @description Public list of auto-detected incidents — backs /incidents page.
+         * @description Public list of auto-detected incidents - backs /incidents page.
          */
         get: operations["list_auto_incidents_api_auto_incidents_get"];
         put?: never;
@@ -391,7 +391,7 @@ export interface paths {
         };
         /**
          * Get Auto Incident
-         * @description Single auto-detected incident — fed to /incident/<slug> ISR pages.
+         * @description Single auto-detected incident - fed to /incident/<slug> ISR pages.
          */
         get: operations["get_auto_incident_api_auto_incidents__slug__get"];
         put?: never;
@@ -564,7 +564,7 @@ export interface components {
          * @description Auto-detected incident row surfaced by ``/api/auto-incidents``.
          *
          *     Mirrors ``_row_to_incident_auto`` field-for-field. ``details`` is
-         *     intentionally permissive — the payload varies by event type
+         *     intentionally permissive - the payload varies by event type
          *     (zone breach, AIS gap, transhipment) and the renderer only reads
          *     a small subset (``gap_hours``, ``partner_name``).
          */
@@ -609,7 +609,7 @@ export interface components {
          * @description One source citation attached to an auto-detected incident.
          *
          *     Persisted as JSON in ``incidents_auto.sources_json`` so the wire
-         *     shape is flexible — extra keys are tolerated. The renderer reads
+         *     shape is flexible - extra keys are tolerated. The renderer reads
          *     ``url`` and falls back to ``title`` (or the URL itself) for the
          *     visible label.
          */
@@ -866,9 +866,9 @@ export interface components {
          *     ``/api/vessels/{slug}`` (detail). The same shape covers two cases the
          *     backend already coalesces in ``_vessel_summary``:
          *
-         *     * **AIS ping** — ``lat``/``lon`` from the live AIS feed; ``ts`` set;
+         *     * **AIS ping** - ``lat``/``lon`` from the live AIS feed; ``ts`` set;
          *       ``port_*`` absent.
-         *     * **Home-port fallback** — ``lat``/``lon`` from the vessel's declared
+         *     * **Home-port fallback** - ``lat``/``lon`` from the vessel's declared
          *       home port when no live position exists; ``ts`` is ``null``; ``port_*``
          *       identify the port. ``position_source`` on the vessel discriminates.
          *
@@ -1356,9 +1356,9 @@ export interface operations {
             query?: {
                 /** @description window length in hours (legacy) */
                 hours?: number | null;
-                /** @description ISO 8601 datetime — start of window */
+                /** @description ISO 8601 datetime - start of window */
                 since?: string | null;
-                /** @description ISO 8601 datetime — end of window (default now) */
+                /** @description ISO 8601 datetime - end of window (default now) */
                 until?: string | null;
                 /** @description decimation cap */
                 max_points?: number;
@@ -1540,7 +1540,7 @@ export interface operations {
             query?: {
                 /** @description Rolling window length, days (1..5) */
                 days?: number;
-                /** @description Filter to FIRMS detection_type=3 (offshore — candidate fishing vessels) */
+                /** @description Filter to FIRMS detection_type=3 (offshore - candidate fishing vessels) */
                 offshore_only?: boolean;
                 /** @description Override bbox 'west,south,east,north' (default keeps the CCAMLR-48 zone south of -54°S) */
                 bbox?: string | null;
@@ -1684,7 +1684,7 @@ export interface operations {
             query?: {
                 /** @description Filter to one vessel slug */
                 vessel?: string | null;
-                /** @description ISO datetime — earliest detected_at */
+                /** @description ISO datetime - earliest detected_at */
                 since?: string | null;
                 limit?: number;
             };

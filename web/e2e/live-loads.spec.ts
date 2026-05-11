@@ -12,12 +12,12 @@ test.describe("/en/live", () => {
     // Sidebar header is present.
     await expect(page.getByText("AIS Tracker")).toBeVisible();
 
-    // The fleet count line shows a positive number — exact wording is
+    // The fleet count line shows a positive number - exact wording is
     // brittle across copy changes, so we use a regex.
     await expect(page.getByText(/\d+\s*\/\s*\d+/i)).toBeVisible();
 
     // Map canvas exists and has height. The buggy state was h=0 from
-    // the inset-0 collapse — we assert > 100 so any zoom-button-only
+    // the inset-0 collapse - we assert > 100 so any zoom-button-only
     // mount is also caught.
     const canvas = page.locator("canvas.maplibregl-canvas").first();
     await expect(canvas).toBeVisible();
@@ -25,7 +25,7 @@ test.describe("/en/live", () => {
     expect(box).not.toBeNull();
     expect(box!.height).toBeGreaterThan(100);
 
-    // Layers panel — required toggles are present.
+    // Layers panel - required toggles are present.
     await expect(page.getByLabel("CCAMLR zones")).toBeVisible();
     await expect(page.getByLabel("Proposed D1MPA")).toBeVisible();
   });

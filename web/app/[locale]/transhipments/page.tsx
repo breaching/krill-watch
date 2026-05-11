@@ -16,7 +16,7 @@ const STRINGS = {
     daysLabel: "fenêtre",
     daysSuffix: "jours",
     apiUnavailable:
-      "Service OSINT hors ligne — les chiffres ci-dessous datent de la dernière revalidation.",
+      "Service OSINT hors ligne - les chiffres ci-dessous datent de la dernière revalidation.",
     seeLive: "→ Voir la cartographie live",
     seeDigest: "→ Lire les digests hebdomadaires",
     seeGitHub: "→ Code de calibration sur GitHub",
@@ -44,7 +44,7 @@ const STRINGS = {
     daysLabel: "window",
     daysSuffix: "days",
     apiUnavailable:
-      "OSINT service offline — figures below are from the last revalidation.",
+      "OSINT service offline - figures below are from the last revalidation.",
     seeLive: "→ Open the live tracker",
     seeDigest: "→ Read the weekly digests",
     seeGitHub: "→ Calibration source on GitHub",

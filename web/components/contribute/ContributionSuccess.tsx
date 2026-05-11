@@ -6,7 +6,7 @@ const STRINGS = {
     body: (id: string) =>
       `Votre signalement a été reçu (#${id}). Nous le passerons en revue dans les sept jours.`,
     contactNote:
-      "Vous avez fourni un email — nous vous recontacterons si nous avons besoin de plus de contexte.",
+      "Vous avez fourni un email - nous vous recontacterons si nous avons besoin de plus de contexte.",
     home: "← Retour à l'accueil",
   },
   en: {
@@ -14,7 +14,7 @@ const STRINGS = {
     body: (id: string) =>
       `Your report has been received (#${id}). We'll review it within seven days.`,
     contactNote:
-      "You provided an email — we'll reach back if we need more context.",
+      "You provided an email - we'll reach back if we need more context.",
     home: "← Back to home",
   },
 } as const;

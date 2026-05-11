@@ -10,7 +10,7 @@ const SITE_URL = (
 ).replace(/\/+$/, "");
 
 // Generated dynamically: each request hits the OSINT API for the current
-// auto-incident roster. We cache for an hour via Next's `revalidate` —
+// auto-incident roster. We cache for an hour via Next's `revalidate` -
 // fresh enough for a cron-driven crawler, cheap enough that a hostile
 // crawler can't flood the upstream.
 export const revalidate = 3600;
@@ -57,7 +57,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   out.push(...localised("/transhipments", "daily", 0.6));
   out.push(...localised("/digest", "weekly", 0.6));
   out.push(...localised("/contribuer", "monthly", 0.5));
-  // Legal pages — required for trust + RGPD audit. Low priority for SEO
+  // Legal pages - required for trust + RGPD audit. Low priority for SEO
   // but Google does want to see them on every site.
   out.push(...localised("/privacy", "monthly", 0.3));
   out.push(...localised("/terms", "monthly", 0.3));
@@ -69,14 +69,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     out.push(...localised(`/campagnes/${slug}`, "weekly", 0.8));
   }
 
-  // One detail page per static vessel (high SEO value — journalists will
+  // One detail page per static vessel (high SEO value - journalists will
   // search by vessel name and we want our dossier page to be the answer).
   for (const v of VESSELS) {
     out.push(...localised(`/vessels/${slugify(v.name)}`, "daily", 0.8));
   }
 
   // Auto-generated incident pages. These are the killer SEO asset of the
-  // project — every protected-zone breach gets its own permalink. Best
+  // project - every protected-zone breach gets its own permalink. Best
   // effort: if the API is unreachable we just emit the rest of the
   // sitemap rather than failing the route.
   try {

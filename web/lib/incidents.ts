@@ -1,4 +1,4 @@
-// Auto-generated incident pages — public surface (P3-T02).
+// Auto-generated incident pages - public surface (P3-T02).
 //
 // The Python pipeline persists incidents in DuckDB and exposes them on
 // /api/auto-incidents (list) and /api/auto-incidents/<slug> (detail).
@@ -172,7 +172,7 @@ export async function fetchIncidentsList(
   }
 }
 
-// Headline templates — kept in this module rather than the i18n dict
+// Headline templates - kept in this module rather than the i18n dict
 // because they need runtime interpolation of dynamic vessel/zone names
 // from the wire payload. Localisation strings here are short enough to
 // inline; if they grow we'll move them under getDict().incident.
@@ -270,7 +270,7 @@ export function buildIncidentHeadline(incident: Incident, locale: Locale): strin
 }
 
 export function formatDetectedAt(iso: string, locale: Locale): string {
-  // Stable UTC formatting — never depends on the rendering environment's
+  // Stable UTC formatting - never depends on the rendering environment's
   // timezone, which would otherwise cause server/client hydration mismatch.
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;

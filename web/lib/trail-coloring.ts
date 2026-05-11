@@ -1,4 +1,4 @@
-// Pure helpers — turn a VesselHistory into the GeoJSON sources consumed by
+// Pure helpers - turn a VesselHistory into the GeoJSON sources consumed by
 // the trail layers (P2-T02). No React, no MapLibre dependency, no I/O.
 //
 // Strategy: instead of relying on `line-gradient` (which works only on
@@ -125,7 +125,7 @@ export function positionsToTrailGeoJSON(
     const sev = severityKey(p.severity);
     const coord: [number, number] = [p.lon, p.lat];
 
-    // Break point: AIS gap opened on this point — flush previous run, then
+    // Break point: AIS gap opened on this point - flush previous run, then
     // start a new run with this point as the seed (no duplicate-of-last).
     if (p.ais_gap_open && bufferCoords.length > 0) {
       flush();
@@ -162,7 +162,7 @@ export function positionsToTrailGeoJSON(
   }
   flush();
 
-  // The last position is the "current" — overlay a Point feature so the
+  // The last position is the "current" - overlay a Point feature so the
   // trail layer can render a slightly bigger dot at the head.
   const last = positions[positions.length - 1];
   features.push({

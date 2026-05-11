@@ -5,22 +5,22 @@ const STRINGS = {
   fr: {
     eyebrow: "Vidéo · Captain Paul Watson Foundation",
     title:
-      "Mars 2026 — le M/V Bandero affronte un chalutier Aker en Antarctique.",
+      "Mars 2026 - le M/V Bandero affronte un chalutier Aker en Antarctique.",
     body:
-      "Ce que la Captain Paul Watson Foundation a mis en image cette saison contre la pêche industrielle au krill. krill-watch est un projet de fan, indépendant, pas affilié à CPWF — cette vidéo est intégrée à titre de soutien, pour situer ce que l'outil documente côté données.",
+      "Ce que la Captain Paul Watson Foundation a mis en image cette saison contre la pêche industrielle au krill. krill-watch est un projet de fan, indépendant, pas affilié à CPWF - cette vidéo est intégrée à titre de soutien, pour situer ce que l'outil documente côté données.",
     cta: "Suivre la campagne krill →",
     source: "Source CPWF →",
-    iframeFallback: "Vidéo Captain Paul Watson Foundation — Krill Wars",
+    iframeFallback: "Vidéo Captain Paul Watson Foundation - Krill Wars",
   },
   en: {
     eyebrow: "Video · Captain Paul Watson Foundation",
     title:
-      "March 2026 — the M/V Bandero confronts an Aker krill trawler in Antarctica.",
+      "March 2026 - the M/V Bandero confronts an Aker krill trawler in Antarctica.",
     body:
-      "What the Captain Paul Watson Foundation put on camera this season against industrial krill fishing. krill-watch is an independent fan project, not affiliated with CPWF — the video is embedded as support, to anchor what the tool documents on the data side.",
+      "What the Captain Paul Watson Foundation put on camera this season against industrial krill fishing. krill-watch is an independent fan project, not affiliated with CPWF - the video is embedded as support, to anchor what the tool documents on the data side.",
     cta: "Follow the krill campaign →",
     source: "CPWF source →",
-    iframeFallback: "Captain Paul Watson Foundation video — Krill Wars",
+    iframeFallback: "Captain Paul Watson Foundation video - Krill Wars",
   },
 } as const;
 

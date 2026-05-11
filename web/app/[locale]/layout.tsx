@@ -16,7 +16,7 @@ const META_BY_LOCALE: Record<
   { title: string; description: string; ogTitle: string; ogDescription: string; ogLocale: string }
 > = {
   fr: {
-    title: "krill-free — exposez l'industrie du krill antarctique",
+    title: "krill-free - exposez l'industrie du krill antarctique",
     description:
       "Outil OSINT open-source, indépendant, en soutien aux campagnes type Krill Wars contre la pêche industrielle dans les eaux protégées. Marques, navires et décideurs derrière l'effondrement du krill antarctique.",
     ogTitle: "krill-free",
@@ -25,7 +25,7 @@ const META_BY_LOCALE: Record<
     ogLocale: "fr_FR",
   },
   en: {
-    title: "krill-free — expose the Antarctic krill industry",
+    title: "krill-free - expose the Antarctic krill industry",
     description:
       "Independent open-source OSINT tool in support of the kind of work the Captain Paul Watson Foundation does on the Krill Wars front. Brands, vessels and policymakers behind the collapse of Antarctic krill.",
     ogTitle: "krill-free",

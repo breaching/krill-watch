@@ -9,15 +9,15 @@ describe("isoWeekRange", () => {
   });
 
   it("formats an ISO week as the Monday→Sunday date range in en-US", () => {
-    expect(isoWeekRange("2026-W17", "en")).toBe("Apr 20–Apr 26");
+    expect(isoWeekRange("2026-W17", "en")).toBe("Apr 20-Apr 26");
   });
 
   it("formats an ISO week as the Monday→Sunday date range in fr-FR", () => {
-    expect(isoWeekRange("2026-W17", "fr")).toBe("20 avr.–26 avr.");
+    expect(isoWeekRange("2026-W17", "fr")).toBe("20 avr.-26 avr.");
   });
 
   it("handles ISO week 01 spanning the previous year's Monday", () => {
-    expect(isoWeekRange("2026-W01", "en")).toBe("Dec 29–Jan 4");
+    expect(isoWeekRange("2026-W01", "en")).toBe("Dec 29-Jan 4");
   });
 });
 

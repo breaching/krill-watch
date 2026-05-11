@@ -1,7 +1,7 @@
 import { type Locale, getDict } from "@/lib/i18n";
 
 // Used when the OSINT API is unset or unreachable. Beats returning null
-// silently — operators (and curious visitors) deserve to know the live feed
+// silently - operators (and curious visitors) deserve to know the live feed
 // is out, not be left wondering why the dashboard is empty.
 export function OfflineBanner({ locale }: { locale: Locale }) {
   const t = getDict(locale).states;

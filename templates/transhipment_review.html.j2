@@ -126,7 +126,7 @@
   <div class="summary-grid">
     <div><span class="num">{{ summary.counts.scanned }}</span> encounters scanned in CCAMLR Convention Area</div>
     <div><span class="num">{{ summary.counts.flagged }}</span> encounters flagged (score ≥ 0.50)</div>
-    <div><span class="num">{{ summary.counts.critical }}</span> CRITICAL (score ≥ 0.75) — top of report</div>
+    <div><span class="num">{{ summary.counts.critical }}</span> CRITICAL (score ≥ 0.75) - top of report</div>
     <div><span class="num">{{ summary.counts.below_threshold }}</span> below threshold (visible in §3)</div>
   </div>
   <div style="margin-top:8px;">
@@ -160,7 +160,7 @@
     <tr>
       <td class="check">{% if s.triggered %}✓{% else %}·{% endif %}</td>
       <td>{{ s.label }}</td>
-      <td class="weight">{% if s.triggered %}+{{ "%.2f"|format(s.weight) }}{% else %}—{% endif %}</td>
+      <td class="weight">{% if s.triggered %}+{{ "%.2f"|format(s.weight) }}{% else %}-{% endif %}</td>
     </tr>
     {% endfor %}
     <tr class="total">
@@ -189,7 +189,7 @@
       <strong>{{ enc.vessel_a.name or "Vessel A" }}</strong>
       ×
       <strong>{{ enc.vessel_b.name or "Vessel B (counterparty)" }}</strong>
-      — {{ enc.start_utc.strftime("%Y-%m-%d %H:%M") if enc.start_utc }} UTC,
+      - {{ enc.start_utc.strftime("%Y-%m-%d %H:%M") if enc.start_utc }} UTC,
       {{ "%.1f"|format(enc.duration_h) }} h
       {% if enc.subarea %}· CCAMLR {{ enc.subarea }}{% endif %}
     </span>
@@ -219,13 +219,13 @@
     {{ render_sources(enc) }}
   </div>
   <div style="margin-top:6px; font-size:11px; color: var(--normal); border-top: 1px dashed var(--border); padding-top: 4px;">
-    [Investigator notes — append manually after review]
+    [Investigator notes - append manually after review]
   </div>
 </details>
 {% endmacro %}
 
 {% macro top_signal(enc) -%}
-{%- set ts = namespace(found=False, label="—") -%}
+{%- set ts = namespace(found=False, label="-") -%}
 {%- for s in enc.signals -%}
   {%- if s.triggered and not ts.found -%}
     {%- set ts.found = True -%}
@@ -236,7 +236,7 @@
 {%- endmacro %}
 
 <!-- ============================ §1 KRILL OPERATORS ============================ -->
-<h2>§1 — Krill operators (priority section)</h2>
+<h2>§1 - Krill operators (priority section)</h2>
 {% if section_krill %}
 {% for enc in section_krill %}
 {{ render_encounter(enc, expand_critical=True) }}
@@ -246,7 +246,7 @@
 {% endif %}
 
 <!-- ============================ §2 CCAMLR AREA =============================== -->
-<h2>§2 — CCAMLR Area (background)</h2>
+<h2>§2 - CCAMLR Area (background)</h2>
 <p class="meta">
   Encounters in the CCAMLR Convention Area not involving listed krill operators.
   Same scoring rules; surfaces the broader IUU ecosystem around the krill fishery.
@@ -260,10 +260,10 @@
 {% endif %}
 
 <!-- ============================ §3 BELOW THRESHOLD =========================== -->
-<h2>§3 — Below threshold (transparency)</h2>
+<h2>§3 - Below threshold (transparency)</h2>
 <p class="meta">
   Encounters analysed and scored below the 0.50 flag threshold. Listed for
-  transparency — the scorer did consider them and rejected them.
+  transparency - the scorer did consider them and rejected them.
 </p>
 {% if section_below %}
 <table class="compact">
@@ -273,10 +273,10 @@
   <tbody>
   {% for enc in section_below %}
     <tr>
-      <td>{{ enc.vessel_a.name or "—" }}</td>
-      <td>{{ enc.vessel_b.name or "—" }}</td>
-      <td>{{ enc.start_utc.strftime("%Y-%m-%d") if enc.start_utc else "—" }}</td>
-      <td>{{ enc.subarea or "—" }}</td>
+      <td>{{ enc.vessel_a.name or "-" }}</td>
+      <td>{{ enc.vessel_b.name or "-" }}</td>
+      <td>{{ enc.start_utc.strftime("%Y-%m-%d") if enc.start_utc else "-" }}</td>
+      <td>{{ enc.subarea or "-" }}</td>
       <td class="score">{{ "%.2f"|format(enc.score) }}</td>
       <td>{{ top_signal(enc) }}</td>
     </tr>
@@ -291,16 +291,16 @@
 <footer>
   <strong>Sources used</strong>
   <ul>
-    <li>CCAMLR NCP-IUU vessel list 2025/26 — fetched {{ source_dates.ccamlr_iuu }}</li>
-    <li>CCAMLR transhipment-authorised reefers (CM 10-09) — {{ source_dates.ccamlr_auth_reefers }}</li>
-    <li>OFAC SDN list (2022-12-09 fishing designation) — {{ source_dates.ofac }}</li>
-    <li>ITF Flags of Convenience list — fetched {{ source_dates.foc }}</li>
+    <li>CCAMLR NCP-IUU vessel list 2025/26 - fetched {{ source_dates.ccamlr_iuu }}</li>
+    <li>CCAMLR transhipment-authorised reefers (CM 10-09) - {{ source_dates.ccamlr_auth_reefers }}</li>
+    <li>OFAC SDN list (2022-12-09 fishing designation) - {{ source_dates.ofac }}</li>
+    <li>ITF Flags of Convenience list - fetched {{ source_dates.foc }}</li>
     <li>GFW encounter events API v3 (refreshed daily, ~7-day publication delay)</li>
   </ul>
   <p>
-    Calibration weights frozen at <code>{{ calibration_version }}</code> — see <code>calibration.md</code> for justification.<br>
+    Calibration weights frozen at <code>{{ calibration_version }}</code> - see <code>calibration.md</code> for justification.<br>
     Reproducibility: same input deterministically produces the same output (modulo the generation timestamp).<br>
-    Reference papers: ASOC 2022 — <em>Closing the gaps in CCAMLR's oversight of at-sea transhipments in the Convention Area</em>;
+    Reference papers: ASOC 2022 - <em>Closing the gaps in CCAMLR's oversight of at-sea transhipments in the Convention Area</em>;
     <em>Enhancing CCAMLR's compliance regime</em>.
   </p>
   <p>Contact CPWF analyst: [name] · [email]</p>

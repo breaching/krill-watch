@@ -24,9 +24,9 @@ function formatRelative(
   ts: string | null | undefined,
   locale: "fr" | "en",
 ): string {
-  if (!ts) return locale === "fr" ? "—" : "—";
+  if (!ts) return locale === "fr" ? "-" : "-";
   const t = Date.parse(ts);
-  if (!Number.isFinite(t)) return "—";
+  if (!Number.isFinite(t)) return "-";
   const diffMs = Date.now() - t;
   const diffMin = Math.round(diffMs / 60000);
   if (diffMin < 1) return locale === "fr" ? "à l'instant" : "just now";
@@ -48,7 +48,7 @@ function formatPosition(
   }
   if (vessel.imo) return `IMO ${vessel.imo}`;
   if (vessel.mmsi) return `MMSI ${vessel.mmsi}`;
-  return "—";
+  return "-";
 }
 
 export function FleetRow({ vessel, active, onSelect, locale = "fr" }: Props) {

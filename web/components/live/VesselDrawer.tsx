@@ -32,7 +32,7 @@ import {
 type Locale = "fr" | "en";
 
 // Runtime shape returned by /api/vessels/<slug>. The minimal shared type in
-// web/lib/krill-watch.ts is read-only for this task — we extend it locally to
+// web/lib/krill-watch.ts is read-only for this task - we extend it locally to
 // expose profile / closures fields the legacy frontend already consumes.
 type DrawerVesselDetail = {
   summary: {
@@ -306,7 +306,7 @@ export function VesselDrawer({
             setCopied(true);
             window.setTimeout(() => setCopied(false), 1800);
           } catch {
-            // clipboard blocked — fail silently rather than crashing the drawer
+            // clipboard blocked - fail silently rather than crashing the drawer
           }
         }}
       />

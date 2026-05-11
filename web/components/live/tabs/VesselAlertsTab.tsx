@@ -144,7 +144,7 @@ export function VesselAlertsTab({ alerts, locale, onAlertClick }: Props) {
               <button
                 type="button"
                 onClick={handleClick}
-                aria-label={`${title} — ${t.on}`}
+                aria-label={`${title} - ${t.on}`}
                 className="w-full text-left rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] cursor-pointer hover:border-[color:var(--color-accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent)] transition-colors"
               >
                 {body}

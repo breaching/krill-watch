@@ -18,8 +18,8 @@ export async function generateMetadata({
   return {
     title: isFr ? "Conditions d'utilisation" : "Terms of use",
     description: isFr
-      ? "Conditions d'utilisation du site krill-watch — usage, responsabilité, contributions, propriété intellectuelle."
-      : "Terms of use for krill-watch — usage, liability, contributions, intellectual property.",
+      ? "Conditions d'utilisation du site krill-watch - usage, responsabilité, contributions, propriété intellectuelle."
+      : "Terms of use for krill-watch - usage, liability, contributions, intellectual property.",
     alternates: {
       canonical: `/${locale}/terms`,
       languages: {
@@ -79,8 +79,8 @@ const COPY = {
       {
         h: "Propriété intellectuelle",
         body: [
-          "Le code source du projet est sous licence GPL-3.0 — voir LICENSE dans le dépôt GitHub.",
-          "Les contenus éditoriaux du site (articles, fiches, captures écran annotées) sont sous Creative Commons BY-SA 4.0 sauf mention contraire — vous pouvez les réutiliser à condition de citer krill-watch et de partager sous la même licence.",
+          "Le code source du projet est sous licence GPL-3.0 - voir LICENSE dans le dépôt GitHub.",
+          "Les contenus éditoriaux du site (articles, fiches, captures écran annotées) sont sous Creative Commons BY-SA 4.0 sauf mention contraire - vous pouvez les réutiliser à condition de citer krill-watch et de partager sous la même licence.",
           "Les noms de marques mentionnés (Aker BioMarine, Pingtan, Hvalur, etc.) appartiennent à leurs propriétaires respectifs et ne sont cités qu'à des fins de documentation factuelle.",
         ],
       },
@@ -142,8 +142,8 @@ const COPY = {
       {
         h: "Intellectual property",
         body: [
-          "The source code of the project is licensed under GPL-3.0 — see LICENSE in the GitHub repository.",
-          "Editorial content (articles, fact sheets, annotated screenshots) is published under Creative Commons BY-SA 4.0 unless otherwise noted — you may reuse it provided you cite krill-watch and share under the same license.",
+          "The source code of the project is licensed under GPL-3.0 - see LICENSE in the GitHub repository.",
+          "Editorial content (articles, fact sheets, annotated screenshots) is published under Creative Commons BY-SA 4.0 unless otherwise noted - you may reuse it provided you cite krill-watch and share under the same license.",
           "Brand names mentioned (Aker BioMarine, Pingtan, Hvalur, etc.) belong to their respective owners and are cited only for the purpose of factual documentation.",
         ],
       },

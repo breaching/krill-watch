@@ -8,7 +8,7 @@ import { NextResponse } from "next/server";
 // pass through unchanged so the photo binary stays untouched.
 
 export const runtime = "nodejs";
-// Files stream — never try to cache.
+// Files stream - never try to cache.
 export const dynamic = "force-dynamic";
 
 function backendBase(): string | null {

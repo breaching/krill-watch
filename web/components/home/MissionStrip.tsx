@@ -18,7 +18,7 @@ function ogSlugFor(key: TileKey): string {
 
 function countFor(key: TileKey): number {
   if (key === "krill") {
-    // Exclude friendly CPWF vessel from the count — it's not an industrial target.
+    // Exclude friendly CPWF vessel from the count - it's not an industrial target.
     return VESSELS.filter(
       (v) => v.mission === "krill" && v.flag !== "CPWF",
     ).length;

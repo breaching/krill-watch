@@ -31,19 +31,19 @@ const STRINGS = {
     title: "Historique 30 jours",
     loading: "Chargement de l'historique…",
     empty: "Aucune position enregistrée pour ce navire sur la fenêtre demandée.",
-    error: "Historique indisponible — service OSINT injoignable.",
+    error: "Historique indisponible - service OSINT injoignable.",
   },
   en: {
     title: "30-day history",
     loading: "Loading history…",
     empty: "No recorded positions for this vessel in the selected window.",
-    error: "History unavailable — OSINT service unreachable.",
+    error: "History unavailable - OSINT service unreachable.",
   },
 } as const;
 
 // Pick a default playback speed proportional to the range so a user clicking
 // ▶ on a 30-day window doesn't watch the cursor crawl. Tuned so the full
-// range plays through in ~5–10 minutes of wall-clock at the default speed.
+// range plays through in ~5-10 minutes of wall-clock at the default speed.
 const DEFAULT_SPEED_BY_RANGE: Record<TimelineRange, TimelineSpeed> = {
   "24h": 100,
   "7d": 1000,
@@ -94,7 +94,7 @@ export function VesselHistoryMap({ slug, apiBase, locale }: Props) {
 
   // Drive the play / pause / rewind UX so the scrubber feels like a video
   // player. When restarting from the end, rewind to the FIRST position so
-  // the trail draws progressively from the moment data starts — rewinding
+  // the trail draws progressively from the moment data starts - rewinding
   // to the start of the range buried the user in dead time when the data
   // only covers the last day or two of a 30-day window.
   const handlePlayPause = React.useCallback(() => {
@@ -161,7 +161,7 @@ export function VesselHistoryMap({ slug, apiBase, locale }: Props) {
   }, []);
 
   // Auto-fit the map to the trail bounding box when the data first arrives.
-  // Subsequent re-fits only happen when the user changes range — moving the
+  // Subsequent re-fits only happen when the user changes range - moving the
   // scrubber should not yank the viewport.
   const lastFitRangeRef = React.useRef<TimelineRange | null>(null);
   React.useEffect(() => {

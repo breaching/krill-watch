@@ -3,7 +3,7 @@
  * from frontend/app.js:323-347 and 362-382.
  *
  * Two outline layers (campaign / other tier) so each can carry a static
- * dasharray — see zonesLayers.ts for the same MapLibre 4.x constraint.
+ * dasharray - see zonesLayers.ts for the same MapLibre 4.x constraint.
  *
  * Assumes the shared `zones` source has been added (see addZoneSource in
  * zonesLayers.ts).

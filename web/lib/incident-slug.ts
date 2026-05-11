@@ -1,6 +1,6 @@
 // Deterministic slug generator for auto-detected incident pages
 // (P3-T01). The same algorithm exists on the Python side in
-// server/services/incident_emitter.py — keep them in sync.
+// server/services/incident_emitter.py - keep them in sync.
 //
 // Format: "<yyyy-mm-dd>-<vessel-slug-kebab>-<event-kebab>[-<zone-kebab>]"
 // e.g. "2026-04-28-antarctic-endurance-zone-entered-48-1"

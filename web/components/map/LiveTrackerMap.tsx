@@ -76,23 +76,23 @@ type Props = {
   showGraticule: boolean;
   showLabels: boolean;
   show24hTracks: boolean;
-  // NASA FIRMS thermal hot-spots — pulsing red markers for VIIRS detections
+  // NASA FIRMS thermal hot-spots - pulsing red markers for VIIRS detections
   // over open water in CCAMLR-48. Useful when AIS is quiet and the satellite
   // catches a vessel running its work-deck lights at night.
   showFirms?: boolean;
   // NASA GIBS true-color imagery overlay (VIIRS NOAA-20). Daily mosaic, ~3 h
   // latency from the satellite pass. Lets the user see clouds and the sea-ice
-  // edge — meaningful context for krill fleet activity since trawlers track
+  // edge - meaningful context for krill fleet activity since trawlers track
   // the ice front. Date defaults to yesterday (UTC) since today's tile is
   // often not yet available.
   showNasa?: boolean;
-  // 0..1 — applied to the raster layer's circle-opacity (default 0.6).
+  // 0..1 - applied to the raster layer's circle-opacity (default 0.6).
   // Slider in the parent UI lets the journalist dial it up/down to keep the
   // dot/zone overlays readable.
   nasaOpacity?: number;
   locale: "fr" | "en";
   // When "popup", clicks on a vessel show an inline popup with name, severity,
-  // last position and a link to the dossier — used on /vessels where there's
+  // last position and a link to the dossier - used on /vessels where there's
   // no side drawer. Default "select" preserves the /live behaviour.
   clickAction?: "select" | "popup";
   // Fires whenever the ambient layer is fetched. Lets parents show the count
@@ -100,7 +100,7 @@ type Props = {
   // the AIS feed is quiet.
   onAmbientCount?: (count: number) => void;
   // Fires whenever the FIRMS layer is fetched. ``configured: false`` means
-  // the FIRMS_MAP_KEY env is unset — the layer will always be empty and the
+  // the FIRMS_MAP_KEY env is unset - the layer will always be empty and the
   // toggle should reflect that.
   onFirmsCount?: (count: number, configured: boolean) => void;
 };
@@ -142,7 +142,7 @@ const BASEMAP_DARK_URL = "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/
 
 // NASA GIBS WMTS tile template for daily VIIRS NOAA-20 true-colour imagery.
 // EPSG:3857 (web mercator), max zoom 9, JPEG tiles. The product reaches the
-// CDN ~3 h after the satellite pass — today's tile is usually missing for
+// CDN ~3 h after the satellite pass - today's tile is usually missing for
 // the first 6 h UTC, so we default to "yesterday" (UTC) which is always
 // available. The journalist can override with a specific date via the prop.
 const NASA_GIBS_LAYER = "VIIRS_NOAA20_CorrectedReflectance_TrueColor";
@@ -150,7 +150,7 @@ const NASA_GIBS_TILE_TEMPLATE = (date: string) =>
   `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/${NASA_GIBS_LAYER}/default/${date}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg`;
 
 function nasaDefaultDate(): string {
-  // UTC-yesterday in YYYY-MM-DD. Crossing UTC midnight is fine — GIBS
+  // UTC-yesterday in YYYY-MM-DD. Crossing UTC midnight is fine - GIBS
   // serves the previous day's mosaic well into the next day.
   const d = new Date(Date.now() - 24 * 60 * 60 * 1000);
   const y = d.getUTCFullYear();
@@ -241,7 +241,7 @@ export function LiveTrackerMap(props: Props) {
     return { type: "FeatureCollection" as const, features };
   }, []);
 
-  // Home-port markers — vessels with no AIS, anchored to their last known
+  // Home-port markers - vessels with no AIS, anchored to their last known
   // port. Rendered as a grey hollow ring so journalists never confuse them
   // with a live ping. Click opens a popup that explicitly says "no AIS".
   const buildHomePortsGeoJson = useCallback(() => {
@@ -364,7 +364,7 @@ export function LiveTrackerMap(props: Props) {
     const map = mapRef.current;
     if (!map) return;
 
-    // NASA GIBS true-colour overlay — installed BEFORE data layers so it
+    // NASA GIBS true-colour overlay - installed BEFORE data layers so it
     // sits below dots/zones/labels in the render stack. Visible only when
     // the showNasa prop is on; opacity is driven by nasaOpacity (default
     // 0.6 to keep dot/zone overlays readable).
@@ -464,7 +464,7 @@ export function LiveTrackerMap(props: Props) {
     }
 
     // Selected-halo (added before vessels source so the halo renders under
-    // the dot — MapLibre draws layers in declaration order).
+    // the dot - MapLibre draws layers in declaration order).
     if (!map.getSource("selected-halo")) {
       map.addSource("selected-halo", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
       map.addLayer({
@@ -636,7 +636,7 @@ export function LiveTrackerMap(props: Props) {
         void import("maplibre-gl").then(({ Popup }) => {
           const m = mapRef.current;
           if (!m) return;
-          // Recheck — a click during the dynamic-import await may have made
+          // Recheck - a click during the dynamic-import await may have made
           // a sticky popup we shouldn't clobber.
           if (popupStickyRef.current) return;
           popupRef.current = new Popup({ closeButton: false, closeOnClick: false, maxWidth: "200px" })
@@ -661,7 +661,7 @@ export function LiveTrackerMap(props: Props) {
       });
     }
 
-    // Home-port markers — vessels with no AIS, anchored to last known
+    // Home-port markers - vessels with no AIS, anchored to last known
     // public-record port. Visually distinct (grey hollow ring + flag) so
     // the journalist never confuses these with a live AIS ping.
     if (!map.getSource("home-ports")) {
@@ -790,7 +790,7 @@ export function LiveTrackerMap(props: Props) {
       });
     }
 
-    // NASA FIRMS thermal hot-spots — square markers (deliberately distinct
+    // NASA FIRMS thermal hot-spots - square markers (deliberately distinct
     // from the round vessel and ambient dots). Colour-graded by age: bright
     // orange for the freshest pass, dimming towards rust for the oldest.
     if (!map.getSource("firms")) {
@@ -838,7 +838,7 @@ export function LiveTrackerMap(props: Props) {
         },
       });
 
-      // Tooltip on hover — coords + acquisition time + FRP. We deliberately
+      // Tooltip on hover - coords + acquisition time + FRP. We deliberately
       // never imply a vessel name, since FIRMS gives us *a hot spot*, not
       // an identified vessel. Calling it more would be unscientific.
       map.on("mouseenter", "firms-dot", (e) => {
@@ -859,7 +859,7 @@ export function LiveTrackerMap(props: Props) {
               dateStyle: "medium",
               timeStyle: "short",
             }) + " UTC"
-          : "—";
+          : "-";
         const frpLine =
           frp != null && frp !== ""
             ? `<div style="font-family:ui-monospace,monospace;font-size:11px;opacity:0.75">FRP ${Number(frp).toFixed(2)} MW · ${dn === "N" ? (isFr ? "nuit" : "night") : dn === "D" ? (isFr ? "jour" : "day") : "?"}</div>`
@@ -928,7 +928,7 @@ export function LiveTrackerMap(props: Props) {
       const fc = await res.json();
       const m = mapRef.current;
       if (m) setZonesData(m, fc);
-    } catch { /* silent — zones are non-critical for boot */ }
+    } catch { /* silent - zones are non-critical for boot */ }
   }, [props.apiBase, props.zones]);
 
   // -------- Initial fleet/ambient fetch (live mode only, falls back to /api/vessels) --------
@@ -961,7 +961,7 @@ export function LiveTrackerMap(props: Props) {
       props.onAmbientCount?.(props.initialAmbient.length);
       return;
     }
-    // 24h is too tight when the AIS feed is quiet — the rest of /api/vessels
+    // 24h is too tight when the AIS feed is quiet - the rest of /api/vessels
     // already serves last-known positions up to a week old. Match that window
     // so toggling Ambient on a quiet day surfaces something useful instead
     // of a silent zero.
@@ -1091,7 +1091,7 @@ export function LiveTrackerMap(props: Props) {
       refreshVesselsSource();
       refreshAmbientSource();
       refreshSelectedHalo();
-      // FIRMS source data is dropped with the style — refetch if the layer
+      // FIRMS source data is dropped with the style - refetch if the layer
       // is visible.
       if (props.showFirms) void fetchFirms();
     });

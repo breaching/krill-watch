@@ -26,7 +26,7 @@ export function Acronym({ term, locale, children, className }: Props) {
   const entry = GLOSSARY[term];
   const expansion = entry.expansion[locale];
   const definition = entry.definition[locale];
-  const tooltip = `${expansion} — ${definition}`;
+  const tooltip = `${expansion} - ${definition}`;
   const popoverId = React.useId();
 
   const [open, setOpen] = React.useState(false);

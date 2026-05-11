@@ -14,7 +14,7 @@ test.describe("/en/vessels/[slug]", () => {
       page.getByRole("heading", { name: "Antarctic Endurance" }),
     ).toBeVisible();
     await expect(page.getByText(/IMO 9806079|IMO 9827891/i)).toBeVisible();
-    // Severity badge near the page header — there are multiple "CRITICAL"
+    // Severity badge near the page header - there are multiple "CRITICAL"
     // strings on the page (header chip + event log entries), so we
     // match the first occurrence rather than asserting uniqueness.
     await expect(page.getByText("CRITICAL").first()).toBeVisible();
@@ -27,7 +27,7 @@ test.describe("/en/vessels/[slug]", () => {
     const box = await canvas.boundingBox();
     expect(box?.height ?? 0).toBeGreaterThan(100);
 
-    // Timeline scrubber — range buttons live inside a `role="tablist"`
+    // Timeline scrubber - range buttons live inside a `role="tablist"`
     // and therefore have `role="tab"`. Labels are "30 d" / "90 d" in
     // the underlying DOM (CSS uppercases visually); accessible-name
     // matching reads raw text.

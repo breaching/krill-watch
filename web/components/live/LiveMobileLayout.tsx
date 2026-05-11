@@ -56,7 +56,7 @@ export function LiveMobileLayout({
         visibleCount={vessels.length}
         totalCount={vessels.length}
         onOpenFilters={() => {
-          // Open is implicit — the filters sheet is always mounted at 10vh.
+          // Open is implicit - the filters sheet is always mounted at 10vh.
           // We could trigger a snap-to-50vh imperatively in a future patch.
           if (typeof window !== "undefined") {
             window.scrollTo({ top: 0, behavior: "instant" });

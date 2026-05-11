@@ -37,7 +37,7 @@ const LABELS = {
     fishing7d: "Pêche (7 jours)",
     fishing24h: "Pêche (24 h)",
     zones: "Zones actuelles",
-    none: "—",
+    none: "-",
     knots: "kn",
     degrees: "°",
     hours: "h",
@@ -54,7 +54,7 @@ const LABELS = {
     fishing7d: "Fishing (7 days)",
     fishing24h: "Fishing (24 h)",
     zones: "Current zones",
-    none: "—",
+    none: "-",
     knots: "kn",
     degrees: "°",
     hours: "h",
@@ -66,9 +66,9 @@ const LABELS = {
 } as const;
 
 function formatRelative(ts: string | null, locale: "fr" | "en"): string {
-  if (!ts) return "—";
+  if (!ts) return "-";
   const t = Date.parse(ts);
-  if (!Number.isFinite(t)) return "—";
+  if (!Number.isFinite(t)) return "-";
   const diffMin = Math.round((Date.now() - t) / 60000);
   if (diffMin < 1) return LABELS[locale].just;
   if (diffMin < 60) return locale === "fr" ? `il y a ${diffMin} min` : `${diffMin} min ago`;
@@ -79,9 +79,9 @@ function formatRelative(ts: string | null, locale: "fr" | "en"): string {
 }
 
 function formatAbs(ts: string | null, locale: "fr" | "en"): string {
-  if (!ts) return "—";
+  if (!ts) return "-";
   const d = new Date(ts);
-  if (Number.isNaN(d.getTime())) return "—";
+  if (Number.isNaN(d.getTime())) return "-";
   return d.toLocaleString(locale === "fr" ? "fr-FR" : "en-GB", {
     year: "numeric",
     month: "short",
@@ -244,7 +244,7 @@ function Sparkline({
   if (data.length < 2) {
     return (
       <span className="text-[0.65rem] font-mono text-[color:var(--color-text-muted)]">
-        —
+        -
       </span>
     );
   }

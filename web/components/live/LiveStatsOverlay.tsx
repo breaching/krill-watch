@@ -59,7 +59,7 @@ const STRINGS: Record<
 };
 
 // Threshold for the "quiet" warning. Tuned so the LIVE bucket (24 h window)
-// stays at 0 without misleading anyone — if the freshest position is older
+// stays at 0 without misleading anyone - if the freshest position is older
 // than this, the LIVE counter is genuinely cold and the user should know.
 const QUIET_THRESHOLD_MS = 6 * 60 * 60 * 1000;
 

@@ -11,7 +11,7 @@ const STRINGS = {
     placeholder: "Glisser une image ici, ou cliquer pour parcourir",
     limits: "JPG, PNG, WebP ou HEIC · 5 Mo max",
     remove: "Retirer",
-    tooLarge: "Image trop grande — 5 Mo maximum.",
+    tooLarge: "Image trop grande - 5 Mo maximum.",
     badType: "Format non supporté.",
   },
   en: {
@@ -19,7 +19,7 @@ const STRINGS = {
     placeholder: "Drop an image here, or click to browse",
     limits: "JPG, PNG, WebP or HEIC · 5 MB max",
     remove: "Remove",
-    tooLarge: "Image too large — 5 MB maximum.",
+    tooLarge: "Image too large - 5 MB maximum.",
     badType: "Unsupported format.",
   },
 } as const;

@@ -14,7 +14,7 @@ type Options = {
   speedMultiplier: TimelineSpeed;
   onTick: (newCurrent: string) => void;
   onComplete?: () => void;
-  // Tick interval in ms — exposed for tests; defaults to 200ms which keeps
+  // Tick interval in ms - exposed for tests; defaults to 200ms which keeps
   // the cursor smooth on a 30-day timeline at 1× without burning the CPU.
   tickMs?: number;
 };
@@ -58,7 +58,7 @@ export function useTimelinePlayback({
       onTickRef.current(next.toISOString());
     }, intervalMs);
     return () => window.clearInterval(id);
-    // We intentionally exclude `current` from deps — the interval reads it
+    // We intentionally exclude `current` from deps - the interval reads it
     // through closure on each tick. Including it would reset the interval
     // on every tick and break playback.
     // eslint-disable-next-line react-hooks/exhaustive-deps

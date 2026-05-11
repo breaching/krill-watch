@@ -45,8 +45,8 @@ export const GLOSSARY = {
       en: "Marine Protected Area",
     },
     definition: {
-      fr: "Zone océanique où certaines activités humaines — dont souvent la pêche — sont restreintes ou interdites pour protéger les écosystèmes.",
-      en: "Ocean area where some human activities — often including fishing — are restricted or banned to protect ecosystems.",
+      fr: "Zone océanique où certaines activités humaines - dont souvent la pêche - sont restreintes ou interdites pour protéger les écosystèmes.",
+      en: "Ocean area where some human activities - often including fishing - are restricted or banned to protect ecosystems.",
     },
   },
   GFW: {
@@ -115,8 +115,8 @@ export const GLOSSARY = {
       en: "Maritime Mobile Service Identity",
     },
     definition: {
-      fr: "Identifiant à 9 chiffres associé à l'émetteur AIS d'un navire. Lié au pavillon courant — il change si le navire est ré-immatriculé.",
-      en: "9-digit identifier tied to a vessel's AIS transponder. Linked to the current flag — it changes if the vessel is re-registered.",
+      fr: "Identifiant à 9 chiffres associé à l'émetteur AIS d'un navire. Lié au pavillon courant - il change si le navire est ré-immatriculé.",
+      en: "9-digit identifier tied to a vessel's AIS transponder. Linked to the current flag - it changes if the vessel is re-registered.",
     },
   },
   OSINT: {
@@ -165,8 +165,8 @@ export const GLOSSARY = {
       en: "Trigger closure",
     },
     definition: {
-      fr: "Fermeture immédiate d'une pêcherie CCAMLR dès que le quota saisonnier est atteint. Annoncée par notification — les navires doivent quitter la zone sous 48 h.",
-      en: "Immediate closure of a CCAMLR fishery once the seasonal quota is reached. Announced by notification — vessels must leave the area within 48 h.",
+      fr: "Fermeture immédiate d'une pêcherie CCAMLR dès que le quota saisonnier est atteint. Annoncée par notification - les navires doivent quitter la zone sous 48 h.",
+      en: "Immediate closure of a CCAMLR fishery once the seasonal quota is reached. Announced by notification - vessels must leave the area within 48 h.",
     },
   },
   "beneficial owner": {

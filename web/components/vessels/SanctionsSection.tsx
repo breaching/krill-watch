@@ -72,7 +72,7 @@ function datasetLabel(dataset: string): string {
   return map[dataset] ?? dataset.replace(/^[a-z]{2}_/, "").toUpperCase();
 }
 
-// Server component — async fetch + SSR render. The Python backend caches
+// Server component - async fetch + SSR render. The Python backend caches
 // each query for 24 h and the Next.js fetch caches for 6 h, so this section
 // is essentially free to render on every vessel page hit.
 //
@@ -93,7 +93,7 @@ export async function SanctionsSection({
   const t = STRINGS[locale];
 
   // Hide entirely when the OSINT API is unreachable rather than render an
-  // empty box — a missing section is more honest than a "no data" claim
+  // empty box - a missing section is more honest than a "no data" claim
   // we can't actually back up because we couldn't query.
   if (!data) return null;
 

@@ -42,12 +42,12 @@ export async function generateMetadata({
 
   const title =
     locale === "fr"
-      ? `${name}${flag ? ` (${flag})` : ""} — dossier krill-watch`
-      : `${name}${flag ? ` (${flag})` : ""} — krill-watch dossier`;
+      ? `${name}${flag ? ` (${flag})` : ""} - dossier krill-watch`
+      : `${name}${flag ? ` (${flag})` : ""} - krill-watch dossier`;
   const description =
     locale === "fr"
-      ? `Dossier OSINT du navire ${name}${severity ? ` — niveau ${severity}` : ""}. Trace AIS, événements, incidents documentés.`
-      : `OSINT dossier on vessel ${name}${severity ? ` — ${severity} severity` : ""}. AIS track, events and documented incidents.`;
+      ? `Dossier OSINT du navire ${name}${severity ? ` - niveau ${severity}` : ""}. Trace AIS, événements, incidents documentés.`
+      : `OSINT dossier on vessel ${name}${severity ? ` - ${severity} severity` : ""}. AIS track, events and documented incidents.`;
   const ogPath = `/api/og/vessel/${encodeURIComponent(slug)}`;
 
   return {
@@ -100,7 +100,7 @@ export default async function VesselDetailPage({
   // Try static data first
   const staticVessel = VESSELS.find((v) => slugify(v.name) === slug);
 
-  // Three OSINT calls fired in parallel — each takes 100-300 ms upstream
+  // Three OSINT calls fired in parallel - each takes 100-300 ms upstream
   // and they're independent, so the cumulative wait drops from ~600 ms
   // to max(individual). The section components accept the pre-fetched
   // response via `prefetched` and skip their internal fetch.

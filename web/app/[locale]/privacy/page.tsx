@@ -4,11 +4,11 @@ import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/lib/i18n";
 
 // Privacy policy. Lives outside the i18n dict because the copy is long
-// and editorial — easier to read and review here than buried in a fat
+// and editorial - easier to read and review here than buried in a fat
 // JSON-shaped object.
 //
 // Rendered at request time so the root layout's `headers().get("x-pathname")`
-// resolves to the real /en or /fr URL — `force-static` would prerender
+// resolves to the real /en or /fr URL - `force-static` would prerender
 // without a request and bake `<html lang="fr">` into the EN build (broke
 // SR/SEO on /en/privacy).
 export const dynamic = "force-dynamic";
@@ -23,8 +23,8 @@ export async function generateMetadata({
   return {
     title: isFr ? "Confidentialité" : "Privacy policy",
     description: isFr
-      ? "Comment krill-watch traite vos données — formulaire de contribution, journal serveur, et hébergement."
-      : "How krill-watch handles your data — contribution form, server logs, hosting.",
+      ? "Comment krill-watch traite vos données - formulaire de contribution, journal serveur, et hébergement."
+      : "How krill-watch handles your data - contribution form, server logs, hosting.",
     alternates: {
       canonical: `/${locale}/privacy`,
       languages: {
@@ -63,7 +63,7 @@ const COPY = {
       {
         h: "Pourquoi ces données",
         body: [
-          "Les contributions sont triées manuellement par les mainteneurs du projet pour évaluer la fiabilité et le risque d'un signalement avant publication. Une copie de chaque soumission est routée vers un canal Discord administrateur — ce canal n'inclut JAMAIS l'email ni le nom du contributeur, uniquement la catégorie et un extrait de la description (au plus 200 caractères) plus la photo si présente.",
+          "Les contributions sont triées manuellement par les mainteneurs du projet pour évaluer la fiabilité et le risque d'un signalement avant publication. Une copie de chaque soumission est routée vers un canal Discord administrateur - ce canal n'inclut JAMAIS l'email ni le nom du contributeur, uniquement la catégorie et un extrait de la description (au plus 200 caractères) plus la photo si présente.",
           "L'email, s'il est fourni, sert UNIQUEMENT à vous recontacter pour clarifier un signalement. Il n'est jamais utilisé pour de la newsletter, du marketing, ni cédé à un tiers.",
         ],
       },
@@ -85,13 +85,13 @@ const COPY = {
         h: "Cookies et stockage navigateur",
         body: [
           "krill-watch ne pose AUCUN cookie de tracking. Le site utilise localStorage pour deux préférences UI : le mode satellite/carte (clé `krillMapStyle`) et l'état des couches de la /live (sérialisé dans l'URL, pas dans un cookie). Ces clés sont locales à votre navigateur et ne sont jamais transmises au serveur.",
-          "Les ressources tierces chargées (tuiles OpenStreetMap/CARTO, imagerie ESRI/NASA GIBS, drapeaux flagcdn.com) peuvent poser leurs propres cookies — ce sont leurs politiques que vous devez consulter, pas la nôtre.",
+          "Les ressources tierces chargées (tuiles OpenStreetMap/CARTO, imagerie ESRI/NASA GIBS, drapeaux flagcdn.com) peuvent poser leurs propres cookies - ce sont leurs politiques que vous devez consulter, pas la nôtre.",
         ],
       },
       {
         h: "Analytics",
         body: [
-          "Le site PEUT charger un script d'analytics (Plausible ou Umami, configurés au moment du build). Ces deux fournisseurs ne posent pas de cookie, n'utilisent pas de fingerprinting persistant et n'envoient jamais d'identifiants individuels — seulement des compteurs agrégés (vues par page, pays, source de trafic).",
+          "Le site PEUT charger un script d'analytics (Plausible ou Umami, configurés au moment du build). Ces deux fournisseurs ne posent pas de cookie, n'utilisent pas de fingerprinting persistant et n'envoient jamais d'identifiants individuels - seulement des compteurs agrégés (vues par page, pays, source de trafic).",
           "Quand le script n'est pas configuré, aucune requête d'analytics ne part. Vous pouvez vérifier la configuration en cours dans le code source : web/components/Analytics.tsx.",
         ],
       },
@@ -112,12 +112,12 @@ const COPY = {
       {
         h: "Sous-traitants et hébergement",
         body: [
-          "fly.io (Paris) — hébergement applicatif et base DuckDB.",
-          "AISStream.io — flux AIS public, n'a pas connaissance des utilisateurs du dashboard.",
-          "Global Fishing Watch — données de pêche, n'a pas connaissance des utilisateurs du dashboard.",
-          "NASA EOSDIS — imagerie GIBS et détections FIRMS, n'a pas connaissance des utilisateurs du dashboard.",
-          "Wikidata / Wikipedia — données de référence, n'a pas connaissance des utilisateurs du dashboard.",
-          "Discord — webhook de notification interne pour la modération des contributions (pas de PII transmis).",
+          "fly.io (Paris) - hébergement applicatif et base DuckDB.",
+          "AISStream.io - flux AIS public, n'a pas connaissance des utilisateurs du dashboard.",
+          "Global Fishing Watch - données de pêche, n'a pas connaissance des utilisateurs du dashboard.",
+          "NASA EOSDIS - imagerie GIBS et détections FIRMS, n'a pas connaissance des utilisateurs du dashboard.",
+          "Wikidata / Wikipedia - données de référence, n'a pas connaissance des utilisateurs du dashboard.",
+          "Discord - webhook de notification interne pour la modération des contributions (pas de PII transmis).",
         ],
         after:
           "Aucun de ces sous-traitants ne reçoit votre identité personnelle.",
@@ -147,7 +147,7 @@ const COPY = {
       {
         h: "Why we collect this",
         body: [
-          "Contributions are triaged manually by the maintainers to assess reliability and risk before publication. A copy of each submission is routed to an admin Discord channel — that channel NEVER contains the contributor's email or name, only the category and an excerpt of the description (200 chars max), plus the photo if present.",
+          "Contributions are triaged manually by the maintainers to assess reliability and risk before publication. A copy of each submission is routed to an admin Discord channel - that channel NEVER contains the contributor's email or name, only the category and an excerpt of the description (200 chars max), plus the photo if present.",
           "Email, if provided, is used SOLELY to contact you back for clarification. It is never used for newsletters, marketing, or shared with third parties.",
         ],
       },
@@ -155,7 +155,7 @@ const COPY = {
         h: "Storage and retention",
         body: [
           "Contributions are written to a DuckDB database hosted on fly.io (Paris CDG region). Photos are stored on the same persistent volume under data/contributions/, with slugified filenames.",
-          "Retention policy: currently indefinite, with a monthly audit reminder. The project is an investigative tool — some reports may stay relevant years after submission. If you want your data deleted, contact us (see Your rights).",
+          "Retention policy: currently indefinite, with a monthly audit reminder. The project is an investigative tool - some reports may stay relevant years after submission. If you want your data deleted, contact us (see Your rights).",
         ],
       },
       {
@@ -169,13 +169,13 @@ const COPY = {
         h: "Cookies and browser storage",
         body: [
           "krill-watch sets NO tracking cookies. The site uses localStorage for two UI preferences: satellite/map mode (key `krillMapStyle`) and /live layer state (serialised into the URL, not a cookie). These keys are local to your browser and never transmitted to the server.",
-          "Third-party resources loaded (OpenStreetMap/CARTO tiles, ESRI/NASA GIBS imagery, flagcdn.com flags) may set their own cookies — their policies apply, not ours.",
+          "Third-party resources loaded (OpenStreetMap/CARTO tiles, ESRI/NASA GIBS imagery, flagcdn.com flags) may set their own cookies - their policies apply, not ours.",
         ],
       },
       {
         h: "Analytics",
         body: [
-          "The site MAY load an analytics script (Plausible or Umami, configured at build time). Both providers set no cookie, use no persistent fingerprinting, and never transmit individual identifiers — only aggregate counters (page views, country, referrer).",
+          "The site MAY load an analytics script (Plausible or Umami, configured at build time). Both providers set no cookie, use no persistent fingerprinting, and never transmit individual identifiers - only aggregate counters (page views, country, referrer).",
           "When the script is not configured, no analytics request is sent. You can verify the current configuration in the source code: web/components/Analytics.tsx.",
         ],
       },
@@ -196,12 +196,12 @@ const COPY = {
       {
         h: "Sub-processors and hosting",
         body: [
-          "fly.io (Paris) — application hosting and DuckDB database.",
-          "AISStream.io — public AIS feed, has no knowledge of dashboard users.",
-          "Global Fishing Watch — fishing data, has no knowledge of dashboard users.",
-          "NASA EOSDIS — GIBS imagery and FIRMS detections, has no knowledge of dashboard users.",
-          "Wikidata / Wikipedia — reference data, has no knowledge of dashboard users.",
-          "Discord — internal notification webhook for contribution moderation (no PII transmitted).",
+          "fly.io (Paris) - application hosting and DuckDB database.",
+          "AISStream.io - public AIS feed, has no knowledge of dashboard users.",
+          "Global Fishing Watch - fishing data, has no knowledge of dashboard users.",
+          "NASA EOSDIS - GIBS imagery and FIRMS detections, has no knowledge of dashboard users.",
+          "Wikidata / Wikipedia - reference data, has no knowledge of dashboard users.",
+          "Discord - internal notification webhook for contribution moderation (no PII transmitted).",
         ],
         after:
           "None of these sub-processors receives your personal identity.",

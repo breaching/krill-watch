@@ -51,7 +51,7 @@ export function MobileSatelliteFAB({ locale, onChange, className }: Props) {
     try {
       window.localStorage.setItem(STORAGE_KEY, next);
     } catch {
-      // localStorage blocked — keep behaviour but don't crash.
+      // localStorage blocked - keep behaviour but don't crash.
     }
     onChange?.(next);
   };
@@ -71,7 +71,7 @@ export function MobileSatelliteFAB({ locale, onChange, className }: Props) {
         "hover:border-[color:var(--color-accent)] hover:text-[color:var(--color-accent)]",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--color-bg)]",
         // Sits above the bottom-sheet's collapsed handle (10vh ≈ 80px on a
-        // 800px viewport) — bottom offset = 96px keeps the FAB tappable.
+        // 800px viewport) - bottom offset = 96px keeps the FAB tappable.
         "bottom-[calc(10vh+16px)]",
         className,
       )}

@@ -150,13 +150,13 @@ const FR: Dict = {
     vessels: "Navires",
   },
   home: {
-    badge: "OSINT maritime — projet indépendant, quatre campagnes suivies en continu",
+    badge: "OSINT maritime - projet indépendant, quatre campagnes suivies en continu",
     title: "Collecte de preuves",
     titleAccent: "sur les flottes industrielles qui opèrent en zones protégées.",
     heroLead:
       "Outil OSINT open-source construit par un sympathisant des campagnes Captain Paul Watson Foundation et Sea Shepherd. Le pipeline suit en continu les navires industriels qui entrent dans des aires marines protégées et des sanctuaires. Chaque alerte est horodatée, sourcée et reproductible.",
     heroSub:
-      "Tableau de bord OSINT — AIS public, Global Fishing Watch, registres officiels. Les coupures AIS en eaux protégées sont signalées automatiquement.",
+      "Tableau de bord OSINT - AIS public, Global Fishing Watch, registres officiels. Les coupures AIS en eaux protégées sont signalées automatiquement.",
     ctaPrimary: "Ouvrir le tracker",
     ctaHowItWorks: "Comment ça marche",
     alertsHeading: "Signalements actifs",
@@ -168,14 +168,14 @@ const FR: Dict = {
     alertsViewAll: "Voir toute la flotte →",
     missionsHeading: "Quatre campagnes suivies",
     missionsLead:
-      "Le même pipeline OSINT couvre quatre fronts où des flottes industrielles opèrent en lisière, ou à l'intérieur, d'aires protégées — krill antarctique, chasse à la baleine, Galápagos, Afrique de l'Ouest.",
+      "Le même pipeline OSINT couvre quatre fronts où des flottes industrielles opèrent en lisière, ou à l'intérieur, d'aires protégées - krill antarctique, chasse à la baleine, Galápagos, Afrique de l'Ouest.",
     missionsCount: "{count} navires",
     missionsLink: "Voir la flotte →",
     missions: {
       krill: {
         title: "Krill antarctique",
         blurb:
-          "Aire de Convention CCAMLR — pêche industrielle au cœur de la chaîne alimentaire antarctique. Aker BioMarine et la flotte chinoise concentrent l'effort autour de la péninsule.",
+          "Aire de Convention CCAMLR - pêche industrielle au cœur de la chaîne alimentaire antarctique. Aker BioMarine et la flotte chinoise concentrent l'effort autour de la péninsule.",
       },
       whaling: {
         title: "Chasse à la baleine",
@@ -227,8 +227,8 @@ const FR: Dict = {
     fleetHeading: "Navires suivis",
     missionKrill: "Pêche au krill (CCAMLR)",
     missionWhaling: "Chasse à la baleine (sanctuaires CBI)",
-    missionGalapagos: "Galápagos — flotte chinoise (calamars)",
-    missionWestAfrica: "Afrique de l'Ouest — super-chalutiers",
+    missionGalapagos: "Galápagos - flotte chinoise (calamars)",
+    missionWestAfrica: "Afrique de l'Ouest - super-chalutiers",
     missionIuuFishing: "Pêche INN",
   },
   vesselDetail: {
@@ -259,13 +259,13 @@ const FR: Dict = {
       "Pourquoi krill-watch existe, ce qui se joue derrière les campagnes que nous suivons, comment l'outil collecte ses preuves, et où sont ses limites.",
     whyHeading: "Pourquoi cet outil",
     whyBody:
-      "krill-watch est un projet personnel et indépendant, construit par un sympathisant des campagnes de la Captain Paul Watson Foundation et de Sea Shepherd, sensible à la cause de la pêche illégale. L'outil rend visibles les flottes industrielles opérant dans des aires marines protégées, des sanctuaires baleiniers ou les zones économiques exclusives d'États qui n'ont pas les moyens de les surveiller. Il s'inspire du travail de terrain de CPWF et de Sea Shepherd et a vocation à le soutenir — sans aucune affiliation officielle avec l'une ou l'autre de ces organisations. Son rôle n'est pas de juger, c'est de documenter, et de mettre les éléments à disposition des enquêteurs, journalistes et régulateurs qui pourront agir.",
+      "krill-watch est un projet personnel et indépendant, construit par un sympathisant des campagnes de la Captain Paul Watson Foundation et de Sea Shepherd, sensible à la cause de la pêche illégale. L'outil rend visibles les flottes industrielles opérant dans des aires marines protégées, des sanctuaires baleiniers ou les zones économiques exclusives d'États qui n'ont pas les moyens de les surveiller. Il s'inspire du travail de terrain de CPWF et de Sea Shepherd et a vocation à le soutenir - sans aucune affiliation officielle avec l'une ou l'autre de ces organisations. Son rôle n'est pas de juger, c'est de documenter, et de mettre les éléments à disposition des enquêteurs, journalistes et régulateurs qui pourront agir.",
     stakesHeading: "Ce qui est en jeu",
     stakesLead:
       "Quatre campagnes, quatre écosystèmes, quatre cadres réglementaires. Un même outil de collecte.",
     stakeKrill: {
       title: "Krill antarctique",
-      body: "Le krill est l'espèce-clé de l'océan Austral : nourriture des baleines, des manchots, des phoques et des poissons. La pêche industrielle s'y est intensifiée depuis 2010, principalement portée par Aker BioMarine (Norvège) et une flotte chinoise en expansion. Elle se concentre autour de la péninsule Antarctique, juste à l'extérieur des aires marines protégées proposées — qui restent bloquées au sein de la CCAMLR.",
+      body: "Le krill est l'espèce-clé de l'océan Austral : nourriture des baleines, des manchots, des phoques et des poissons. La pêche industrielle s'y est intensifiée depuis 2010, principalement portée par Aker BioMarine (Norvège) et une flotte chinoise en expansion. Elle se concentre autour de la péninsule Antarctique, juste à l'extérieur des aires marines protégées proposées - qui restent bloquées au sein de la CCAMLR.",
     },
     stakeWhaling: {
       title: "Chasse à la baleine",
@@ -287,7 +287,7 @@ const FR: Dict = {
       "Aucune donnée privée. Tout est publiquement vérifiable et tout est cité.",
     limitsHeading: "Limites",
     limitsBody:
-      "L'AIS peut être éteint volontairement ou souffrir d'angles morts satellitaires : une absence de signal n'est pas une preuve d'inactivité. Les MMSI peuvent être usurpés. Les scores et alertes sont des leads d'enquête, pas des verdicts. Aucun élément produit ici n'est utilisable seul devant un tribunal — il faut des artefacts indépendants (photographies, manifestes, témoignages, imagerie satellite avec chaîne de garde).",
+      "L'AIS peut être éteint volontairement ou souffrir d'angles morts satellitaires : une absence de signal n'est pas une preuve d'inactivité. Les MMSI peuvent être usurpés. Les scores et alertes sont des leads d'enquête, pas des verdicts. Aucun élément produit ici n'est utilisable seul devant un tribunal - il faut des artefacts indépendants (photographies, manifestes, témoignages, imagerie satellite avec chaîne de garde).",
     glossaryHeading: "Glossaire",
     glossaryLead:
       "Les acronymes survolables dans le reste du site renvoient à cette section.",
@@ -297,7 +297,7 @@ const FR: Dict = {
     tagline:
       "Outil OSINT open-source, indépendant, pour le suivi des flottes industrielles dans les zones marines protégées.",
     disclaimer:
-      "Projet personnel et indépendant, construit par un sympathisant. Aucune affiliation avec la Captain Paul Watson Foundation ni avec Sea Shepherd — krill-watch s'inspire de leur travail et soutient leurs campagnes, sans en faire officiellement partie.",
+      "Projet personnel et indépendant, construit par un sympathisant. Aucune affiliation avec la Captain Paul Watson Foundation ni avec Sea Shepherd - krill-watch s'inspire de leur travail et soutient leurs campagnes, sans en faire officiellement partie.",
     sources: "Sources",
     project: "Le projet",
     about: "À propos",
@@ -342,13 +342,13 @@ const EN: Dict = {
     vessels: "Vessels",
   },
   home: {
-    badge: "Maritime OSINT — independent project, four campaigns under continuous watch",
+    badge: "Maritime OSINT - independent project, four campaigns under continuous watch",
     title: "Evidence collection",
     titleAccent: "on industrial fleets operating inside protected waters.",
     heroLead:
       "Open-source OSINT tool built by a supporter of the Captain Paul Watson Foundation and Sea Shepherd campaigns. The pipeline continuously tracks industrial vessels entering marine protected areas and sanctuaries. Every alert is timestamped, sourced, and reproducible.",
     heroSub:
-      "OSINT dashboard — public AIS, Global Fishing Watch, official registries. AIS gaps inside protected waters are flagged automatically.",
+      "OSINT dashboard - public AIS, Global Fishing Watch, official registries. AIS gaps inside protected waters are flagged automatically.",
     ctaPrimary: "Open the tracker",
     ctaHowItWorks: "How it works",
     alertsHeading: "Active alerts",
@@ -359,14 +359,14 @@ const EN: Dict = {
     alertsViewAll: "View the full fleet →",
     missionsHeading: "Four campaigns tracked",
     missionsLead:
-      "One OSINT pipeline covers four fronts where industrial fleets operate at the edge — or inside — protected waters: Antarctic krill, commercial whaling, Galápagos, West Africa.",
+      "One OSINT pipeline covers four fronts where industrial fleets operate at the edge - or inside - protected waters: Antarctic krill, commercial whaling, Galápagos, West Africa.",
     missionsCount: "{count} vessels",
     missionsLink: "View the fleet →",
     missions: {
       krill: {
         title: "Antarctic krill",
         blurb:
-          "CCAMLR Convention Area — industrial fishing at the base of the Antarctic food web. Aker BioMarine and the Chinese fleet concentrate effort around the Peninsula.",
+          "CCAMLR Convention Area - industrial fishing at the base of the Antarctic food web. Aker BioMarine and the Chinese fleet concentrate effort around the Peninsula.",
       },
       whaling: {
         title: "Commercial whaling",
@@ -418,8 +418,8 @@ const EN: Dict = {
     fleetHeading: "Tracked vessels",
     missionKrill: "Krill fishing (CCAMLR)",
     missionWhaling: "Commercial whaling (IWC sanctuaries)",
-    missionGalapagos: "Galápagos — Chinese squid jiggers",
-    missionWestAfrica: "West Africa — distant-water super-trawlers",
+    missionGalapagos: "Galápagos - Chinese squid jiggers",
+    missionWestAfrica: "West Africa - distant-water super-trawlers",
     missionIuuFishing: "IUU fishing",
   },
   vesselDetail: {
@@ -450,17 +450,17 @@ const EN: Dict = {
       "Why krill-watch exists, what's at stake behind the campaigns we track, how the tool collects its evidence, and where its limits are.",
     whyHeading: "Why this tool exists",
     whyBody:
-      "krill-watch is a personal, independent open-source project built by a supporter of the Captain Paul Watson Foundation and Sea Shepherd campaigns, who cares deeply about IUU fishing. The tool makes industrial fleets visible inside marine protected areas, whale sanctuaries, and the exclusive economic zones of states that lack the resources to monitor them. It is built in support of CPWF and Sea Shepherd's field work — but is in no way officially affiliated with either organisation. The tool's role is not to judge: it is to document, and to put the elements in the hands of investigators, journalists and regulators who can act.",
+      "krill-watch is a personal, independent open-source project built by a supporter of the Captain Paul Watson Foundation and Sea Shepherd campaigns, who cares deeply about IUU fishing. The tool makes industrial fleets visible inside marine protected areas, whale sanctuaries, and the exclusive economic zones of states that lack the resources to monitor them. It is built in support of CPWF and Sea Shepherd's field work - but is in no way officially affiliated with either organisation. The tool's role is not to judge: it is to document, and to put the elements in the hands of investigators, journalists and regulators who can act.",
     stakesHeading: "What's at stake",
     stakesLead:
       "Four campaigns, four ecosystems, four regulatory frameworks. One collection pipeline.",
     stakeKrill: {
       title: "Antarctic krill",
-      body: "Krill is the keystone species of the Southern Ocean: food for whales, penguins, seals and fish. Industrial fishing has intensified there since 2010, led by Aker BioMarine (Norway) and a fast-growing Chinese fleet. Effort concentrates around the Antarctic Peninsula, immediately outside the proposed marine protected areas — proposals still blocked inside CCAMLR.",
+      body: "Krill is the keystone species of the Southern Ocean: food for whales, penguins, seals and fish. Industrial fishing has intensified there since 2010, led by Aker BioMarine (Norway) and a fast-growing Chinese fleet. Effort concentrates around the Antarctic Peninsula, immediately outside the proposed marine protected areas - proposals still blocked inside CCAMLR.",
     },
     stakeWhaling: {
       title: "Commercial whaling",
-      body: "The IWC moratorium has been in force since 1986. Three nations openly oppose it: Japan (which left the IWC in 2019), Iceland and Norway. The Kangei Maru — a Japanese factory whaler launched in 2024 — and the Icelandic catchers Hvalur 8 and 9 are the most-watched vessels. Entry into an IWC sanctuary is the headline signal.",
+      body: "The IWC moratorium has been in force since 1986. Three nations openly oppose it: Japan (which left the IWC in 2019), Iceland and Norway. The Kangei Maru - a Japanese factory whaler launched in 2024 - and the Icelandic catchers Hvalur 8 and 9 are the most-watched vessels. Entry into an IWC sanctuary is the headline signal.",
     },
     stakeIuuGalapagos: {
       title: "Galápagos",
@@ -478,7 +478,7 @@ const EN: Dict = {
       "No private data. Everything is publicly verifiable and everything is cited.",
     limitsHeading: "Limits",
     limitsBody:
-      "AIS can be switched off, or suffer satellite blind spots: a missing signal is not proof of inactivity. MMSI numbers can be spoofed. Scores and alerts are investigative leads, not verdicts. Nothing produced here is usable on its own in court — independent artefacts are required (photographs, manifests, witness statements, satellite imagery with chain of custody).",
+      "AIS can be switched off, or suffer satellite blind spots: a missing signal is not proof of inactivity. MMSI numbers can be spoofed. Scores and alerts are investigative leads, not verdicts. Nothing produced here is usable on its own in court - independent artefacts are required (photographs, manifests, witness statements, satellite imagery with chain of custody).",
     glossaryHeading: "Glossary",
     glossaryLead:
       "The hoverable acronyms across the site link back to this section.",
@@ -488,7 +488,7 @@ const EN: Dict = {
     tagline:
       "Independent open-source OSINT tool tracking industrial fleets inside protected waters.",
     disclaimer:
-      "Personal, independent project built by a supporter. No affiliation with the Captain Paul Watson Foundation or Sea Shepherd — krill-watch is inspired by and supports their campaigns, but is not officially part of them.",
+      "Personal, independent project built by a supporter. No affiliation with the Captain Paul Watson Foundation or Sea Shepherd - krill-watch is inspired by and supports their campaigns, but is not officially part of them.",
     sources: "Sources",
     project: "The project",
     about: "About",

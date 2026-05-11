@@ -1,6 +1,6 @@
 // Social share intent URL builder + canonical share-context model
 // (P3-T04). The same ShareContext is consumed by ShareButton on incident
-// pages, vessel pages, and campaign hubs — each call site builds the
+// pages, vessel pages, and campaign hubs - each call site builds the
 // context once with full title/url/hashtags, then the menu derives the
 // per-network intent URLs from there.
 
@@ -64,7 +64,7 @@ export function mastodonIntent(
 }
 
 export function linkedInIntent(ctx: ShareContext): string {
-  // LinkedIn's classic share intent — only takes a URL. Nice to have
+  // LinkedIn's classic share intent - only takes a URL. Nice to have
   // for journalists / NGOs sharing into professional feeds.
   const url = new URL("https://www.linkedin.com/sharing/share-offsite/");
   url.searchParams.set("url", ctx.url);
@@ -88,30 +88,30 @@ const TITLE_TEMPLATES = {
   fr: {
     incident: ({ headline }: ShareTitleArgs) =>
       headline
-        ? `⚠ ${headline} — suivi via krill-watch`
-        : "⚠ Nouvelle violation détectée — krill-watch",
+        ? `⚠ ${headline} - suivi via krill-watch`
+        : "⚠ Nouvelle violation détectée - krill-watch",
     vessel: ({ vesselName, vesselFlag }: ShareTitleArgs) =>
       vesselName
-        ? `📡 ${vesselName}${vesselFlag ? ` (${vesselFlag})` : ""} — dossier complet sur krill-watch`
+        ? `📡 ${vesselName}${vesselFlag ? ` (${vesselFlag})` : ""} - dossier complet sur krill-watch`
         : "📡 Navire suivi par krill-watch",
     campaign: ({ campaignName }: ShareTitleArgs) =>
       campaignName
-        ? `🌊 Campagne ${campaignName} — krill-watch (Captain Paul Watson Foundation)`
-        : "🌊 Campagne CPWF — krill-watch",
+        ? `🌊 Campagne ${campaignName} - krill-watch (Captain Paul Watson Foundation)`
+        : "🌊 Campagne CPWF - krill-watch",
   },
   en: {
     incident: ({ headline }: ShareTitleArgs) =>
       headline
-        ? `⚠ ${headline} — tracked via krill-watch`
-        : "⚠ New violation detected — krill-watch",
+        ? `⚠ ${headline} - tracked via krill-watch`
+        : "⚠ New violation detected - krill-watch",
     vessel: ({ vesselName, vesselFlag }: ShareTitleArgs) =>
       vesselName
-        ? `📡 ${vesselName}${vesselFlag ? ` (${vesselFlag})` : ""} — full dossier on krill-watch`
+        ? `📡 ${vesselName}${vesselFlag ? ` (${vesselFlag})` : ""} - full dossier on krill-watch`
         : "📡 Vessel tracked by krill-watch",
     campaign: ({ campaignName }: ShareTitleArgs) =>
       campaignName
-        ? `🌊 Campaign tracker: ${campaignName} — krill-watch (Captain Paul Watson Foundation)`
-        : "🌊 CPWF campaign tracker — krill-watch",
+        ? `🌊 Campaign tracker: ${campaignName} - krill-watch (Captain Paul Watson Foundation)`
+        : "🌊 CPWF campaign tracker - krill-watch",
   },
 } as const;
 

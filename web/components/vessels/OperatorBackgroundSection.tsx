@@ -70,7 +70,7 @@ function FactRow({
   );
 }
 
-// Server component — async fetch, SSR render. Returns null when the
+// Server component - async fetch, SSR render. Returns null when the
 // upstream is unreachable or the operator has no Wikidata page so the
 // vessel page does not show an empty box.
 //
@@ -96,7 +96,7 @@ export async function OperatorBackgroundSection({
   if (!data || !data.background) return null;
   const bg = data.background;
 
-  // Hide entirely when there is no signal at all — neither Wikidata nor
+  // Hide entirely when there is no signal at all - neither Wikidata nor
   // Wikipedia returned anything useful for this operator.
   const hasFacts =
     bg.country ||
@@ -147,7 +147,7 @@ export async function OperatorBackgroundSection({
           <div className="card p-4">
             {bg.wikipedia_thumbnail && (
               // Wikimedia thumbnails are stable URLs and we don't know
-              // the dimensions ahead of time — `unoptimized` keeps the
+              // the dimensions ahead of time - `unoptimized` keeps the
               // payload fetched directly from upstream while still
               // benefiting from `loading="lazy"` and an explicit aspect
               // ratio (no CLS). Hosts allowed via next.config.ts.

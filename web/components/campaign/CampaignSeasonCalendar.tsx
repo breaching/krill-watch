@@ -4,7 +4,7 @@ import { CAMPAIGNS, type CampaignSlug } from "@/lib/campaigns";
 type Props = {
   slug: CampaignSlug;
   locale: Locale;
-  // Months 1..12 that the campaign considers "high pressure" — sourced from
+  // Months 1..12 that the campaign considers "high pressure" - sourced from
   // the seasonMonths frontmatter field on each campaign MD.
   activeMonths?: number[];
   caption?: string;
@@ -38,7 +38,7 @@ export function CampaignSeasonCalendar({ slug, locale, activeMonths, caption }: 
                   ? "#06080d"
                   : "var(--color-text-muted)",
               }}
-              title={`${t.monthsShort[m - 1]}${active.has(m) ? " — active" : ""}`}
+              title={`${t.monthsShort[m - 1]}${active.has(m) ? " - active" : ""}`}
             >
               {t.monthsShort[m - 1]}
             </li>

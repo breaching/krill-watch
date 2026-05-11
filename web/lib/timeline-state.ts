@@ -68,7 +68,7 @@ export function ratioToTimestamp(ratio: number, from: string, to: string): strin
   return new Date(a + clamped * (b - a)).toISOString();
 }
 
-// Move the cursor by N minutes — used by keyboard arrows.
+// Move the cursor by N minutes - used by keyboard arrows.
 export function shiftMinutes(
   ts: string,
   minutes: number,

@@ -12,7 +12,7 @@ function makeInput(overrides: Partial<HeadlineInput> = {}): HeadlineInput {
   };
 }
 
-describe("buildHeadline — CRITICAL branch (vessels inside a hot zone)", () => {
+describe("buildHeadline - CRITICAL branch (vessels inside a hot zone)", () => {
   it("renders the FR active-zone headline with plural noun for >1 vessels", () => {
     const out = buildHeadline(
       makeInput({
@@ -49,7 +49,7 @@ describe("buildHeadline — CRITICAL branch (vessels inside a hot zone)", () => 
   });
 });
 
-describe("buildHeadline — SUSPICIOUS branch", () => {
+describe("buildHeadline - SUSPICIOUS branch", () => {
   it("renders the FR suspicious headline with singular noun", () => {
     const out = buildHeadline(makeInput({ totalSuspicious: 1 }), "fr");
     expect(out.tag).toBe("CETTE SEMAINE");
@@ -65,7 +65,7 @@ describe("buildHeadline — SUSPICIOUS branch", () => {
   });
 });
 
-describe("buildHeadline — fallback (continuous-watch) branch", () => {
+describe("buildHeadline - fallback (continuous-watch) branch", () => {
   it("renders the FR continuous-watch headline with plural noun", () => {
     const out = buildHeadline(makeInput({ totalTracked: 23 }), "fr");
     expect(out.tag).toBe("VEILLE CONTINUE");

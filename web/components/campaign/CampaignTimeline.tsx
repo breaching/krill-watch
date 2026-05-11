@@ -35,7 +35,7 @@ async function fetchCampaignEvents(slugs: string[]): Promise<ApiEvent[]> {
   try {
     // /api/events accepts ?vessel=<slug>; fan out and merge to keep the
     // backend contract stable. 90 days = ~14 days * 7 vessels worst-case.
-    // (Earlier this used ?slug=, which the backend silently ignores —
+    // (Earlier this used ?slug=, which the backend silently ignores -
     // every fan-out returned the same global event list, producing N×
     // duplicates in the timeline.)
     const all: ApiEvent[] = [];

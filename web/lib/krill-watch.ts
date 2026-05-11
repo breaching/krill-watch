@@ -1,12 +1,12 @@
 // Live integration with the companion OSINT API exposed by the Python
 // dashboard at the repo root. Reads `NEXT_PUBLIC_KRILL_WATCH_API` (server side,
-// since we render server-side) — falls back to `null` if unset or unreachable,
+// since we render server-side) - falls back to `null` if unset or unreachable,
 // and the UI falls back to static seed data. Cached for 5 minutes.
 //
 // Type strategy: types backed by FastAPI Pydantic response_model declarations
 // (HealthResponse, StatsResponse, LivePositionsResponse, EventsResponse) are
 // imported directly from the openapi-typescript-generated `api-types.ts`. Types
-// that are stricter on the client than the server (VesselSummary, VesselDetail —
+// that are stricter on the client than the server (VesselSummary, VesselDetail -
 // where lat/lon non-null is enforced before reaching the renderer) stay
 // hand-rolled until the Pydantic models tighten the same fields.
 
@@ -14,7 +14,7 @@ import type { components } from "@/lib/api-types";
 
 export type KrillWatchStats = components["schemas"]["StatsResponse"];
 
-const REVALIDATE_SECONDS = 300; // 5 min — keep load on the OSINT box low.
+const REVALIDATE_SECONDS = 300; // 5 min - keep load on the OSINT box low.
 
 function baseUrl(): string | null {
   const raw =
@@ -88,7 +88,7 @@ export type VesselDetail = {
 // strict contract without a local null-check.
 export type VesselSummary = components["schemas"]["VesselSummaryModel"];
 
-// Best-effort wrapper around /api/vessels — the dashboard returns either
+// Best-effort wrapper around /api/vessels - the dashboard returns either
 // a bare array or an envelope `{ vessels: [...] }` depending on backend
 // version. We accept both, drop anything malformed.
 export async function fetchVesselSummaries(): Promise<VesselSummary[]> {
@@ -178,7 +178,7 @@ export async function fetchVesselDetail(slug: string): Promise<VesselDetail | nu
   }
 }
 
-// OpenSanctions matches for one vessel — backed by /api/vessels/{slug}/sanctions
+// OpenSanctions matches for one vessel - backed by /api/vessels/{slug}/sanctions
 // which itself caches the upstream call for 24 h. We re-validate every 6 h
 // on the Next.js side so a freshly-cached upstream response surfaces within
 // the same working day on the static-rendered vessel page. Both types are
@@ -203,7 +203,7 @@ export async function fetchVesselSanctions(
   }
 }
 
-// Wikidata + Wikipedia operator background — backed by
+// Wikidata + Wikipedia operator background - backed by
 // /api/vessels/{slug}/operator-background which itself caches the upstream
 // for 7 days. Refresh the Next.js fetch cache once a day. Both types are
 // schema aliases (server/models.py: OperatorBackground +
@@ -212,7 +212,7 @@ export type OperatorBackgroundPayload = components["schemas"]["OperatorBackgroun
 export type VesselOperatorBackgroundResponse = components["schemas"]["VesselOperatorBackgroundResponse"];
 
 // NASA FIRMS thermal hot-spot detections in the krill operating area.
-// Surfaces fishing-vessel candidates that are *not* visible in AIS — the
+// Surfaces fishing-vessel candidates that are *not* visible in AIS - the
 // satellite picks up the work-deck lights at night. Returns an empty array
 // (and configured=false) when the upstream key is missing so the map layer
 // can render a clean empty state instead of throwing. Both types alias the

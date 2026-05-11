@@ -1,5 +1,5 @@
 /**
- * CCAMLR zone layers — fill + per-category outlines + labels. Ported from
+ * CCAMLR zone layers - fill + per-category outlines + labels. Ported from
  * frontend/app.js:254-322 and 348-361.
  *
  * MapLibre 4.x rejects data expressions on `line-dasharray`, which is why a
@@ -68,7 +68,7 @@ export function addZoneLayers(map: Map): void {
     },
   });
 
-  // Outline layers for each new category — splitting per-category lets us
+  // Outline layers for each new category - splitting per-category lets us
   // keep distinct dasharray / line-width without violating MapLibre 4.x's
   // ban on data expressions for `line-dasharray`.
   map.addLayer({

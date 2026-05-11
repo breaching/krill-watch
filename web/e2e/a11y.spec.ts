@@ -1,11 +1,11 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-// Accessibility regression suite — runs axe-core against the routes
+// Accessibility regression suite - runs axe-core against the routes
 // most journalists hit. We deliberately scope to WCAG 2.1 AA (the
 // public-sector legal target in the EU) and exclude .maplibregl-* nodes
 // because MapLibre's canvas/UI doesn't pass axe's colour-contrast rule
-// and we can't fix that upstream — the map is wrapped with proper ARIA
+// and we can't fix that upstream - the map is wrapped with proper ARIA
 // labels at the container level for screen readers.
 
 const routesToAudit = [
@@ -16,7 +16,7 @@ const routesToAudit = [
   "/en/privacy",
   "/en/terms",
   "/en/legal",
-  // Surfaces a journalist actually lands on through the navigation —
+  // Surfaces a journalist actually lands on through the navigation -
   // tip-line, weekly digest archive, transhipment review.
   "/en/contribuer",
   "/en/digest",
@@ -40,7 +40,7 @@ for (const route of routesToAudit) {
       .exclude(".maplibregl-ctrl")
       // YouTube embeds (CPWF support video on home + per-campaign hubs)
       // ship their own player markup with axe violations we can't fix
-      // upstream — exclude the iframe subtree.
+      // upstream - exclude the iframe subtree.
       .exclude("iframe")
       .analyze();
 

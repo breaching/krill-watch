@@ -40,7 +40,7 @@ describe("AT_RISK_SEVERITIES", () => {
   });
 });
 
-describe("applyFilter — bucket: all", () => {
+describe("applyFilter - bucket: all", () => {
   it("returns every vessel when text is empty", () => {
     const fleet = [
       makeVessel({ slug: "a", severity: "CRITICAL" }),
@@ -52,7 +52,7 @@ describe("applyFilter — bucket: all", () => {
   });
 });
 
-describe("applyFilter — bucket: at-risk", () => {
+describe("applyFilter - bucket: at-risk", () => {
   it("keeps CRITICAL/SUSPICIOUS/WATCH and drops the rest", () => {
     const fleet = [
       makeVessel({ slug: "crit", severity: "CRITICAL" }),
@@ -66,7 +66,7 @@ describe("applyFilter — bucket: at-risk", () => {
   });
 });
 
-describe("applyFilter — bucket: live", () => {
+describe("applyFilter - bucket: live", () => {
   it("keeps vessels seen within 24h, drops stale and never-seen", () => {
     const fleet = [
       makeVessel({ slug: "fresh", last_seen: ONE_HOUR_AGO }),
@@ -87,7 +87,7 @@ describe("applyFilter — bucket: live", () => {
   });
 });
 
-describe("applyFilter — bucket: in-mpa", () => {
+describe("applyFilter - bucket: in-mpa", () => {
   it("keeps vessels currently inside an MPA-prefixed zone", () => {
     const fleet = [
       makeVessel({ slug: "in", current_zones: ["MPA-SOISS"] }),
@@ -99,7 +99,7 @@ describe("applyFilter — bucket: in-mpa", () => {
   });
 });
 
-describe("applyFilter — text search", () => {
+describe("applyFilter - text search", () => {
   it("matches case-insensitively across name, IMO, MMSI, flag, and slug", () => {
     const fleet = [
       makeVessel({

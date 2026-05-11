@@ -13,7 +13,7 @@ const withBundleAnalyzer = nextBundleAnalyzer({
 const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
-  // Pin Turbopack workspace root to web/ — the parent repo also has a
+  // Pin Turbopack workspace root to web/ - the parent repo also has a
   // package.json (root launcher), which would otherwise trip auto-detection.
   turbopack: {
     root: path.resolve(__dirname),
@@ -50,7 +50,7 @@ const sentryOptions = {
   tunnelRoute: "/monitoring",
   // Suppress noisy "no source maps uploaded" logs when running locally.
   silent: !process.env.CI,
-  // Never gate the build on a Sentry CLI failure — we'd rather ship a
+  // Never gate the build on a Sentry CLI failure - we'd rather ship a
   // deploy with no source maps than fail CI on an upstream blip.
   errorHandler: (err: Error) => {
     // eslint-disable-next-line no-console

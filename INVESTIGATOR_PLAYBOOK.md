@@ -2,7 +2,7 @@
 
 Three worked examples for CPWF analysts using krill-watch.
 
-> **Context**: These walkthroughs assume the local stack is running (`npm run dev`), giving you the triage dashboard at `http://localhost:3000/en` and the API at `http://localhost:8000`. The same pages work against a deployed instance — swap `localhost:3000` for the deployment URL.
+> **Context**: These walkthroughs assume the local stack is running (`npm run dev`), giving you the triage dashboard at `http://localhost:3000/en` and the API at `http://localhost:8000`. The same pages work against a deployed instance - swap `localhost:3000` for the deployment URL.
 
 ---
 
@@ -10,13 +10,13 @@ Three worked examples for CPWF analysts using krill-watch.
 
 *Persona: Marie, CPWF analyst. She opens krill-watch at the start of the week to see what requires attention.*
 
-You open `http://localhost:3000/en`. The home page is the triage dashboard. At the top you see the live status banner — green if the API is connected, amber if it is running on cached data only.
+You open `http://localhost:3000/en`. The home page is the triage dashboard. At the top you see the live status banner - green if the API is connected, amber if it is running on cached data only.
 
 Below the banner, the **Active alerts** panel lists vessels with a CRITICAL or SUSPICIOUS severity badge, sorted by severity. Each card shows the vessel name, flag, current operator, and any CCAMLR zones it is inside. A red dot means CRITICAL (AIS gap inside an MPA or buffer, or a recent zone transition that triggered a severity escalation). Amber means SUSPICIOUS (flagged proximity or unusual loitering).
 
 You spot **Antarctic Endurance** with a CRITICAL badge and the label `CCAMLR 48.1`. You click the card.
 
-The vessel detail page opens. The left side fills with a MapLibre track showing the last 7 days of AIS positions as a line, with coloured event markers overlaid. You see a gap in the track — a segment where no positions were recorded for several hours. An orange marker at the start of the gap is labelled `ZONE_ENTERED · MPA-SOISS`.
+The vessel detail page opens. The left side fills with a MapLibre track showing the last 7 days of AIS positions as a line, with coloured event markers overlaid. You see a gap in the track - a segment where no positions were recorded for several hours. An orange marker at the start of the gap is labelled `ZONE_ENTERED · MPA-SOISS`.
 
 On the right sidebar, the event log lists the same events in reverse-chronological order. You scroll down and see the ZONE_ENTERED event, the AIS_GAP_OPENED event, and then the AIS_SEEN event when the transponder reappeared. The gap duration and the entry time are both recorded.
 
@@ -47,12 +47,12 @@ You click the expand arrow. The signal table opens, showing which of the six sig
 |---|---|---|
 | Reefer not on CM 10-09 authorized list | ✓ | +0.25 |
 | AIS gap during encounter | ✓ | +0.20 |
-| IUU list or sanctions hit | · | — |
+| IUU list or sanctions hit | · | - |
 | Outside authorized transhipment zone | ✓ | +0.15 |
 | Flag of Convenience | ✓ | +0.05 |
 | Duration > 6 h | ✓ | +0.05 |
 
-Three signals are structural stubs (the authorized reefer list and zone polygons are not yet populated — the score is an upper bound). Two are real: the AIS gap and the duration. The FOC flag is genuine for the reefer's flag state.
+Three signals are structural stubs (the authorized reefer list and zone polygons are not yet populated - the score is an upper bound). Two are real: the AIS gap and the duration. The FOC flag is genuine for the reefer's flag state.
 
 The **Sources** section lists clickable links for each triggered signal. You open the CCAMLR NCP-IUU link and confirm the vessel is not on the 2025/26 IUU list. You open the GFW Carrier Vessel Portal URL (if linked) to see the encounter geometry and the partner vessel's identity.
 
@@ -68,7 +68,7 @@ You conclude:
 
 ## 3. Dossier prep for an external partner
 
-*Scenario: you have a confirmed lead — Antarctic Endurance × reefer IMO 9123456, 8-hour encounter, AIS gap, outside authorized area. You need to package this for an investigative journalist or legal partner.*
+*Scenario: you have a confirmed lead - Antarctic Endurance × reefer IMO 9123456, 8-hour encounter, AIS gap, outside authorized area. You need to package this for an investigative journalist or legal partner.*
 
 You run the transhipment review CLI to generate a fresh HTML report covering the last 30 days:
 
@@ -77,17 +77,17 @@ python main.py --mode transhipment-review --since 30d \
     --out output/transhipments_$(date +%Y-%m-%d)_30d.html
 ```
 
-The file `output/transhipments_2026-04-28_30d.html` is self-contained — it embeds all CSS, uses no external resources, and opens in any browser or email client. You attach it to your partner communication.
+The file `output/transhipments_2026-04-28_30d.html` is self-contained - it embeds all CSS, uses no external resources, and opens in any browser or email client. You attach it to your partner communication.
 
 For the specific vessel, you capture an export of the track evidence. You open the vessel detail page at the relevant time window and use your browser's print-to-PDF function to save the map view with the gap visible. You annotate the PDF with the AIS gap timestamps (available in the event log sidebar).
 
 You compile the dossier package:
 1. The HTML transhipment report (contains the scored encounter with signal table and source links).
 2. The vessel detail PDF (shows the AIS gap on the map with timestamps).
-3. A reference paragraph citing the relevant Conservation Measures: CM 10-04 (VMS — AIS gap obligation), CM 10-09 (transhipment notification, including Article 5 on authorized reefers), and the CCAMLR NCP-IUU vessel list URL.
+3. A reference paragraph citing the relevant Conservation Measures: CM 10-04 (VMS - AIS gap obligation), CM 10-09 (transhipment notification, including Article 5 on authorized reefers), and the CCAMLR NCP-IUU vessel list URL.
 4. An Equasis printout (PDF) for each vessel in the encounter pair.
 
-You send the package with a clear header: **"Investigative lead — not for publication without independent verification."**
+You send the package with a clear header: **"Investigative lead - not for publication without independent verification."**
 
 ---
 
@@ -99,12 +99,12 @@ The vessel catalogue is grouped by mission on the `/vessels` page. Each card car
 
 | Mission | Targets | Headline signal | Tracked zones |
 |---------|---------|-----------------|----------------|
-| **Krill** (CCAMLR) | 14 licensed trawlers + Bandero | AIS gap inside MPA-SOISS or D1MPA buffers; transhipment scoring | CCAMLR Convention Area subareas 48.1–48.4, MPA-SOISS, penguin colony buffers |
+| **Krill** (CCAMLR) | 14 licensed trawlers + Bandero | AIS gap inside MPA-SOISS or D1MPA buffers; transhipment scoring | CCAMLR Convention Area subareas 48.1-48.4, MPA-SOISS, penguin colony buffers |
 | **Whaling** (IWC sanctuaries) | Kangei Maru (JP), Hvalur 8/9 (IS) | Incursion into IWC Indian Ocean / Southern Ocean Sanctuary, especially with AIS gap | IWC-INDIAN-SANCTUARY, IWC-SOUTHERN-SANCTUARY-W/E |
-| **IUU fishing — Galápagos** | Fu Yuan Yu Leng 999, Long Da 001, Hai Feng 718 (CN) | Incursion into GMR (foreign-flag commercial fishing prohibited); AIS gap in EEZ buffer Aug-Nov | GMR-GALAPAGOS, EEZ-GALAPAGOS-BUFFER |
-| **IUU fishing — West Africa** | Lurong Yuanyu 956/988 (CN), Saltic Atlas (RU) | AIS gap inside Senegal/Mauritania/Guinea EEZ (vessel went dark while presumably trawling) | EEZ-SENEGAL, EEZ-MAURITANIA, EEZ-GUINEA |
+| **IUU fishing - Galápagos** | Fu Yuan Yu Leng 999, Long Da 001, Hai Feng 718 (CN) | Incursion into GMR (foreign-flag commercial fishing prohibited); AIS gap in EEZ buffer Aug-Nov | GMR-GALAPAGOS, EEZ-GALAPAGOS-BUFFER |
+| **IUU fishing - West Africa** | Lurong Yuanyu 956/988 (CN), Saltic Atlas (RU) | AIS gap inside Senegal/Mauritania/Guinea EEZ (vessel went dark while presumably trawling) | EEZ-SENEGAL, EEZ-MAURITANIA, EEZ-GUINEA |
 
-The detection pipeline (zones, AIS gaps, severity, events) is the same code path for every mission. Adding a fifth campaign — say, Mediterranean bluefin tuna or Chukchi-Sea bowhead whaling — is two file edits: a new `mission` value on a vessel entry, and one or more polygons in `config/ccamlr_areas.geojson`.
+The detection pipeline (zones, AIS gaps, severity, events) is the same code path for every mission. Adding a fifth campaign - say, Mediterranean bluefin tuna or Chukchi-Sea bowhead whaling - is two file edits: a new `mission` value on a vessel entry, and one or more polygons in `config/ccamlr_areas.geojson`.
 
 ### Per-mission alert routing
 
@@ -147,7 +147,7 @@ A typical Monday-morning flow now becomes:
 
 ## What this tool is NOT
 
-- **Not a live alerting system for offline events.** GFW encounter events arrive with approximately 7 days of publication delay — that latency is what the weekly review absorbs. The live alerting (§4) only covers AIS-derived events (zone entries, gaps), which arrive in near real-time.
+- **Not a live alerting system for offline events.** GFW encounter events arrive with approximately 7 days of publication delay - that latency is what the weekly review absorbs. The live alerting (§4) only covers AIS-derived events (zone entries, gaps), which arrive in near real-time.
 - **Not a source of judicial evidence.** Scores, AIS track visualizations, and encounter tables are investigative leads. Admissible evidence in legal or regulatory proceedings requires independently collected artefacts: photographs, manifests, witness testimony, satellite imagery from providers with documented chain of custody.
 - **Not an automation of verdicts.** No encounter is CRITICAL without an analyst reviewing it. Every flagged result is a starting point for human investigation, not a conclusion.
 - **Not comprehensive.** The authorized reefer list, OFAC vessel list, and transhipment zone polygons are stubs. Scores are upper bounds until those datasets are populated (see [`calibration.md`](calibration.md) § Re-calibration procedure). Same for the multi-mission additions: IMO/MMSI for the Kangei Maru, Hvalur 8/9, and the IUU vessels are placeholders pending operator population from MarineTraffic / Equasis / GFW.

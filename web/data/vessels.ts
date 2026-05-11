@@ -26,8 +26,8 @@ export const VESSELS: Vessel[] = [
     operator: "Aker BioMarine",
     mission: "krill",
     notes: {
-      en: "130 m, built 2019 at VARD — the largest purpose-built krill trawler in the world. Confronted by the Bandero on 31 March 2026.",
-      fr: "130 m, livré en 2019 par VARD — le plus gros chalutier krill purpose-built au monde. Confronté par le Bandero le 31 mars 2026.",
+      en: "130 m, built 2019 at VARD - the largest purpose-built krill trawler in the world. Confronted by the Bandero on 31 March 2026.",
+      fr: "130 m, livré en 2019 par VARD - le plus gros chalutier krill purpose-built au monde. Confronté par le Bandero le 31 mars 2026.",
     },
   },
   {
@@ -98,8 +98,8 @@ export const VESSELS: Vessel[] = [
     operator: "Kyodo Senpaku Kaisha",
     mission: "whaling",
     notes: {
-      en: "Japanese factory whaler launched May 2024 in Shimonoseki — replaces the retired Nisshin Maru. 113 m, capable of catching and processing fin whales. Tracked because Japan resumed commercial whaling in 2019 after withdrawing from the IWC; entry into IWC sanctuaries is the headline signal.",
-      fr: "Baleinier-usine japonais lancé en mai 2024 à Shimonoseki — remplace le Nisshin Maru retiré. 113 m, capable de capturer et traiter des rorquals communs. Suivi parce que le Japon a repris la chasse commerciale en 2019 après avoir quitté la CBI ; toute entrée dans les sanctuaires CBI est le signal principal.",
+      en: "Japanese factory whaler launched May 2024 in Shimonoseki - replaces the retired Nisshin Maru. 113 m, capable of catching and processing fin whales. Tracked because Japan resumed commercial whaling in 2019 after withdrawing from the IWC; entry into IWC sanctuaries is the headline signal.",
+      fr: "Baleinier-usine japonais lancé en mai 2024 à Shimonoseki - remplace le Nisshin Maru retiré. 113 m, capable de capturer et traiter des rorquals communs. Suivi parce que le Japon a repris la chasse commerciale en 2019 après avoir quitté la CBI ; toute entrée dans les sanctuaires CBI est le signal principal.",
     },
   },
   {
@@ -118,8 +118,8 @@ export const VESSELS: Vessel[] = [
     operator: "Hvalur hf",
     mission: "whaling",
     notes: {
-      en: "Sister vessel to Hvalur 8 — same season, same operational pattern.",
-      fr: "Navire jumeau du Hvalur 8 — même saison, même schéma opérationnel.",
+      en: "Sister vessel to Hvalur 8 - same season, same operational pattern.",
+      fr: "Navire jumeau du Hvalur 8 - même saison, même schéma opérationnel.",
     },
   },
   {
@@ -128,8 +128,8 @@ export const VESSELS: Vessel[] = [
     operator: "Pingtan Marine Enterprise",
     mission: "galapagos",
     notes: {
-      en: "Galápagos campaign — Pingtan-affiliated reefer; the 2017 Galápagos arrest involved a sister vessel of this name. Tracked for incursions into the GMR / Galápagos EEZ buffer where the Chinese DWF squid-jigger fleet congregates each Aug-Nov.",
-      fr: "Campagne Galápagos — reefer affilié à Pingtan ; l'arrestation de 2017 aux Galápagos impliquait un navire jumeau. Suivi pour incursions dans la GMR / la zone tampon ZEE des Galápagos, où la flotte chinoise de calamariers se masse chaque août-novembre.",
+      en: "Galápagos campaign - Pingtan-affiliated reefer; the 2017 Galápagos arrest involved a sister vessel of this name. Tracked for incursions into the GMR / Galápagos EEZ buffer where the Chinese DWF squid-jigger fleet congregates each Aug-Nov.",
+      fr: "Campagne Galápagos - reefer affilié à Pingtan ; l'arrestation de 2017 aux Galápagos impliquait un navire jumeau. Suivi pour incursions dans la GMR / la zone tampon ZEE des Galápagos, où la flotte chinoise de calamariers se masse chaque août-novembre.",
     },
   },
   {
@@ -138,8 +138,8 @@ export const VESSELS: Vessel[] = [
     operator: "Long Da Industrial",
     mission: "galapagos",
     notes: {
-      en: "Galápagos campaign — representative Chinese squid jigger from the 300+ vessel fleet that fished at the GMR boundary during the 2020 Ecuador navy stand-off.",
-      fr: "Campagne Galápagos — calamarier chinois représentatif de la flotte de 300+ navires impliquée dans la confrontation avec la marine équatorienne en 2020.",
+      en: "Galápagos campaign - representative Chinese squid jigger from the 300+ vessel fleet that fished at the GMR boundary during the 2020 Ecuador navy stand-off.",
+      fr: "Campagne Galápagos - calamarier chinois représentatif de la flotte de 300+ navires impliquée dans la confrontation avec la marine équatorienne en 2020.",
     },
   },
   {
@@ -148,8 +148,8 @@ export const VESSELS: Vessel[] = [
     operator: "TBD",
     mission: "galapagos",
     notes: {
-      en: "Galápagos campaign — representative Chinese squid jigger.",
-      fr: "Campagne Galápagos — calamarier chinois représentatif.",
+      en: "Galápagos campaign - representative Chinese squid jigger.",
+      fr: "Campagne Galápagos - calamarier chinois représentatif.",
     },
   },
   {
@@ -158,8 +158,8 @@ export const VESSELS: Vessel[] = [
     operator: "Shandong Lurong Yuanyang Fishing",
     mission: "west_africa",
     notes: {
-      en: "West Africa campaign — Lurong Yuanyu series operates extensively in Senegal and Mauritania EEZs, documented by EJF and Greenpeace as a vector of artisanal-fisheries collapse.",
-      fr: "Campagne Afrique de l'Ouest — la série Lurong Yuanyu opère intensivement dans les ZEE du Sénégal et de la Mauritanie ; documentée par EJF et Greenpeace comme vecteur de l'effondrement des pêcheries artisanales.",
+      en: "West Africa campaign - Lurong Yuanyu series operates extensively in Senegal and Mauritania EEZs, documented by EJF and Greenpeace as a vector of artisanal-fisheries collapse.",
+      fr: "Campagne Afrique de l'Ouest - la série Lurong Yuanyu opère intensivement dans les ZEE du Sénégal et de la Mauritanie ; documentée par EJF et Greenpeace comme vecteur de l'effondrement des pêcheries artisanales.",
     },
   },
   {
@@ -168,8 +168,8 @@ export const VESSELS: Vessel[] = [
     operator: "Shandong Lurong Yuanyang Fishing",
     mission: "west_africa",
     notes: {
-      en: "West Africa campaign — sister vessel to Lurong Yuanyu 956.",
-      fr: "Campagne Afrique de l'Ouest — navire jumeau du Lurong Yuanyu 956.",
+      en: "West Africa campaign - sister vessel to Lurong Yuanyu 956.",
+      fr: "Campagne Afrique de l'Ouest - navire jumeau du Lurong Yuanyu 956.",
     },
   },
   {
@@ -178,8 +178,8 @@ export const VESSELS: Vessel[] = [
     operator: "TBD",
     mission: "west_africa",
     notes: {
-      en: "West Africa campaign — representative Russian super-trawler in Mauritania EEZ. Russian fleet in West Africa is smaller than Chinese but historically less monitored.",
-      fr: "Campagne Afrique de l'Ouest — super-chalutier russe représentatif dans la ZEE mauritanienne. La flotte russe est plus petite que la chinoise mais historiquement moins surveillée.",
+      en: "West Africa campaign - representative Russian super-trawler in Mauritania EEZ. Russian fleet in West Africa is smaller than Chinese but historically less monitored.",
+      fr: "Campagne Afrique de l'Ouest - super-chalutier russe représentatif dans la ZEE mauritanienne. La flotte russe est plus petite que la chinoise mais historiquement moins surveillée.",
     },
   },
 ];

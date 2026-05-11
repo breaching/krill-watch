@@ -1,4 +1,4 @@
-// Browser-side Sentry init — runs in every visitor's tab.
+// Browser-side Sentry init - runs in every visitor's tab.
 //
 // Loaded automatically by @sentry/nextjs at build time and via
 // `instrumentationHook` at runtime. Skipped silently if NEXT_PUBLIC_SENTRY_DSN
@@ -23,7 +23,7 @@ if (dsn) {
     // data. We also drop the user IP before send.
     sendDefaultPii: false,
     beforeSend(event) {
-      // Strip URL query string from events — never PII, but it can
+      // Strip URL query string from events - never PII, but it can
       // contain `?v=<vessel-slug>` etc that's noisy without IDs.
       if (event.request?.url) {
         try {

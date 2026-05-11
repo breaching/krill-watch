@@ -39,7 +39,7 @@ export function VesselTrail({ map, history, visible = true }: Props) {
       map.once("style.load", apply);
     }
     return () => {
-      // Don't remove layers on every prop change — only on full unmount.
+      // Don't remove layers on every prop change - only on full unmount.
     };
   }, [map, history, visible]);
 
@@ -51,7 +51,7 @@ export function VesselTrail({ map, history, visible = true }: Props) {
       try {
         removeTrailLayers(map);
       } catch {
-        // map may already be destroyed by parent — that's fine, layers
+        // map may already be destroyed by parent - that's fine, layers
         // disappear with it.
       }
     };

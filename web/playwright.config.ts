@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 // CI-friendly Playwright config. Tests assume the dev server is already
-// running on http://127.0.0.1:3000 — locally that's `npm run dev` in a
+// running on http://127.0.0.1:3000 - locally that's `npm run dev` in a
 // second terminal, in CI it's spun up by the workflow file.
 //
 // We deliberately do NOT use Playwright's `webServer` option to spawn
@@ -26,7 +26,7 @@ export default defineConfig({
     // Headless on CI; headed locally for easier debugging via `npx
     // playwright test --headed`.
     headless: !process.env.PWDEBUG,
-    // Default viewport — most regressions are around the map sizing,
+    // Default viewport - most regressions are around the map sizing,
     // which fails differently on narrow vs wide. We keep one wide
     // (desktop) profile here; a future spec can add a mobile profile.
     viewport: { width: 1280, height: 800 },

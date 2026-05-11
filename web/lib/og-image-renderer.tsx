@@ -1,7 +1,7 @@
 // Headless React renderers consumed by the /api/og/* endpoints (P3-T03).
 // Each function returns a JSX tree that Satori can rasterise to a 1200×630
-// PNG. Satori does not run real CSS — only inline styles on flex elements,
-// SVG, and a handful of typography rules — so the components below are
+// PNG. Satori does not run real CSS - only inline styles on flex elements,
+// SVG, and a handful of typography rules - so the components below are
 // deliberately verbose and avoid Tailwind classes.
 
 import type { Incident } from "@/lib/incidents";
@@ -106,7 +106,7 @@ function severityChip(severity: "CRITICAL" | "SUSPICIOUS" | "WATCH") {
   );
 }
 
-// Abstract "map" — a dark rounded rectangle with a vignette of the
+// Abstract "map" - a dark rounded rectangle with a vignette of the
 // incident's severity colour and a pulsing dot at the centre. Satori can't
 // render a real raster basemap but this gets the visual idea across.
 function abstractMap(severity: "CRITICAL" | "SUSPICIOUS" | "WATCH") {
@@ -520,7 +520,7 @@ export function renderFallbackOg() {
           lineHeight: 1.3,
         }}
       >
-        Maritime OSINT — industrial fleets inside protected waters.
+        Maritime OSINT - industrial fleets inside protected waters.
       </div>
     </div>
   );

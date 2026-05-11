@@ -3,7 +3,7 @@ import { type Locale, getDict } from "@/lib/i18n";
 
 // Forensic transparency pill for the footer: shows whether the OSINT API
 // is live, the freshness of the GFW snapshot, and whether the AIS feed is
-// active. Hidden entirely when the API can't be reached — the OfflineBanner
+// active. Hidden entirely when the API can't be reached - the OfflineBanner
 // covers that case at the top of the page.
 export async function HealthPill({ locale }: { locale: Locale }) {
   const t = getDict(locale).footer.health;
@@ -39,7 +39,7 @@ export async function HealthPill({ locale }: { locale: Locale }) {
       </span>
       <span aria-hidden>·</span>
       <span title={health.gfw.snapshot_at ?? ""}>
-        {t.gfwAge}: {gfwAgeLabel ?? "—"}
+        {t.gfwAge}: {gfwAgeLabel ?? "-"}
       </span>
       <span aria-hidden>·</span>
       <span>{ais}</span>

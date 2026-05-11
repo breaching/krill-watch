@@ -46,7 +46,7 @@ export async function CampaignFleetList({ slug, locale }: Props) {
                   <div className="min-w-0 flex-1">
                     <div className="font-semibold truncate">{v.name}</div>
                     <div className="text-[0.7rem] font-mono text-[color:var(--color-text-muted)] truncate">
-                      {v.imo ? `IMO ${v.imo}` : v.mmsi ? `MMSI ${v.mmsi}` : "—"}
+                      {v.imo ? `IMO ${v.imo}` : v.mmsi ? `MMSI ${v.mmsi}` : "-"}
                     </div>
                   </div>
                   {v.severity ? (

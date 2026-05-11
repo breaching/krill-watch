@@ -1,5 +1,5 @@
 // Adds + drives the historical trail layers on a MapLibre map. Stays
-// import-only — no React, no fetch, no global state — so VesselTrail (the
+// import-only - no React, no fetch, no global state - so VesselTrail (the
 // React wrapper) can mount/unmount without leaking sources between
 // remounts.
 

@@ -51,7 +51,7 @@ export function ShareButton({
         });
         return;
       } catch (err) {
-        // User cancelled (AbortError) or permission denied — fall
+        // User cancelled (AbortError) or permission denied - fall
         // through to the menu.
         if ((err as { name?: string })?.name === "AbortError") return;
       }

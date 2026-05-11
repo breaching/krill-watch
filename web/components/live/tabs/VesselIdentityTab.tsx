@@ -3,9 +3,9 @@
 import * as React from "react";
 import { Flag } from "@/components/Flag";
 
-// Profile/identity shape returned by /api/vessels/<slug> at runtime — not
+// Profile/identity shape returned by /api/vessels/<slug> at runtime - not
 // modelled by web/lib/krill-watch.ts (read-only from this task), so the type
-// lives here. Any field can be missing; the renderer falls back to "—".
+// lives here. Any field can be missing; the renderer falls back to "-".
 export type VesselIdentity = {
   operator?: string | null;
   registered_owner?: string | null;
@@ -56,7 +56,7 @@ const LABELS = {
     itf: "Statut ITF (FOC)",
     notes: "Notes",
     pending: "vérification en cours",
-    none: "—",
+    none: "-",
   },
   en: {
     operator: "Operator",
@@ -74,11 +74,11 @@ const LABELS = {
     itf: "ITF (FOC) status",
     notes: "Notes",
     pending: "research pending",
-    none: "—",
+    none: "-",
   },
 } as const;
 
-function display(value: unknown, fallback = "—"): string {
+function display(value: unknown, fallback = "-"): string {
   if (value == null || value === "") return fallback;
   return String(value);
 }

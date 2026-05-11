@@ -16,7 +16,7 @@ import { NextRequest, NextResponse } from "next/server";
 // adversary trying to phish journalists. If we ever add an embeddable
 // /embed widget we'll relax this for that subtree.
 //
-// HSTS is sent only when the request arrived over HTTPS — fly.io's
+// HSTS is sent only when the request arrived over HTTPS - fly.io's
 // upstream sends `x-forwarded-proto: https` once `force_https=true` is on.
 // In dev (http://localhost) we skip HSTS so a local typo doesn't poison
 // the browser cache.
@@ -30,7 +30,7 @@ const KRILL_API = (
 // We default to a wildcard for tile providers that serve from many
 // subdomains. ``upgrade-insecure-requests`` rewrites http:// references to
 // https:// in third-party assets.
-// Optional analytics endpoint — keeps the CSP narrow when only one
+// Optional analytics endpoint - keeps the CSP narrow when only one
 // provider is configured.
 const ANALYTICS_SCRIPT_HOSTS: string[] = [
   "https://plausible.io",
@@ -109,7 +109,7 @@ const SECURITY_HEADERS: Array<[string, string]> = [
   ["X-DNS-Prefetch-Control", "on"],
 ];
 
-// Skip CSP in development — Next.js' Turbopack HMR uses inline workers,
+// Skip CSP in development - Next.js' Turbopack HMR uses inline workers,
 // blob: URLs and dynamic eval that a strict policy breaks. We still
 // emit X-Frame-Options + X-Content-Type-Options + Referrer-Policy in
 // dev so basic protections are tested locally; full CSP only in prod.
@@ -127,7 +127,7 @@ export function middleware(request: NextRequest) {
   });
 
   for (const [name, value] of SECURITY_HEADERS) {
-    // CSP in dev breaks Turbopack HMR — skip it but keep the lighter
+    // CSP in dev breaks Turbopack HMR - skip it but keep the lighter
     // headers (no-sniff, frame-options, referrer-policy, permissions).
     if (IS_DEV && name === "Content-Security-Policy") continue;
     response.headers.set(name, value);

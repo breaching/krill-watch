@@ -24,12 +24,12 @@ const STRINGS = {
   fr: {
     incidentMarker: "Lieu de l'incident",
     loading: "Chargement de la trace…",
-    error: "Carte indisponible — service OSINT injoignable.",
+    error: "Carte indisponible - service OSINT injoignable.",
   },
   en: {
     incidentMarker: "Incident location",
     loading: "Loading trail…",
-    error: "Map unavailable — OSINT service unreachable.",
+    error: "Map unavailable - OSINT service unreachable.",
   },
 } as const;
 
@@ -39,7 +39,7 @@ const SEVERITY_COLOR: Record<Props["severity"], string> = {
   WATCH: "#5ec8ff",
 };
 
-// 7-day window centred on the incident — maps cleanly to the 7d tile in
+// 7-day window centred on the incident - maps cleanly to the 7d tile in
 // useVesselHistory. We then filter positions client-side to the [-3.5d,
 // +3.5d] band around `detectedAt` so the trail tells the story of the
 // incident itself rather than seven days of arbitrary travel.

@@ -7,7 +7,7 @@ const STRINGS = {
   fr: {
     title: "Contribuer",
     lead:
-      "Vous avez observé un comportement suspect — un navire en zone protégée, un transbordement, une coupure AIS — ou vous avez un témoignage à partager ? Soumettez votre signalement ci-dessous. Nous le passerons en revue dans les sept jours.",
+      "Vous avez observé un comportement suspect - un navire en zone protégée, un transbordement, une coupure AIS - ou vous avez un témoignage à partager ? Soumettez votre signalement ci-dessous. Nous le passerons en revue dans les sept jours.",
     privacy:
       "Privacy : nous ne stockons que ce que vous saisissez. Si vous fournissez un email, il reste interne (jamais publié). Aucun cookie de tracking, aucune analytics tierce.",
     limits:
@@ -24,7 +24,7 @@ const STRINGS = {
   en: {
     title: "Contribute",
     lead:
-      "Spotted suspicious behaviour — a vessel in a protected area, a transhipment, an AIS gap — or have a testimony to share? Submit your report below. We'll review it within seven days.",
+      "Spotted suspicious behaviour - a vessel in a protected area, a transhipment, an AIS gap - or have a testimony to share? Submit your report below. We'll review it within seven days.",
     privacy:
       "Privacy: we only store what you enter. If you provide an email, it stays internal (never published). No tracking cookies, no third-party analytics.",
     limits:
@@ -40,7 +40,7 @@ const STRINGS = {
   },
 } as const;
 
-// Foundation channels — kept generic so the link is stable even if Signal /
+// Foundation channels - kept generic so the link is stable even if Signal /
 // ProtonMail addresses rotate. The official contact page is the source of
 // truth for the latest secure channels.
 const SENSITIVE_LINK = "https://www.cpwf.foundation/contact";
@@ -106,7 +106,7 @@ export default async function ContributePage({
       </aside>
 
       {/* Whistleblower / high-risk source escape hatch. Public OSINT submission
-          flow is unsuitable for sources facing physical or legal jeopardy —
+          flow is unsuitable for sources facing physical or legal jeopardy -
           point them at the Foundation's secure-comms channels before they
           enter anything identifiable here. */}
       <aside

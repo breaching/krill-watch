@@ -100,7 +100,7 @@ export function connectStream({ apiBase, onEvent }: StreamOptions): () => void {
         }));
         onEvent({ type: "fleet_update", positions });
       } catch {
-        // silent — next tick retries
+        // silent - next tick retries
       }
     };
     pollTimer = setInterval(fetchOnce, POLL_INTERVAL_MS);
@@ -132,7 +132,7 @@ export function connectStream({ apiBase, onEvent }: StreamOptions): () => void {
       if (typeof p.mmsi !== "string" || typeof p.lat !== "number" || typeof p.lon !== "number") return;
       onEvent({ type: "fleet_update", positions: [p] });
     } catch {
-      // malformed payload — drop silently
+      // malformed payload - drop silently
     }
   };
 
@@ -141,7 +141,7 @@ export function connectStream({ apiBase, onEvent }: StreamOptions): () => void {
       const ev = JSON.parse(e.data) as VesselEvent;
       onEvent({ type: "event", event: ev });
     } catch {
-      // malformed payload — drop silently
+      // malformed payload - drop silently
     }
   };
 

@@ -1,4 +1,4 @@
-// Weekly transhipment-review digests — Next.js side (P3-T06).
+// Weekly transhipment-review digests - Next.js side (P3-T06).
 // The Python pipeline emits one HTML file per ISO week under
 // output/transhipments_<YYYY>-W<WW>.html; we wrap those in a Next.js
 // route so the URL is stable and the chrome (nav, footer, theme) stays
@@ -10,7 +10,7 @@ import type { components } from "@/lib/api-types";
 // camelCase outward-facing shape consumed by the digest pages. The wire
 // envelope is snake_case (``generated_at``); we map to ``generatedAt`` in
 // the fetchers below. Underlying server payload now backed by
-// ``DigestSummary`` / ``DigestDetailResponse`` Pydantic models —
+// ``DigestSummary`` / ``DigestDetailResponse`` Pydantic models -
 // see ``WireDigestSummary``/``WireDigestDetail`` for the raw shapes.
 type WireDigestSummary = components["schemas"]["DigestSummary"];
 type WireDigestDetail = components["schemas"]["DigestDetailResponse"];
@@ -72,8 +72,8 @@ export async function fetchDigest(isoweek: string): Promise<DigestDetail | null>
   }
 }
 
-// ISO week → date range "Apr 21–27" (Monday→Sunday). Used in the index
-// list. Only the prefix gets shown — full localisation lives in the
+// ISO week → date range "Apr 21-27" (Monday→Sunday). Used in the index
+// list. Only the prefix gets shown - full localisation lives in the
 // labels, which the page passes locale-aware text in.
 export function isoWeekRange(
   isoweek: string,
@@ -95,7 +95,7 @@ export function isoWeekRange(
     day: "numeric",
     timeZone: "UTC",
   });
-  return `${fmt.format(monday)}–${fmt.format(sunday)}`;
+  return `${fmt.format(monday)}-${fmt.format(sunday)}`;
 }
 
 export function formatBytes(bytes: number): string {
@@ -104,7 +104,7 @@ export function formatBytes(bytes: number): string {
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
 
-// Tiny defensive HTML scrubber — the digest HTML is rendered by our own
+// Tiny defensive HTML scrubber - the digest HTML is rendered by our own
 // Jinja2 templates so it is trustworthy by construction, but this keeps
 // the door closed if a future template ever pulls in unverified content.
 // We strip <script> / <iframe> / <object> / <embed> and any inline

@@ -1,4 +1,4 @@
-// Next.js instrumentation hook — runs ONCE per runtime when the server
+// Next.js instrumentation hook - runs ONCE per runtime when the server
 // starts. We use it to register Sentry early (before any user code can
 // throw) on both the Node and Edge runtimes. The hook is the official
 // way to wire instrumentation since Next 13.4 / 15.x.
@@ -18,7 +18,7 @@ export async function register() {
 // Forward server-side errors to the same Sentry init as the rest of the
 // runtime. Without this, Next 15 swallows render errors from server
 // components before our config ever sees them. The signature matches
-// Next 15's `onRequestError` hook — `@sentry/nextjs` exposes a helper
+// Next 15's `onRequestError` hook - `@sentry/nextjs` exposes a helper
 // (`captureRequestError`) that re-shapes the payload internally.
 export const onRequestError = async (
   ...args: Parameters<

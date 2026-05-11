@@ -10,7 +10,7 @@ import {
 // Edge runtime keeps cold-start low and lets Next.js cache the response
 // at the edge. Satori is bundled into the edge build automatically.
 export const runtime = "edge";
-// 1 hour soft cache — incidents are immutable once detected, but the OG
+// 1 hour soft cache - incidents are immutable once detected, but the OG
 // preview gets refreshed if the incident row is later corrected.
 export const revalidate = 3600;
 

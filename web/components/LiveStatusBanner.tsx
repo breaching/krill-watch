@@ -5,13 +5,13 @@ import { OfflineBanner } from "@/components/OfflineBanner";
 
 // Mirror the /live LiveStatsOverlay threshold so the home banner and the
 // tracker overlay disagree by at most 30 s of clock skew. If the freshest
-// AIS position is older than this, the green "LIVE" pill is misleading —
+// AIS position is older than this, the green "LIVE" pill is misleading -
 // switch to a yellow "AIS FEED QUIET" treatment so a journalist landing on
 // the home page knows the data is cold before clicking through.
 const QUIET_THRESHOLD_MS = 6 * 60 * 60 * 1000;
 
 // Server component. When the OSINT API is unreachable we fall back to a
-// quiet "offline" pill rather than rendering nothing — the dashboard role
+// quiet "offline" pill rather than rendering nothing - the dashboard role
 // is upfront about what it sees and what it doesn't.
 export async function LiveStatusBanner({ locale }: { locale: Locale }) {
   const stats = await fetchLiveStats();

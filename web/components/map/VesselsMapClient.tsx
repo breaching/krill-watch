@@ -83,7 +83,7 @@ export function VesselsMapClient({ fleet, apiBase, locale }: Props) {
     const clamped = Math.max(0, Math.min(1, v));
     setNasaOpacity(clamped);
     // Persist the slider value in the URL only when it differs from the
-    // 0.6 default — keeps shareable URLs short.
+    // 0.6 default - keeps shareable URLs short.
     const params = new URLSearchParams(searchParams.toString());
     if (Math.abs(clamped - 0.6) < 0.01) {
       params.delete("nasaO");

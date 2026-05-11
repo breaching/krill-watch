@@ -14,19 +14,19 @@ const STRINGS = {
     heading: "Contexte campagne",
     cta: "→ Voir la campagne complète",
     empty:
-      "Aucun hub de campagne ne couvre encore ce navire — l'incident reste lié à la fiche navire.",
+      "Aucun hub de campagne ne couvre encore ce navire - l'incident reste lié à la fiche navire.",
   },
   en: {
     heading: "Campaign context",
     cta: "→ Read the full campaign",
     empty:
-      "No campaign hub covers this vessel yet — the incident links back to the vessel page only.",
+      "No campaign hub covers this vessel yet - the incident links back to the vessel page only.",
   },
 } as const;
 
 // First entry is the canonical heading per locale; second is a softer
 // fallback (any heading starting with "Why" / "Pourquoi"). Headings are
-// matched via `(^|\n)##` so we don't need the regex `m` flag — which
+// matched via `(^|\n)##` so we don't need the regex `m` flag - which
 // previously made `$` match before every `\n` and tricked the lazy
 // quantifier into stopping after the heading line.
 const SECTION_HEADERS: Record<Locale, RegExp[]> = {

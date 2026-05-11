@@ -3,14 +3,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/lib/i18n";
 
-// "Mentions légales" — required by French law (Loi pour la confiance dans
+// "Mentions légales" - required by French law (Loi pour la confiance dans
 // l'économie numérique, art. 6-III) for any site published from France.
 // We surface editor info, hosting info, and a contact channel. The maintainer
 // can fill in their real contact email at deploy time via env to avoid
 // scraping; for now the page falls back to a generic GitHub-issues channel.
 
 // Render at request time so the root layout's `headers().get("x-pathname")`
-// reads the real /en or /fr URL — `force-static` would prerender with no
+// reads the real /en or /fr URL - `force-static` would prerender with no
 // request context and bake `<html lang="fr">` into the EN build.
 export const dynamic = "force-dynamic";
 
@@ -60,9 +60,9 @@ const COPY = {
     hostBody:
       "Le site et le service OSINT compagnon sont hébergés par Fly.io (région cdg = Paris). Le code source est miroirisé sur GitHub.com.",
     flyAddress:
-      "Fly.io, Inc. — 2261 Market Street #4990, San Francisco, CA 94114, USA — fly.io",
+      "Fly.io, Inc. - 2261 Market Street #4990, San Francisco, CA 94114, USA - fly.io",
     githubAddress:
-      "GitHub, Inc. — 88 Colin P Kelly Jr St, San Francisco, CA 94107, USA — github.com",
+      "GitHub, Inc. - 88 Colin P Kelly Jr St, San Francisco, CA 94107, USA - github.com",
     licenseH: "Licence et propriété",
     licenseBody:
       "Le code source est sous GPL-3.0. Les contenus éditoriaux sont sous Creative Commons BY-SA 4.0 sauf mention contraire. Voir les conditions d'utilisation pour les détails.",
@@ -79,7 +79,7 @@ const COPY = {
       "Per article 6-III of the French law of 21 June 2004 on trust in the digital economy (LCEN), which the project complies with as a France-hosted publication.",
     editorH: "Site publisher",
     editorBody:
-      "krill-watch is a personal, independent, volunteer-run project. The maintainer operates under a pseudonym for the safety of the project and its contributors — collecting OSINT on active industrial operators carries a non-trivial risk of legal retaliation and intimidation.",
+      "krill-watch is a personal, independent, volunteer-run project. The maintainer operates under a pseudonym for the safety of the project and its contributors - collecting OSINT on active industrial operators carries a non-trivial risk of legal retaliation and intimidation.",
     editorContact: "Maintainer contact:",
     githubLabel: "GitHub Issues (preferred channel)",
     emailLabel: "Email",
@@ -87,9 +87,9 @@ const COPY = {
     hostBody:
       "The site and companion OSINT service are hosted by Fly.io (cdg = Paris region). Source code is mirrored on GitHub.com.",
     flyAddress:
-      "Fly.io, Inc. — 2261 Market Street #4990, San Francisco, CA 94114, USA — fly.io",
+      "Fly.io, Inc. - 2261 Market Street #4990, San Francisco, CA 94114, USA - fly.io",
     githubAddress:
-      "GitHub, Inc. — 88 Colin P Kelly Jr St, San Francisco, CA 94107, USA — github.com",
+      "GitHub, Inc. - 88 Colin P Kelly Jr St, San Francisco, CA 94107, USA - github.com",
     licenseH: "License and ownership",
     licenseBody:
       "Source code is GPL-3.0. Editorial content is Creative Commons BY-SA 4.0 unless otherwise noted. See terms of use for details.",

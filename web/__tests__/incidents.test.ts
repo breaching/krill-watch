@@ -22,7 +22,7 @@ function incident(over: Partial<Incident> = {}): Incident {
   };
 }
 
-describe("buildIncidentHeadline — ZONE_ENTERED", () => {
+describe("buildIncidentHeadline - ZONE_ENTERED", () => {
   it("formats a CCAMLR subarea zone code in English", () => {
     expect(buildIncidentHeadline(incident(), "en")).toBe(
       "Antarctic Endurance entered CCAMLR Subarea 48.1",
@@ -61,7 +61,7 @@ describe("buildIncidentHeadline — ZONE_ENTERED", () => {
   });
 });
 
-describe("buildIncidentHeadline — AIS_GAP_OPENED", () => {
+describe("buildIncidentHeadline - AIS_GAP_OPENED", () => {
   it("adds the gap duration when details.gap_hours is present", () => {
     const i = incident({
       eventType: "AIS_GAP_OPENED",
@@ -98,7 +98,7 @@ describe("buildIncidentHeadline — AIS_GAP_OPENED", () => {
   });
 });
 
-describe("buildIncidentHeadline — TRANSHIPMENT_DETECTED", () => {
+describe("buildIncidentHeadline - TRANSHIPMENT_DETECTED", () => {
   it("names the partner when details.partner_name is set", () => {
     const i = incident({
       eventType: "TRANSHIPMENT_DETECTED",
@@ -126,7 +126,7 @@ describe("buildIncidentHeadline — TRANSHIPMENT_DETECTED", () => {
   });
 });
 
-describe("buildIncidentHeadline — SEVERITY_CHANGED", () => {
+describe("buildIncidentHeadline - SEVERITY_CHANGED", () => {
   it("surfaces the new severity", () => {
     const i = incident({ eventType: "SEVERITY_CHANGED", severity: "SUSPICIOUS" });
     expect(buildIncidentHeadline(i, "en")).toBe(

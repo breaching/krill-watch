@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import { OG_HEIGHT, OG_WIDTH, renderFallbackOg } from "@/lib/og-image-renderer";
 
 // Generic OG card for share targets that point at the bare site (root,
-// digest index, contributor page) — anything that doesn't have its own
+// digest index, contributor page) - anything that doesn't have its own
 // vessel/campaign/incident OG. Edge runtime + 1d cache; the card has no
 // dynamic state so we let the CDN do the heavy lifting.
 export const runtime = "edge";

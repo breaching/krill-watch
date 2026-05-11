@@ -1,4 +1,4 @@
-// Hero hybrid headline builder — pure function, no I/O.
+// Hero hybrid headline builder - pure function, no I/O.
 // Converts a snapshot of live krill-watch counts into a 3-part bilingual
 // phrase used at the top of the home page. Tested by eye (deterministic).
 

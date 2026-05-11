@@ -20,12 +20,12 @@ const META: Record<Locale, { title: string; description: string }> = {
   fr: {
     title: "Live tracker",
     description:
-      "Carte live des navires industriels suivis par krill-watch — krill antarctique, sanctuaires IWC, Galápagos et Afrique de l'Ouest. Positions AIS, ports d'attache et zones protégées.",
+      "Carte live des navires industriels suivis par krill-watch - krill antarctique, sanctuaires IWC, Galápagos et Afrique de l'Ouest. Positions AIS, ports d'attache et zones protégées.",
   },
   en: {
     title: "Live tracker",
     description:
-      "Live map of the industrial vessels tracked by krill-watch — Antarctic krill, IWC sanctuaries, Galápagos and West Africa. AIS positions, home ports and protected zones.",
+      "Live map of the industrial vessels tracked by krill-watch - Antarctic krill, IWC sanctuaries, Galápagos and West Africa. AIS positions, home ports and protected zones.",
   },
 };
 
@@ -117,7 +117,7 @@ export default async function LivePage({ params, searchParams }: PageProps) {
   const apiBase = apiBaseUrl() ?? "";
 
   const initialVessels = await fetchVesselSummaries();
-  // Keep vessels with a live AIS position OR a fallback home_port — the
+  // Keep vessels with a live AIS position OR a fallback home_port - the
   // map distinguishes them by ``position_source`` and home-port markers
   // are rendered as a grey hollow ring (no live ping).
   const initialFleet: LiveFleetVessel[] = initialVessels

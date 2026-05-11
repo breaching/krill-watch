@@ -1,11 +1,11 @@
-// URL <-> cockpit state for /live. Pure functions — no React, no DOM.
+// URL <-> cockpit state for /live. Pure functions - no React, no DOM.
 // URL params:
 //   v        = selected vessel slug
 //   q        = search text
 //   bucket   = all | at-risk | live | in-mpa
 //   layers   = comma-separated list of visible map layers
 //              (graticule, zones, d1mpa, tracks24h, labels, firms, nasa)
-//   nasaO    = NASA-overlay opacity (0..1, default 0.6 — omitted at default)
+//   nasaO    = NASA-overlay opacity (0..1, default 0.6 - omitted at default)
 // Anything missing falls back to DEFAULT_LIVE_STATE.
 
 import type { FleetBucket, FleetFilter } from "@/lib/fleet-filtering";

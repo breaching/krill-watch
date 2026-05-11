@@ -81,7 +81,7 @@ export default async function VesselsPage({
 
   const summaries = await fetchVesselSummaries();
   // Include vessels with EITHER a live AIS position OR a fallback home_port
-  // — the map distinguishes them visually via ``position_source``.
+  // - the map distinguishes them visually via ``position_source``.
   const fleet: LiveFleetVessel[] = summaries
     .filter((v: VesselSummary) => v.last_position && v.last_position.lat != null)
     .map((v: VesselSummary) => ({

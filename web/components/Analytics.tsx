@@ -8,11 +8,11 @@
 //
 // All four read from `NEXT_PUBLIC_*` env vars at build time so a fork can
 // strip analytics without touching the source. None of them set cookies
-// — that's why the privacy policy doesn't carry a banner.
+// - that's why the privacy policy doesn't carry a banner.
 //
 // We deliberately do NOT auto-include any tracker on routes that the user
 // might consider sensitive (the contribute page collects data about
-// vessels and their personal email — even an anonymous pageview ping
+// vessels and their personal email - even an anonymous pageview ping
 // would feel weird there). The `<Analytics route="public" />` API lets
 // the layout opt routes in.
 

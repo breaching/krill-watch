@@ -20,7 +20,7 @@ test.describe("/en/vessels", () => {
     const box = await canvas.boundingBox();
     expect(box?.height ?? 0).toBeGreaterThan(100);
 
-    // Toggles row — at least the 3 always-on by default.
+    // Toggles row - at least the 3 always-on by default.
     await expect(page.getByRole("button", { name: /CCAMLR zones/i })).toBeVisible();
     await expect(page.getByRole("button", { name: /proposed D1MPA/i })).toBeVisible();
     await expect(page.getByRole("button", { name: /ambient traffic/i })).toBeVisible();
@@ -28,7 +28,7 @@ test.describe("/en/vessels", () => {
     // Confirm the map actually painted: the WebGL canvas must end up with
     // non-zero dimensions. Tile / API requests are cached aggressively in
     // dev (HMR keeps the browser hot between specs) which made the old
-    // `waitForResponse` flaky under parallel load — the request had
+    // `waitForResponse` flaky under parallel load - the request had
     // already landed before the listener attached.
     await expect
       .poll(async () => (await canvas.boundingBox())?.width ?? 0, {

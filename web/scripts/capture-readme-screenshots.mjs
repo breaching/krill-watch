@@ -26,19 +26,22 @@ const SHOTS = [
     slug: "landing-fr",
     url: "/fr",
     fullPage: true,
-    waitFor: "ul li a[href*='/vessels/']",
+    waitFor: "iframe[src*='youtube']",
+    extraWait: 25000,
   },
   {
     slug: "landing-en",
     url: "/en",
     fullPage: true,
-    waitFor: "ul li a[href*='/vessels/']",
+    waitFor: "iframe[src*='youtube']",
+    extraWait: 25000,
   },
   {
     slug: "campaign-krill",
     url: "/fr/campagnes/krill",
     fullPage: true,
     waitFor: "section[aria-labelledby='campaign-video-heading']",
+    extraWait: 25000,
   },
   {
     slug: "vessels",
@@ -75,7 +78,7 @@ const SHOTS = [
 
 async function main() {
   await fs.mkdir(OUT_DIR, { recursive: true });
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({ headless: process.env.HEADLESS !== "false" });
   const baseContext = {
     viewport: { width: 1440, height: 900 },
     deviceScaleFactor: 2,

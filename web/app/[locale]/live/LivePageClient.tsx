@@ -70,7 +70,7 @@ export function LivePageClient({
   React.useEffect(() => {
     const next = readLiveState(searchParams);
     setState((prev) => {
-      // Only swap if it actually differs — avoids an infinite render loop.
+      // Only swap if it actually differs - avoids an infinite render loop.
       if (
         prev.selectedSlug === next.selectedSlug &&
         prev.filter.text === next.filter.text &&
@@ -90,7 +90,7 @@ export function LivePageClient({
     });
   }, [searchParams]);
 
-  // Push every state change to the URL via shallow replace — keeps the URL
+  // Push every state change to the URL via shallow replace - keeps the URL
   // shareable but doesn't pollute history with every keystroke.
   const writeUrl = React.useCallback(
     (next: LiveState) => {

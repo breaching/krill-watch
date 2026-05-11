@@ -14,14 +14,14 @@ const VESSEL_CTX: ShareContext = {
   kind: "vessel",
   slug: "antarctic_endurance",
   url: "https://krill-free.org/en/vessels/antarctic_endurance",
-  title: "Vessel dossier — Antarctic Endurance",
+  title: "Vessel dossier - Antarctic Endurance",
 };
 
 const INCIDENT_CTX: ShareContext = {
   kind: "incident",
   slug: "2026-04-28-antarctic-endurance-zone-entered-d1mpa",
   url: "https://krill-free.org/en/incident/2026-04-28-antarctic-endurance-zone-entered-d1mpa",
-  title: "⚠ Antarctic Endurance entered MPA-SOISS — krill-watch",
+  title: "⚠ Antarctic Endurance entered MPA-SOISS - krill-watch",
   hashtags: ["krillwatch", "OSINT", "MPA"],
 };
 
@@ -107,13 +107,13 @@ describe("buildShareTitle", () => {
         { kind: "vessel", vesselName: "Antarctic Endurance", vesselFlag: "NOR" },
         "fr",
       ),
-    ).toBe("📡 Antarctic Endurance (NOR) — dossier complet sur krill-watch");
+    ).toBe("📡 Antarctic Endurance (NOR) - dossier complet sur krill-watch");
   });
 
   it("renders EN vessel title without flag when not provided", () => {
     expect(
       buildShareTitle({ kind: "vessel", vesselName: "Saga Sea" }, "en"),
-    ).toBe("📡 Saga Sea — full dossier on krill-watch");
+    ).toBe("📡 Saga Sea - full dossier on krill-watch");
   });
 
   it("falls back to a generic vessel title when name is missing", () => {
@@ -128,12 +128,12 @@ describe("buildShareTitle", () => {
         { kind: "incident", headline: "Antarctic Endurance dans la MPA-SOISS" },
         "fr",
       ),
-    ).toBe("⚠ Antarctic Endurance dans la MPA-SOISS — suivi via krill-watch");
+    ).toBe("⚠ Antarctic Endurance dans la MPA-SOISS - suivi via krill-watch");
   });
 
   it("renders EN campaign title from a campaign name", () => {
     expect(
       buildShareTitle({ kind: "campaign", campaignName: "Krill" }, "en"),
-    ).toBe("🌊 Campaign tracker: Krill — krill-watch (Captain Paul Watson Foundation)");
+    ).toBe("🌊 Campaign tracker: Krill - krill-watch (Captain Paul Watson Foundation)");
   });
 });

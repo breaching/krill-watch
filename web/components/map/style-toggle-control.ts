@@ -30,7 +30,7 @@ export function persistStyle(mode: StyleMode): void {
   try {
     window.localStorage.setItem(STYLE_KEY, mode);
   } catch {
-    // private mode / quota — silently ignore
+    // private mode / quota - silently ignore
   }
 }
 
@@ -101,7 +101,7 @@ export function pickControlPosition(): "top-right" | "bottom-left" {
  * locale option requires the full key catalogue to be present; we just want
  * to flip ``Zoom in`` / ``Zoom out`` for the FR build, so we patch the two
  * buttons directly. No-op when the map element doesn't carry the controls
- * yet (or when the locale is ``en`` — the default labels are already EN).
+ * yet (or when the locale is ``en`` - the default labels are already EN).
  */
 export function localizeNavigationControl(
   mapContainer: HTMLElement,

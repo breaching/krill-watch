@@ -22,7 +22,7 @@ type Props = {
   bucket?: FleetBucket;
   onBucketChange?: (next: FleetBucket) => void;
   locale: Locale;
-  // The sheet is always rendered when /live mounts on mobile — open is
+  // The sheet is always rendered when /live mounts on mobile - open is
   // permanently true. The snap state is owned by this component so a vessel
   // selection can collapse it to 10vh without unmounting.
   initialSnap?: number; // index into snapPoints

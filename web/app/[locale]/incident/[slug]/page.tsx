@@ -23,7 +23,7 @@ import { buildShareTitle } from "@/lib/share-urls";
 // FastAPI emitter via /api/revalidate (see web/app/api/revalidate),
 // so this is the worst-case ceiling, not the typical refresh cadence.
 export const revalidate = 300;
-// We accept slugs that aren't in the pre-rendered set — they'll be
+// We accept slugs that aren't in the pre-rendered set - they'll be
 // generated on demand, then cached.
 export const dynamicParams = true;
 
@@ -62,7 +62,7 @@ type RouteParams = { locale: string; slug: string };
 
 export async function generateStaticParams() {
   // Pre-render the most-recent 50 incidents at build time. The list is
-  // best-effort — if the OSINT box is offline we still ship an empty
+  // best-effort - if the OSINT box is offline we still ship an empty
   // params set and rely on `dynamicParams` to render fresh slugs JIT.
   const incidents = await fetchIncidentsList(50);
   return incidents.flatMap((i) =>
@@ -84,8 +84,8 @@ export async function generateMetadata({
   const detected = formatDetectedAt(incident.detectedAt, locale);
   const description =
     locale === "fr"
-      ? `${incident.severity} — détecté ${detected}.`
-      : `${incident.severity} — detected ${detected}.`;
+      ? `${incident.severity} - détecté ${detected}.`
+      : `${incident.severity} - detected ${detected}.`;
   const ogPath = `/api/og/incident/${encodeURIComponent(incident.slug)}`;
 
   return {
@@ -178,7 +178,7 @@ function IncidentArticle({ incident, locale, t }: ArticleProps) {
         <div className="flex flex-wrap items-center gap-3 text-sm text-[color:var(--color-text-muted)]">
           {incident.vessel.flag && <Flag code={incident.vessel.flag} size="sm" />}
           <span>
-            {incident.vessel.flag ?? "—"}
+            {incident.vessel.flag ?? "-"}
             {" · "}
             {incident.vessel.name}
           </span>
@@ -225,8 +225,8 @@ function IncidentArticle({ incident, locale, t }: ArticleProps) {
         ) : (
           <div className="h-[200px] rounded-2xl border border-[color:var(--color-border)] flex items-center justify-center text-sm text-[color:var(--color-text-muted)]">
             {locale === "fr"
-              ? "Carte indisponible — service OSINT injoignable."
-              : "Map unavailable — OSINT service unreachable."}
+              ? "Carte indisponible - service OSINT injoignable."
+              : "Map unavailable - OSINT service unreachable."}
           </div>
         )}
       </div>

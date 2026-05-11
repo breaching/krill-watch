@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-// Deep-link route — forwards to /live?v=<slug>. The cockpit reads the param
+// Deep-link route - forwards to /live?v=<slug>. The cockpit reads the param
 // on mount and pre-opens the drawer, so the user lands directly on a vessel
 // from a shared URL.
 
