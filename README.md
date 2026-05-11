@@ -8,8 +8,6 @@ Independent maritime OSINT dashboard for industrial krill, whaling, and IUU fish
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue)](requirements-core.txt)
 [![Node](https://img.shields.io/badge/node-20%2B-green)](web/package.json)
-![Scope](https://img.shields.io/badge/scope-OSINT-purple)
-![Domain](https://img.shields.io/badge/domain-maritime-1F6FEB)
 ![Scoring](https://img.shields.io/badge/scoring-CCAMLR%20CM%2010--04%2F06%2F07%2F09-orange)
 
 ![Landing page in dark mode showing the fan project banner, hero, sources strip, featured CPWF video, mission tiles, and methodology](docs/screenshots/landing-fr.png)
@@ -35,41 +33,30 @@ Three files carry most of the technical signal:
 
 ## Screens
 
-### Landing
-
-![Home page with critical alerts, sources strip, featured CPWF video, four mission cards, and methodology](docs/screenshots/landing-fr.png)
-
-Critical alerts above the fold. Sources strip under the hero. Featured CPWF video that frames the project. Four mission cards each with their own OG-rendered header. Methodology and donate CTA at the bottom.
-
-### Campaign hub
-
-![Krill campaign page showing the legal frame, embedded CPWF video, fleet roster, 90-day timeline, season calendar, and source list](docs/screenshots/campaign-krill.png)
-
-One page per campaign. Legal frame, fleet roster, 90-day timeline, season calendar, source list. CPWF video embedded where one exists for the mission (krill, whaling).
-
-### Live tracker
-
-![Live tracker with severity filters, CCAMLR zone overlays, AIS panel, and dark MapLibre basemap centred on the Antarctic peninsula](docs/screenshots/live-tracker.png)
-
-MapLibre dark basemap. Filter panel for severity, zone overlays (CCAMLR areas, proposed MPAs), FIRMS hotspots, NASA satellite passes. Click a vessel to open its dossier.
-
-### Fleet
-
-![Tracked vessels page showing mission tags and the same map view](docs/screenshots/vessels.png)
-
-Every tracked vessel grouped by mission with mission-coloured badges, and the same MapLibre layer for context.
-
-### Vessel dossier
-
-![Antarctic Endurance vessel dossier with CRITICAL severity badge, CCAMLR-48.1 zone tag, 30-day track on the South Georgia map, and event log](docs/screenshots/vessel-detail.png)
-
-One page per vessel. Severity badge, current zones, 30-day MapLibre track with a scrubbable timeline, event log filtered by zone entry, severity change, AIS gap, AIS regain.
-
-### About
-
-![About page with why-this-tool, the four stakes, sources methodology, limits, and glossary](docs/screenshots/about.png)
-
-Why the project exists, what each campaign is about, sources and methodology, limits, glossary.
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/screenshots/campaign-krill.png">
+        <img src="docs/screenshots/campaign-krill.png" alt="Krill campaign page with legal frame, fleet roster, 90-day timeline, season calendar, sources">
+      </a>
+      <p><strong>Campaign hub.</strong> One page per campaign with legal frame, fleet roster, 90-day timeline, season calendar, and source list. CPWF video embedded where one exists for the mission.</p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/screenshots/live-tracker.png">
+        <img src="docs/screenshots/live-tracker.png" alt="Live tracker with severity filters, CCAMLR zone overlays, AIS panel, dark MapLibre basemap centred on the Antarctic peninsula">
+      </a>
+      <p><strong>Live tracker.</strong> MapLibre dark basemap. Filter panel for severity, zone overlays (CCAMLR areas, proposed MPAs), FIRMS hotspots, NASA satellite passes. Click a vessel to open its dossier.</p>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" valign="top">
+      <a href="docs/screenshots/vessel-detail.png">
+        <img src="docs/screenshots/vessel-detail.png" alt="Antarctic Endurance vessel dossier with CRITICAL severity badge, CCAMLR-48.1 zone tag, 30-day track on the South Georgia map, and event log">
+      </a>
+      <p><strong>Vessel dossier.</strong> One page per vessel. Severity badge, current zones, 30-day MapLibre track with a scrubbable timeline, event log filtered by zone entry, severity change, AIS gap, AIS regain.</p>
+    </td>
+  </tr>
+</table>
 
 ## Run locally
 
