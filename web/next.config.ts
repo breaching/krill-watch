@@ -33,6 +33,7 @@ const config: NextConfig = {
       { pathname: "/api/og/**", search: "" },
       { pathname: "/api/og/**", search: "?locale=fr" },
       { pathname: "/api/og/**", search: "?locale=en" },
+      { pathname: "/krill-wars-poster.jpg", search: "" },
     ],
   },
 };

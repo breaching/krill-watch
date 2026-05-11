@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import type { Locale } from "@/lib/i18n";
 
 const STRINGS = {
@@ -10,7 +11,9 @@ const STRINGS = {
       "Ce que la Captain Paul Watson Foundation a mis en image cette saison contre la pêche industrielle au krill. krill-watch est un projet de fan, indépendant, pas affilié à CPWF - cette vidéo est intégrée à titre de soutien, pour situer ce que l'outil documente côté données.",
     cta: "Suivre la campagne krill →",
     source: "Source CPWF →",
-    iframeFallback: "Vidéo Captain Paul Watson Foundation - Krill Wars",
+    posterAlt:
+      "Vignette de la vidéo Captain Paul Watson Foundation - Krill Wars",
+    playLabel: "Lire la vidéo sur YouTube",
   },
   en: {
     eyebrow: "Video · Captain Paul Watson Foundation",
@@ -20,7 +23,9 @@ const STRINGS = {
       "What the Captain Paul Watson Foundation put on camera this season against industrial krill fishing. krill-watch is an independent fan project, not affiliated with CPWF - the video is embedded as support, to anchor what the tool documents on the data side.",
     cta: "Follow the krill campaign →",
     source: "CPWF source →",
-    iframeFallback: "Captain Paul Watson Foundation video - Krill Wars",
+    posterAlt:
+      "Captain Paul Watson Foundation video thumbnail - Krill Wars",
+    playLabel: "Watch the video on YouTube",
   },
 } as const;
 
@@ -29,7 +34,6 @@ const SOURCE_URL = "https://www.paulwatsonfoundation.org/operation-krill-wars/";
 
 export function HomeFeaturedVideo({ locale }: { locale: Locale }) {
   const t = STRINGS[locale];
-  const embedUrl = `https://www.youtube-nocookie.com/embed/${YOUTUBE_ID}?rel=0`;
   const watchUrl = `https://www.youtube.com/watch?v=${YOUTUBE_ID}`;
 
   return (
@@ -38,17 +42,42 @@ export function HomeFeaturedVideo({ locale }: { locale: Locale }) {
       className="px-5 max-w-6xl mx-auto py-12 md:py-16"
     >
       <div className="grid gap-8 md:grid-cols-[1.4fr_1fr] md:items-center">
-        <div className="relative w-full overflow-hidden rounded-2xl border border-[color:var(--color-border)] bg-black aspect-video">
-          <iframe
-            src={embedUrl}
-            title={t.iframeFallback}
-            loading="lazy"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowFullScreen
-            referrerPolicy="strict-origin-when-cross-origin"
-            className="absolute inset-0 w-full h-full"
+        <a
+          href={watchUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={t.playLabel}
+          className="group relative block w-full overflow-hidden rounded-2xl border border-[color:var(--color-border)] bg-black aspect-video focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent)]"
+        >
+          <Image
+            src="/krill-wars-poster.jpg"
+            alt={t.posterAlt}
+            fill
+            sizes="(min-width: 768px) 56vw, 100vw"
+            className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+            priority
           />
-        </div>
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-black/35"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 flex items-center justify-center"
+          >
+            <span className="flex items-center justify-center w-20 h-20 rounded-full bg-black/70 backdrop-blur-sm transition-transform duration-300 group-hover:scale-110">
+              <svg
+                viewBox="0 0 24 24"
+                width="32"
+                height="32"
+                fill="white"
+                className="translate-x-0.5"
+              >
+                <path d="M8 5v14l11-7z" />
+              </svg>
+            </span>
+          </div>
+        </a>
         <div>
           <p className="font-mono uppercase tracking-wider text-xs text-[color:var(--color-accent)] mb-3">
             {t.eyebrow}
