@@ -144,10 +144,18 @@ required arrays in the schema because the Pydantic field uses
 `= []` (not `Field(default_factory=list)`), which JSON-Schema-emits as
 required-with-default.
 
-Remaining hand-rolled types in `@/lib/krill-watch`: `Vessel*Detail`
-extras (`profile.activity` shape, `profile.identity` shape) and the
-FIRMS endpoint payload — those still come from routes that return
-plain `dict[str, Any]` server-side.
+✅ **Seventh wave landed (2026-05-11).** `/api/firms/recent` now
+declares `response_model=FirmsResponse` with a `FirmsDetectionModel`
+per row. Web-side `FirmsDetection` and `FirmsResponse` collapse onto
+the schema aliases — zero callsite touch (the VesselsMapClient
+already guarded `detections?.length`).
+
+Remaining hand-rolled types in `@/lib/krill-watch`: only the
+`profile.activity` / `profile.identity` sub-shapes inside
+`VesselDetailResponse.profile` — those still come from a route field
+typed as `dict[str, Any]` because the on-disk profile JSON is
+heterogeneous. Migrating that needs splitting the per-vessel profile
+into typed sub-models.
 
 The remaining endpoints (sanctions, operator-background, FIRMS,
 transhipments, auto-incidents, digests, contributions) keep

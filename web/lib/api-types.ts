@@ -585,6 +585,60 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /**
+         * FirmsDetectionModel
+         * @description One NASA FIRMS thermal hot-spot row, flattened from the CSV.
+         *
+         *     Mirrors ``src.firms_client.FirmsDetection.to_dict``; ``type`` is the
+         *     FIRMS ``detection_type`` (``3`` = offshore, the only value the
+         *     /api/firms/recent route surfaces by default).
+         */
+        FirmsDetectionModel: {
+            /** Lat */
+            lat: number;
+            /** Lon */
+            lon: number;
+            /** Ts */
+            ts: string;
+            /** Confidence */
+            confidence: string;
+            /** Bright Ti4 */
+            bright_ti4?: number | null;
+            /** Frp */
+            frp?: number | null;
+            /** Daynight */
+            daynight: string;
+            /** Type */
+            type: number;
+            /** Satellite */
+            satellite: string;
+            /** Instrument */
+            instrument: string;
+        } & {
+            [key: string]: unknown;
+        };
+        /** FirmsResponse */
+        FirmsResponse: {
+            /** Configured */
+            configured: boolean;
+            /** Generated At */
+            generated_at: string;
+            /** Source */
+            source: string;
+            /** Day Range */
+            day_range: number;
+            /** Offshore Only */
+            offshore_only: boolean;
+            /** Count */
+            count: number;
+            /**
+             * Detections
+             * @default []
+             */
+            detections: components["schemas"]["FirmsDetectionModel"][];
+        } & {
+            [key: string]: unknown;
+        };
         /** GfwBlock */
         GfwBlock: {
             /** Snapshot At */
@@ -1369,9 +1423,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["FirmsResponse"];
                 };
             };
             /** @description Validation Error */

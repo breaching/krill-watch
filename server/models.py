@@ -273,3 +273,36 @@ class VesselOperatorBackgroundResponse(_Permissive):
     provider: str
     provider_url: str | None = None
     queried_at: str
+
+
+# ---------- /api/firms/recent ---------------------------------------------
+
+
+class FirmsDetectionModel(_Permissive):
+    """One NASA FIRMS thermal hot-spot row, flattened from the CSV.
+
+    Mirrors ``src.firms_client.FirmsDetection.to_dict``; ``type`` is the
+    FIRMS ``detection_type`` (``3`` = offshore, the only value the
+    /api/firms/recent route surfaces by default).
+    """
+
+    lat: float
+    lon: float
+    ts: str
+    confidence: str
+    bright_ti4: float | None = None
+    frp: float | None = None
+    daynight: str
+    type: int
+    satellite: str
+    instrument: str
+
+
+class FirmsResponse(_Permissive):
+    configured: bool
+    generated_at: str
+    source: str
+    day_range: int
+    offshore_only: bool
+    count: int
+    detections: list[FirmsDetectionModel] = []

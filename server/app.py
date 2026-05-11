@@ -70,6 +70,7 @@ from src.wiki_client import default_client as default_wiki_client
 from .bus import EventBus
 from .models import (
     EventsResponse,
+    FirmsResponse,
     HealthResponse,
     LivePositionsResponse,
     StatsResponse,
@@ -932,7 +933,7 @@ async def positions_in_zone(
     }
 
 
-@app.get("/api/firms/recent")
+@app.get("/api/firms/recent", response_model=FirmsResponse)
 @limiter.limit(os.getenv("KRILL_RATE_LIMIT_FIRMS", "30/5minutes"))
 async def firms_recent(
     request: Request,

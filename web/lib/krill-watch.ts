@@ -215,29 +215,10 @@ export type VesselOperatorBackgroundResponse = components["schemas"]["VesselOper
 // Surfaces fishing-vessel candidates that are *not* visible in AIS — the
 // satellite picks up the work-deck lights at night. Returns an empty array
 // (and configured=false) when the upstream key is missing so the map layer
-// can render a clean empty state instead of throwing.
-export type FirmsDetection = {
-  lat: number;
-  lon: number;
-  ts: string; // ISO 8601 UTC; FIRMS rounds to the satellite pass minute
-  confidence: string;
-  bright_ti4: number | null;
-  frp: number | null;
-  daynight: string;
-  type: number;
-  satellite: string;
-  instrument: string;
-};
-
-export type FirmsResponse = {
-  configured: boolean;
-  generated_at: string;
-  source: string;
-  day_range: number;
-  offshore_only: boolean;
-  count: number;
-  detections: FirmsDetection[];
-};
+// can render a clean empty state instead of throwing. Both types alias the
+// FastAPI schema (server/models.py: FirmsDetectionModel + FirmsResponse).
+export type FirmsDetection = components["schemas"]["FirmsDetectionModel"];
+export type FirmsResponse = components["schemas"]["FirmsResponse"];
 
 export async function fetchFirmsRecent(
   apiBase: string | null,
