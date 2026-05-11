@@ -150,6 +150,23 @@ per row. Web-side `FirmsDetection` and `FirmsResponse` collapse onto
 the schema aliases — zero callsite touch (the VesselsMapClient
 already guarded `detections?.length`).
 
+✅ **Eighth + tenth + eleventh waves (2026-05-11).** Three more routes
+joined the typed-response club:
+
+- `/api/auto-incidents` (list) + `/api/auto-incidents/{slug}` (detail)
+  now declare `AutoIncidentsListResponse` / `AutoIncidentModel`. Each
+  source citation has its own permissive `AutoIncidentSource`. Wave 9
+  collapsed the web-side `WireIncident` shape in `lib/incidents.ts`
+  onto the new schema.
+- `/api/incidents` (curated timeline) declares `IncidentsListResponse`,
+  which surfaces the existing `IncidentMetadata` and `Incident`
+  models from `src/incidents.py` directly.
+- `/api/digests` + `/api/digests/{isoweek}` declare `DigestsListResponse`
+  / `DigestDetailResponse`. Web side now imports
+  `WireDigestSummary`/`WireDigestDetail` from `api-types` for the
+  snake-case wire cast, dropping two inline anonymous type
+  declarations.
+
 Remaining hand-rolled types in `@/lib/krill-watch`: only the
 `profile.activity` / `profile.identity` sub-shapes inside
 `VesselDetailResponse.profile` — those still come from a route field
@@ -157,10 +174,13 @@ typed as `dict[str, Any]` because the on-disk profile JSON is
 heterogeneous. Migrating that needs splitting the per-vessel profile
 into typed sub-models.
 
-The remaining endpoints (sanctions, operator-background, FIRMS,
-transhipments, auto-incidents, digests, contributions) keep
-`dict[str, Any]` server-side, so their TS types stay hand-rolled until
-their Pydantic models land.
+Routes still emitting bare `dict[str, Any]`: `/api/zones`,
+`/api/positions/in-zone` (both GeoJSON, heterogeneous on purpose),
+`/api/vessels/{slug}/{track,positions,timeline}` (point arrays),
+`/api/transhipments`, `/api/closures`, `/api/contributions` (POST,
+multipart-form-shaped). The first two stay untyped by design — the
+GeoJSON contract is FeatureCollection-flavoured. The others are
+follow-up candidates.
 
 ### 2. DuckDB single-writer constraint
 
