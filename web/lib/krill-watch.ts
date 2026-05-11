@@ -181,31 +181,10 @@ export async function fetchVesselDetail(slug: string): Promise<VesselDetail | nu
 // OpenSanctions matches for one vessel — backed by /api/vessels/{slug}/sanctions
 // which itself caches the upstream call for 24 h. We re-validate every 6 h
 // on the Next.js side so a freshly-cached upstream response surfaces within
-// the same working day on the static-rendered vessel page.
-export type SanctionsMatchPayload = {
-  entity_id: string;
-  caption: string;
-  schema: string;
-  score: number;
-  topics: string[];
-  datasets: string[];
-  matched_field: string;
-  matched_value: string;
-  source_url: string;
-};
-
-export type VesselSanctionsResponse = {
-  slug: string;
-  queried_at: string;
-  imo: string | null;
-  name: string | null;
-  flag: string | null;
-  count: number;
-  matches: SanctionsMatchPayload[];
-  provider: string;
-  provider_url: string;
-  min_score: number;
-};
+// the same working day on the static-rendered vessel page. Both types are
+// schema aliases (server/models.py: SanctionsMatch + VesselSanctionsResponse).
+export type SanctionsMatchPayload = components["schemas"]["SanctionsMatch"];
+export type VesselSanctionsResponse = components["schemas"]["VesselSanctionsResponse"];
 
 export async function fetchVesselSanctions(
   slug: string,
@@ -226,35 +205,11 @@ export async function fetchVesselSanctions(
 
 // Wikidata + Wikipedia operator background — backed by
 // /api/vessels/{slug}/operator-background which itself caches the upstream
-// for 7 days. Refresh the Next.js fetch cache once a day.
-export type OperatorBackgroundPayload = {
-  query: string;
-  wikidata_id: string | null;
-  wikidata_url: string | null;
-  label: string | null;
-  description: string | null;
-  country: string | null;
-  headquarters: string | null;
-  founded: string | null;
-  parent_organisation: string | null;
-  industry: string | null;
-  website: string | null;
-  ticker: string | null;
-  opencorporates_id: string | null;
-  wikipedia_title: string | null;
-  wikipedia_url: string | null;
-  wikipedia_extract: string | null;
-  wikipedia_thumbnail: string | null;
-};
-
-export type VesselOperatorBackgroundResponse = {
-  slug: string;
-  operator: string | null;
-  background: OperatorBackgroundPayload | null;
-  provider: string;
-  provider_url?: string;
-  queried_at: string;
-};
+// for 7 days. Refresh the Next.js fetch cache once a day. Both types are
+// schema aliases (server/models.py: OperatorBackground +
+// VesselOperatorBackgroundResponse).
+export type OperatorBackgroundPayload = components["schemas"]["OperatorBackground"];
+export type VesselOperatorBackgroundResponse = components["schemas"]["VesselOperatorBackgroundResponse"];
 
 // NASA FIRMS thermal hot-spot detections in the krill operating area.
 // Surfaces fishing-vessel candidates that are *not* visible in AIS — the

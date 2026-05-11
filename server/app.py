@@ -74,6 +74,8 @@ from .models import (
     LivePositionsResponse,
     StatsResponse,
     VesselDetailResponse,
+    VesselOperatorBackgroundResponse,
+    VesselSanctionsResponse,
     VesselsListResponse,
 )
 from .store import Store
@@ -618,7 +620,7 @@ def _resolve_track_window(
     return now - timedelta(hours=h), now
 
 
-@app.get("/api/vessels/{slug}/sanctions")
+@app.get("/api/vessels/{slug}/sanctions", response_model=VesselSanctionsResponse)
 @limiter.limit(os.getenv("KRILL_RATE_LIMIT_SANCTIONS", "60/5minutes"))
 async def get_vessel_sanctions(
     request: Request, response: Response, slug: str
@@ -670,7 +672,10 @@ async def get_vessel_sanctions(
     }
 
 
-@app.get("/api/vessels/{slug}/operator-background")
+@app.get(
+    "/api/vessels/{slug}/operator-background",
+    response_model=VesselOperatorBackgroundResponse,
+)
 @limiter.limit(os.getenv("KRILL_RATE_LIMIT_OPERATOR_BG", "60/5minutes"))
 async def get_vessel_operator_background(
     request: Request, response: Response, slug: str

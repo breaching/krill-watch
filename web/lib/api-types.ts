@@ -741,6 +741,90 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /**
+         * OperatorBackground
+         * @description Structured Wikidata + Wikipedia metadata for a vessel operator.
+         *
+         *     All fields are optional so the renderer can fall back gracefully
+         *     when the operator has no Wikidata page, no Wikipedia article, or
+         *     when individual properties are missing upstream.
+         */
+        OperatorBackground: {
+            /** Query */
+            query?: string | null;
+            /** Wikidata Id */
+            wikidata_id?: string | null;
+            /** Wikidata Url */
+            wikidata_url?: string | null;
+            /** Label */
+            label?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Country */
+            country?: string | null;
+            /** Headquarters */
+            headquarters?: string | null;
+            /** Founded */
+            founded?: string | null;
+            /** Parent Organisation */
+            parent_organisation?: string | null;
+            /** Industry */
+            industry?: string | null;
+            /** Website */
+            website?: string | null;
+            /** Ticker */
+            ticker?: string | null;
+            /** Opencorporates Id */
+            opencorporates_id?: string | null;
+            /** Wikipedia Title */
+            wikipedia_title?: string | null;
+            /** Wikipedia Url */
+            wikipedia_url?: string | null;
+            /** Wikipedia Extract */
+            wikipedia_extract?: string | null;
+            /** Wikipedia Thumbnail */
+            wikipedia_thumbnail?: string | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /**
+         * SanctionsMatch
+         * @description One OpenSanctions match for a vessel.
+         *
+         *     Mirrors the dict shape emitted by ``get_vessel_sanctions`` after
+         *     flattening ``OpenSanctionsClient`` results. ``schema`` keeps the
+         *     OpenSanctions FtM schema name (e.g. ``"Vessel"`` or ``"Company"``);
+         *     ``topics`` and ``datasets`` enumerate the catalogues that flagged
+         *     the entity.
+         */
+        SanctionsMatch: {
+            /** Entity Id */
+            entity_id: string;
+            /** Caption */
+            caption: string;
+            /** Schema */
+            schema: string;
+            /** Score */
+            score: number;
+            /**
+             * Topics
+             * @default []
+             */
+            topics: string[];
+            /**
+             * Datasets
+             * @default []
+             */
+            datasets: string[];
+            /** Matched Field */
+            matched_field: string;
+            /** Matched Value */
+            matched_value: string;
+            /** Source Url */
+            source_url: string;
+        } & {
+            [key: string]: unknown;
+        };
         /** StatsResponse */
         StatsResponse: {
             /** Fleet Size */
@@ -825,6 +909,50 @@ export interface components {
             payload?: {
                 [key: string]: unknown;
             } | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /** VesselOperatorBackgroundResponse */
+        VesselOperatorBackgroundResponse: {
+            /** Slug */
+            slug: string;
+            /** Operator */
+            operator?: string | null;
+            background?: components["schemas"]["OperatorBackground"] | null;
+            /** Provider */
+            provider: string;
+            /** Provider Url */
+            provider_url?: string | null;
+            /** Queried At */
+            queried_at: string;
+        } & {
+            [key: string]: unknown;
+        };
+        /** VesselSanctionsResponse */
+        VesselSanctionsResponse: {
+            /** Slug */
+            slug: string;
+            /** Queried At */
+            queried_at: string;
+            /** Imo */
+            imo?: string | null;
+            /** Name */
+            name: string;
+            /** Flag */
+            flag?: string | null;
+            /** Count */
+            count: number;
+            /**
+             * Matches
+             * @default []
+             */
+            matches: components["schemas"]["SanctionsMatch"][];
+            /** Provider */
+            provider: string;
+            /** Provider Url */
+            provider_url: string;
+            /** Min Score */
+            min_score: number;
         } & {
             [key: string]: unknown;
         };
@@ -990,9 +1118,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["VesselSanctionsResponse"];
                 };
             };
             /** @description Validation Error */
@@ -1023,9 +1149,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["VesselOperatorBackgroundResponse"];
                 };
             };
             /** @description Validation Error */

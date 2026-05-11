@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from src.incidents import Incident as CuratedIncident
 
@@ -188,3 +188,88 @@ class EventsResponse(_Permissive):
     limit: int | None = None
     offset: int | None = None
     has_more: bool | None = None
+
+
+# ---------- /api/vessels/{slug}/sanctions ---------------------------------
+
+
+class SanctionsMatch(_Permissive):
+    """One OpenSanctions match for a vessel.
+
+    Mirrors the dict shape emitted by ``get_vessel_sanctions`` after
+    flattening ``OpenSanctionsClient`` results. ``schema`` keeps the
+    OpenSanctions FtM schema name (e.g. ``"Vessel"`` or ``"Company"``);
+    ``topics`` and ``datasets`` enumerate the catalogues that flagged
+    the entity.
+    """
+
+    entity_id: str
+    caption: str
+    # ``schema`` is the OpenSanctions FtM entity schema (``"Vessel"`` /
+    # ``"Company"``). The Python attribute is renamed to avoid shadowing
+    # ``BaseModel.schema`` but the JSON key stays ``schema`` via
+    # serialization alias so wire shape is unchanged.
+    entity_schema: str = Field(alias="schema", serialization_alias="schema")
+    score: float
+    topics: list[str] = []
+    datasets: list[str] = []
+    matched_field: str
+    matched_value: str
+    source_url: str
+
+    model_config = ConfigDict(
+        extra="allow",
+        populate_by_name=True,
+    )
+
+
+class VesselSanctionsResponse(_Permissive):
+    slug: str
+    queried_at: str
+    imo: str | None = None
+    name: str
+    flag: str | None = None
+    count: int
+    matches: list[SanctionsMatch] = []
+    provider: str
+    provider_url: str
+    min_score: float
+
+
+# ---------- /api/vessels/{slug}/operator-background -----------------------
+
+
+class OperatorBackground(_Permissive):
+    """Structured Wikidata + Wikipedia metadata for a vessel operator.
+
+    All fields are optional so the renderer can fall back gracefully
+    when the operator has no Wikidata page, no Wikipedia article, or
+    when individual properties are missing upstream.
+    """
+
+    query: str | None = None
+    wikidata_id: str | None = None
+    wikidata_url: str | None = None
+    label: str | None = None
+    description: str | None = None
+    country: str | None = None
+    headquarters: str | None = None
+    founded: str | None = None
+    parent_organisation: str | None = None
+    industry: str | None = None
+    website: str | None = None
+    ticker: str | None = None
+    opencorporates_id: str | None = None
+    wikipedia_title: str | None = None
+    wikipedia_url: str | None = None
+    wikipedia_extract: str | None = None
+    wikipedia_thumbnail: str | None = None
+
+
+class VesselOperatorBackgroundResponse(_Permissive):
+    slug: str
+    operator: str | None = None
+    background: OperatorBackground | None = None
+    provider: str
+    provider_url: str | None = None
+    queried_at: str

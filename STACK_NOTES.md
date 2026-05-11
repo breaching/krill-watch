@@ -123,11 +123,31 @@ when an older client/cached payload omits the keys entirely. tsc clean,
 3 documented incidents on Antarctic Endurance still render with their
 FR translations, tags and source links.
 
-With wave 5 in, the only remaining hand-rolled types in
-`@/lib/krill-watch` are `VesselSanctionsResponse` and the operator-
-background payload — both still emitted from routes whose response is
-declared as a plain `dict[str, Any]` server-side. Migrating those
-needs a separate Pydantic-model pass.
+✅ **Sixth wave landed (2026-05-11).**
+`/api/vessels/{slug}/sanctions` and `/api/vessels/{slug}/operator-background`
+now carry `response_model=` declarations:
+
+- `SanctionsMatch` + `VesselSanctionsResponse` for sanctions. The match
+  uses `entity_schema` with a `Field(alias="schema")` so the JSON key
+  stays `schema` while the Python attribute no longer shadows
+  `BaseModel.schema`.
+- `OperatorBackground` + `VesselOperatorBackgroundResponse` for the
+  Wikidata + Wikipedia payload. All 17 background fields stay optional
+  so the renderer's truthy guards still work.
+
+Web side: `VesselSanctionsResponse`, `SanctionsMatchPayload`,
+`OperatorBackgroundPayload`, `VesselOperatorBackgroundResponse` are now
+schema aliases. The migration was a zero-callsite touch — both
+`SanctionsSection` and `OperatorBackgroundSection` were already
+defensive against optional fields, and `topics`/`datasets` stay
+required arrays in the schema because the Pydantic field uses
+`= []` (not `Field(default_factory=list)`), which JSON-Schema-emits as
+required-with-default.
+
+Remaining hand-rolled types in `@/lib/krill-watch`: `Vessel*Detail`
+extras (`profile.activity` shape, `profile.identity` shape) and the
+FIRMS endpoint payload — those still come from routes that return
+plain `dict[str, Any]` server-side.
 
 The remaining endpoints (sanctions, operator-background, FIRMS,
 transhipments, auto-incidents, digests, contributions) keep
