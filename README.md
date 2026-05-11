@@ -36,20 +36,12 @@ Three files carry most of the technical signal:
 <table>
   <tr>
     <td width="50%" valign="top">
-      <a href="docs/screenshots/campaign-krill.png">
-        <img src="docs/screenshots/campaign-krill.png" alt="Krill campaign page with legal frame, fleet roster, 90-day timeline, season calendar, sources">
-      </a>
-      <p><strong>Campaign hub.</strong> One page per campaign with legal frame, fleet roster, 90-day timeline, season calendar, and source list. CPWF video embedded where one exists for the mission.</p>
-    </td>
-    <td width="50%" valign="top">
       <a href="docs/screenshots/live-tracker.png">
         <img src="docs/screenshots/live-tracker.png" alt="Live tracker with severity filters, CCAMLR zone overlays, AIS panel, dark MapLibre basemap centred on the Antarctic peninsula">
       </a>
       <p><strong>Live tracker.</strong> MapLibre dark basemap. Filter panel for severity, zone overlays (CCAMLR areas, proposed MPAs), FIRMS hotspots, NASA satellite passes. Click a vessel to open its dossier.</p>
     </td>
-  </tr>
-  <tr>
-    <td colspan="2" valign="top">
+    <td width="50%" valign="top">
       <a href="docs/screenshots/vessel-detail.png">
         <img src="docs/screenshots/vessel-detail.png" alt="Antarctic Endurance vessel dossier with CRITICAL severity badge, CCAMLR-48.1 zone tag, 30-day track on the South Georgia map, and event log">
       </a>
