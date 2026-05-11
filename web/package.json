@@ -17,30 +17,30 @@
     "gen:types": "openapi-typescript http://127.0.0.1:8000/openapi.json -o lib/api-types.ts"
   },
   "dependencies": {
-    "@sentry/nextjs": "^8.51.0",
+    "@sentry/nextjs": "^10.52.0",
     "flag-icons": "^7.5.0",
     "maplibre-gl": "^5.24.0",
-    "next": "^15.5.0",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "next": "^16.2.6",
+    "react": "^19.2.6",
+    "react-dom": "^19.2.6"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.10.0",
-    "@next/bundle-analyzer": "^15.5.15",
+    "@axe-core/playwright": "^4.11.3",
+    "@next/bundle-analyzer": "^16.2.6",
     "@playwright/test": "^1.59.1",
-    "@tailwindcss/postcss": "^4.0.0",
+    "@tailwindcss/postcss": "^4.3.0",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
     "@testing-library/user-event": "^14.6.1",
-    "@types/node": "^22.0.0",
+    "@types/node": "^25.6.2",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "@vitejs/plugin-react": "^4.7.0",
-    "happy-dom": "^15.11.7",
+    "@vitejs/plugin-react": "^6.0.1",
+    "happy-dom": "^20.9.0",
     "openapi-typescript": "^7.13.0",
     "playwright": "^1.59.1",
     "tailwindcss": "^4.0.0",
-    "typescript": "^5.6.0",
-    "vitest": "^2.1.9"
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.6"
   }
 }
