@@ -50,7 +50,7 @@ export function HomeFeaturedVideo({ locale }: { locale: Locale }) {
           className="group relative block w-full overflow-hidden rounded-2xl border border-[color:var(--color-border)] bg-black aspect-video focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent)]"
         >
           <Image
-            src="/krill-wars-poster.jpg"
+            src={`/posters/${YOUTUBE_ID}.jpg`}
             alt={t.posterAlt}
             fill
             sizes="(min-width: 768px) 56vw, 100vw"
