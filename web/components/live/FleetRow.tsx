@@ -20,7 +20,10 @@ function severityKey(s: string | null | undefined): SeverityKey {
   return "UNKNOWN";
 }
 
-function formatRelative(ts: string | null, locale: "fr" | "en"): string {
+function formatRelative(
+  ts: string | null | undefined,
+  locale: "fr" | "en",
+): string {
   if (!ts) return locale === "fr" ? "—" : "—";
   const t = Date.parse(ts);
   if (!Number.isFinite(t)) return "—";

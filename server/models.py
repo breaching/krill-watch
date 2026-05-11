@@ -80,9 +80,27 @@ class StatsResponse(_Permissive):
 # ---------- /api/vessels --------------------------------------------------
 
 
-class HomePortPosition(_Permissive):
-    lat: float | None = None
-    lon: float | None = None
+class LastPosition(_Permissive):
+    """Last known position for a tracked vessel.
+
+    Backs the ``last_position`` field on both ``/api/vessels`` (summary) and
+    ``/api/vessels/{slug}`` (detail). The same shape covers two cases the
+    backend already coalesces in ``_vessel_summary``:
+
+    * **AIS ping** — ``lat``/``lon`` from the live AIS feed; ``ts`` set;
+      ``port_*`` absent.
+    * **Home-port fallback** — ``lat``/``lon`` from the vessel's declared
+      home port when no live position exists; ``ts`` is ``null``; ``port_*``
+      identify the port. ``position_source`` on the vessel discriminates.
+
+    ``lat`` and ``lon`` are required: when neither AIS nor a home port is
+    available the wrapping ``last_position`` is ``null`` instead of a block
+    with ``null`` coordinates. This contract lets the typed TS client treat
+    the coordinates as always-present once the wrapper is non-null.
+    """
+
+    lat: float
+    lon: float
     ts: str | None = None
     port_name: str | None = None
     port_country: str | None = None
@@ -98,7 +116,7 @@ class VesselSummaryModel(_Permissive):
     operator: str | None = None
     severity: str
     current_zones: list[str] = []
-    last_position: HomePortPosition | None = None
+    last_position: LastPosition | None = None
     last_seen: str | None = None
     friendly: bool = False
     position_source: str | None = None

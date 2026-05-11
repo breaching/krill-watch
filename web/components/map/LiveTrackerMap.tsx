@@ -48,7 +48,11 @@ export type LiveFleetVessel = {
   // "ais" = live (or last) AIS ping; "home_port" = no AIS, falling back to
   // the publicly-known last port. Frontend draws home-port markers as a
   // subdued grey diamond so the journalist never confuses them with a ping.
-  position_source?: "ais" | "home_port" | null;
+  // Typed as ``string`` (not a narrow union) so the schema-derived
+  // ``VesselSummaryModel.position_source`` (``string | null``) flows through
+  // without a per-callsite narrow; the only consumers compare against
+  // ``"home_port"`` literally.
+  position_source?: string | null;
 };
 
 export type AmbientPosition = {

@@ -65,15 +65,37 @@ from `@/lib/krill-watch`. tsc clean, 221 pytest pass, smoke-tested live
 on /en, /en/live, /en/vessels, /en/vessels/{slug} (no console errors,
 DOM matches expected counts).
 
+✅ **Second wave migrated (2026-05-11).** `VesselSummary` is now a type
+alias over `components["schemas"]["VesselSummaryModel"]`. The blocker
+was `HomePortPosition.lat`/`lon` being declared `float | None`; the
+backend never actually emits a position block with `null` coords (when
+neither AIS nor a home port exists, the whole `last_position` wrapper
+is `null`), so the model was over-permissive. Closed by:
+
+1. Tightening `server/models.py` — `lat: float` / `lon: float` required,
+   renamed the model `LastPosition` so it covers both the AIS and the
+   home-port cases (the name `HomePortPosition` no longer matched the
+   AIS use). Pydantic still permits extra keys via `extra="allow"`.
+2. Regenerating `web/lib/api-types.ts` from the live `/openapi.json`.
+3. Replacing the hand-rolled `VesselSummary` declaration with the
+   schema alias. tsc surfaced three callsites where the schema's
+   wider `position_source: string | null` clashed with a local
+   `"ais" | "home_port" | null` narrowing — widened `LiveFleetVessel`
+   to match the schema (the only consumers compare against
+   `"home_port"` literally, no narrowing was load-bearing), and
+   widened `FleetRow.formatRelative` to accept `string | null | undefined`
+   so the now-optional `last_position.ts` flows through.
+
+221 pytest + 136 vitest + tsc clean. Smoke-tested live on /en, /en/live,
+/en/vessels (no console errors, /api/vessels emits the new shape).
+
 🔜 **Held back from this wave on purpose:**
 
-- `VesselSummary` and `VesselDetail.summary` — the schema's
-  `HomePortPosition` allows `lat`/`lon` to be `null`, but the hand-rolled
-  type requires them as numbers. Consumers (FleetRow, LiveStatsOverlay,
-  og-image-renderer) lean on that strictness; migrating to the schema
-  would force a null-check audit across ~10 files. Defer until
-  `HomePortPosition` is split into two models on the backend (one for
-  AIS pings with required lat/lon, one for home-port fallback).
+- `VesselDetail.summary` — the consumer-facing `VesselDetail` type
+  inlines a stricter summary shape (`last_position.ts: string`,
+  non-null) than the schema. Lift in a follow-up once
+  `fetchVesselDetail` is wired through a parser that asserts the
+  expected non-null fields.
 - `VesselDetail.events` and `.incidents` — schema currently emits
   `Record<string, unknown>[]` because the route still returns
   `dict[str, Any]` payloads inside those arrays. Lift after the

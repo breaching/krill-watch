@@ -633,12 +633,30 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
-        /** HomePortPosition */
-        HomePortPosition: {
+        /**
+         * LastPosition
+         * @description Last known position for a tracked vessel.
+         *
+         *     Backs the ``last_position`` field on both ``/api/vessels`` (summary) and
+         *     ``/api/vessels/{slug}`` (detail). The same shape covers two cases the
+         *     backend already coalesces in ``_vessel_summary``:
+         *
+         *     * **AIS ping** — ``lat``/``lon`` from the live AIS feed; ``ts`` set;
+         *       ``port_*`` absent.
+         *     * **Home-port fallback** — ``lat``/``lon`` from the vessel's declared
+         *       home port when no live position exists; ``ts`` is ``null``; ``port_*``
+         *       identify the port. ``position_source`` on the vessel discriminates.
+         *
+         *     ``lat`` and ``lon`` are required: when neither AIS nor a home port is
+         *     available the wrapping ``last_position`` is ``null`` instead of a block
+         *     with ``null`` coordinates. This contract lets the typed TS client treat
+         *     the coordinates as always-present once the wrapper is non-null.
+         */
+        LastPosition: {
             /** Lat */
-            lat?: number | null;
+            lat: number;
             /** Lon */
-            lon?: number | null;
+            lon: number;
             /** Ts */
             ts?: string | null;
             /** Port Name */
@@ -798,7 +816,7 @@ export interface components {
              * @default []
              */
             current_zones: string[];
-            last_position?: components["schemas"]["HomePortPosition"] | null;
+            last_position?: components["schemas"]["LastPosition"] | null;
             /** Last Seen */
             last_seen?: string | null;
             /**

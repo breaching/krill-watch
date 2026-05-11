@@ -98,28 +98,12 @@ export type VesselDetail = {
   incidents?: Incident[];
 };
 
-export type VesselSummary = {
-  slug: string;
-  name: string;
-  mmsi: string | null;
-  imo: string | null;
-  flag: string | null;
-  severity: string;
-  current_zones: string[];
-  last_position: {
-    lat: number;
-    lon: number;
-    ts: string | null;
-    port_name?: string | null;
-    port_country?: string | null;
-    port_note?: string | null;
-  } | null;
-  last_seen: string | null;
-  friendly: boolean;
-  // "ais" = real (or last) AIS ping; "home_port" = no AIS, fallback to
-  // last known public-record port. ``null`` for vessels with neither.
-  position_source?: "ais" | "home_port" | null;
-};
+// Aliased to the FastAPI Pydantic response model (STACK_NOTES priority #1
+// wave 2). The schema now declares ``LastPosition.lat``/``lon`` as required
+// numbers, so the consumers that read ``v.last_position.lat`` directly
+// (FleetRow, LiveStatsOverlay, og-image-renderer, LiveTrackerMap) keep their
+// strict contract without a local null-check.
+export type VesselSummary = components["schemas"]["VesselSummaryModel"];
 
 // Best-effort wrapper around /api/vessels — the dashboard returns either
 // a bare array or an envelope `{ vessels: [...] }` depending on backend
