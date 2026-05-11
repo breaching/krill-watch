@@ -7,6 +7,7 @@
 // `revalidatePath` via the webhook in web/app/api/revalidate.
 
 import { apiBaseUrl } from "@/lib/krill-watch";
+import type { components } from "@/lib/api-types";
 import type { Locale } from "@/lib/i18n";
 import {
   CAMPAIGNS,
@@ -43,24 +44,10 @@ export type Incident = {
 
 // Server-side wire shape returned by FastAPI. All keys are snake_case;
 // we normalise to camelCase + null defaults inside the parser so the rest
-// of the front-end never touches the raw shape.
-type WireIncident = {
-  slug: string;
-  detected_at: string | null;
-  vessel_slug: string;
-  vessel_name: string;
-  vessel_flag: string | null;
-  event_type: string;
-  zone_code: string | null;
-  severity: string;
-  score: number | null;
-  position_lat: number | null;
-  position_lon: number | null;
-  details: Record<string, unknown> | null;
-  sources: unknown;
-  created_at: string | null;
-  revalidated_at: string | null;
-};
+// of the front-end never touches the raw shape. Aliased to the schema
+// (server/models.py: AutoIncidentModel) so a field rename on either side
+// surfaces as a tsc error rather than a runtime miss.
+type WireIncident = components["schemas"]["AutoIncidentModel"];
 
 const VALID_EVENT_TYPES: ReadonlySet<IncidentEventType> = new Set([
   "ZONE_ENTERED",
@@ -129,16 +116,16 @@ function parseIncident(wire: WireIncident): Incident | null {
     vessel: {
       slug: wire.vessel_slug,
       name: wire.vessel_name,
-      flag: wire.vessel_flag,
+      flag: wire.vessel_flag ?? null,
     },
     eventType: wire.event_type as IncidentEventType,
-    zoneCode: wire.zone_code,
+    zoneCode: wire.zone_code ?? null,
     severity: wire.severity as IncidentSeverity,
-    score: wire.score,
+    score: wire.score ?? null,
     position,
     details: wire.details ?? {},
     sources: normaliseSources(wire.sources),
-    campaignSlug: deriveCampaignSlug(wire.vessel_slug, wire.vessel_flag),
+    campaignSlug: deriveCampaignSlug(wire.vessel_slug, wire.vessel_flag ?? null),
   };
 }
 
