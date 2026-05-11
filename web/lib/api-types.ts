@@ -559,6 +559,77 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /**
+         * AutoIncidentModel
+         * @description Auto-detected incident row surfaced by ``/api/auto-incidents``.
+         *
+         *     Mirrors ``_row_to_incident_auto`` field-for-field. ``details`` is
+         *     intentionally permissive — the payload varies by event type
+         *     (zone breach, AIS gap, transhipment) and the renderer only reads
+         *     a small subset (``gap_hours``, ``partner_name``).
+         */
+        AutoIncidentModel: {
+            /** Slug */
+            slug: string;
+            /** Detected At */
+            detected_at?: string | null;
+            /** Vessel Slug */
+            vessel_slug: string;
+            /** Vessel Name */
+            vessel_name: string;
+            /** Vessel Flag */
+            vessel_flag?: string | null;
+            /** Event Type */
+            event_type: string;
+            /** Zone Code */
+            zone_code?: string | null;
+            /** Severity */
+            severity: string;
+            /** Score */
+            score?: number | null;
+            /** Position Lat */
+            position_lat?: number | null;
+            /** Position Lon */
+            position_lon?: number | null;
+            /** Details */
+            details?: {
+                [key: string]: unknown;
+            } | null;
+            /** Sources */
+            sources?: components["schemas"]["AutoIncidentSource"][] | null;
+            /** Created At */
+            created_at?: string | null;
+            /** Revalidated At */
+            revalidated_at?: string | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /**
+         * AutoIncidentSource
+         * @description One source citation attached to an auto-detected incident.
+         *
+         *     Persisted as JSON in ``incidents_auto.sources_json`` so the wire
+         *     shape is flexible — extra keys are tolerated. The renderer reads
+         *     ``url`` and falls back to ``title`` (or the URL itself) for the
+         *     visible label.
+         */
+        AutoIncidentSource: {
+            /** Url */
+            url: string;
+            /** Title */
+            title?: string | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /** AutoIncidentsListResponse */
+        AutoIncidentsListResponse: {
+            /** Count */
+            count: number;
+            /** Incidents */
+            incidents: components["schemas"]["AutoIncidentModel"][];
+        } & {
+            [key: string]: unknown;
+        };
         /** BackupBlock */
         BackupBlock: {
             /** Last Backup At */
@@ -1568,9 +1639,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["AutoIncidentsListResponse"];
                 };
             };
             /** @description Validation Error */
@@ -1601,9 +1670,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["AutoIncidentModel"];
                 };
             };
             /** @description Validation Error */

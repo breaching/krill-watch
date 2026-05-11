@@ -306,3 +306,50 @@ class FirmsResponse(_Permissive):
     offshore_only: bool
     count: int
     detections: list[FirmsDetectionModel] = []
+
+
+# ---------- /api/auto-incidents ------------------------------------------
+
+
+class AutoIncidentSource(_Permissive):
+    """One source citation attached to an auto-detected incident.
+
+    Persisted as JSON in ``incidents_auto.sources_json`` so the wire
+    shape is flexible — extra keys are tolerated. The renderer reads
+    ``url`` and falls back to ``title`` (or the URL itself) for the
+    visible label.
+    """
+
+    url: str
+    title: str | None = None
+
+
+class AutoIncidentModel(_Permissive):
+    """Auto-detected incident row surfaced by ``/api/auto-incidents``.
+
+    Mirrors ``_row_to_incident_auto`` field-for-field. ``details`` is
+    intentionally permissive — the payload varies by event type
+    (zone breach, AIS gap, transhipment) and the renderer only reads
+    a small subset (``gap_hours``, ``partner_name``).
+    """
+
+    slug: str
+    detected_at: str | None = None
+    vessel_slug: str
+    vessel_name: str
+    vessel_flag: str | None = None
+    event_type: str
+    zone_code: str | None = None
+    severity: str
+    score: float | None = None
+    position_lat: float | None = None
+    position_lon: float | None = None
+    details: dict[str, Any] | None = None
+    sources: list[AutoIncidentSource] | None = None
+    created_at: str | None = None
+    revalidated_at: str | None = None
+
+
+class AutoIncidentsListResponse(_Permissive):
+    count: int
+    incidents: list[AutoIncidentModel]

@@ -69,6 +69,8 @@ from src.wiki_client import default_client as default_wiki_client
 
 from .bus import EventBus
 from .models import (
+    AutoIncidentModel,
+    AutoIncidentsListResponse,
     EventsResponse,
     FirmsResponse,
     HealthResponse,
@@ -1139,7 +1141,7 @@ async def create_auto_incident(
     return JSONResponse(content={"incident": persisted}, status_code=201)
 
 
-@app.get("/api/auto-incidents")
+@app.get("/api/auto-incidents", response_model=AutoIncidentsListResponse)
 async def list_auto_incidents(
     vessel: str | None = Query(None, description="Filter to one vessel slug"),
     since: str | None = Query(None, description="ISO datetime — earliest detected_at"),
@@ -1157,7 +1159,7 @@ async def list_auto_incidents(
     return {"count": len(items), "incidents": items}
 
 
-@app.get("/api/auto-incidents/{slug}")
+@app.get("/api/auto-incidents/{slug}", response_model=AutoIncidentModel)
 async def get_auto_incident(slug: str) -> dict[str, Any]:
     """Single auto-detected incident — fed to /incident/<slug> ISR pages."""
     store: Store = app.state.store
