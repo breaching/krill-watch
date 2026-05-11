@@ -5,6 +5,15 @@
 // consistent with the rest of the site.
 
 import { apiBaseUrl } from "@/lib/krill-watch";
+import type { components } from "@/lib/api-types";
+
+// camelCase outward-facing shape consumed by the digest pages. The wire
+// envelope is snake_case (``generated_at``); we map to ``generatedAt`` in
+// the fetchers below. Underlying server payload now backed by
+// ``DigestSummary`` / ``DigestDetailResponse`` Pydantic models —
+// see ``WireDigestSummary``/``WireDigestDetail`` for the raw shapes.
+type WireDigestSummary = components["schemas"]["DigestSummary"];
+type WireDigestDetail = components["schemas"]["DigestDetailResponse"];
 
 export type DigestSummary = {
   isoweek: string; // "2026-W17"
@@ -29,14 +38,7 @@ export async function fetchDigestList(limit = 20): Promise<DigestSummary[]> {
       headers: { accept: "application/json" },
     });
     if (!res.ok) return [];
-    const data = (await res.json()) as {
-      digests?: Array<{
-        isoweek: string;
-        filename: string;
-        size: number;
-        generated_at: string;
-      }>;
-    };
+    const data = (await res.json()) as { digests?: WireDigestSummary[] };
     if (!Array.isArray(data.digests)) return [];
     return data.digests.map((d) => ({
       isoweek: d.isoweek,
@@ -58,12 +60,7 @@ export async function fetchDigest(isoweek: string): Promise<DigestDetail | null>
       headers: { accept: "application/json" },
     });
     if (!res.ok) return null;
-    const data = (await res.json()) as {
-      isoweek: string;
-      html: string;
-      generated_at: string;
-      size: number;
-    };
+    const data = (await res.json()) as WireDigestDetail;
     return {
       isoweek: data.isoweek,
       html: data.html,

@@ -639,6 +639,47 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /**
+         * DigestDetailResponse
+         * @description Inline-HTML body of a single weekly digest.
+         */
+        DigestDetailResponse: {
+            /** Isoweek */
+            isoweek: string;
+            /** Html */
+            html: string;
+            /** Generated At */
+            generated_at: string;
+            /** Size */
+            size: number;
+        } & {
+            [key: string]: unknown;
+        };
+        /**
+         * DigestSummary
+         * @description One weekly transhipment-review digest, listed by ``/api/digests``.
+         */
+        DigestSummary: {
+            /** Isoweek */
+            isoweek: string;
+            /** Filename */
+            filename: string;
+            /** Size */
+            size: number;
+            /** Generated At */
+            generated_at: string;
+        } & {
+            [key: string]: unknown;
+        };
+        /** DigestsListResponse */
+        DigestsListResponse: {
+            /** Count */
+            count: number;
+            /** Digests */
+            digests: components["schemas"]["DigestSummary"][];
+        } & {
+            [key: string]: unknown;
+        };
         /** EventsResponse */
         EventsResponse: {
             /** Count */
@@ -1721,9 +1762,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["DigestsListResponse"];
                 };
             };
             /** @description Validation Error */
@@ -1754,9 +1793,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["DigestDetailResponse"];
                 };
             };
             /** @description Validation Error */

@@ -365,3 +365,29 @@ class IncidentsListResponse(_Permissive):
     metadata: CuratedIncidentMetadata
     count: int
     incidents: list[CuratedIncident]
+
+
+# ---------- /api/digests --------------------------------------------------
+
+
+class DigestSummary(_Permissive):
+    """One weekly transhipment-review digest, listed by ``/api/digests``."""
+
+    isoweek: str
+    filename: str
+    size: int
+    generated_at: str
+
+
+class DigestsListResponse(_Permissive):
+    count: int
+    digests: list[DigestSummary]
+
+
+class DigestDetailResponse(_Permissive):
+    """Inline-HTML body of a single weekly digest."""
+
+    isoweek: str
+    html: str
+    generated_at: str
+    size: int

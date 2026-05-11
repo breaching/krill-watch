@@ -71,6 +71,8 @@ from .bus import EventBus
 from .models import (
     AutoIncidentModel,
     AutoIncidentsListResponse,
+    DigestDetailResponse,
+    DigestsListResponse,
     EventsResponse,
     FirmsResponse,
     HealthResponse,
@@ -1196,7 +1198,7 @@ def _list_digest_files() -> list[tuple[str, Path]]:
     return out
 
 
-@app.get("/api/digests")
+@app.get("/api/digests", response_model=DigestsListResponse)
 async def list_digests(limit: int = Query(20, ge=1, le=200)) -> dict[str, Any]:
     items: list[dict[str, Any]] = []
     for isoweek, path in _list_digest_files()[:limit]:
@@ -1212,7 +1214,7 @@ async def list_digests(limit: int = Query(20, ge=1, le=200)) -> dict[str, Any]:
     return {"count": len(items), "digests": items}
 
 
-@app.get("/api/digests/{isoweek}")
+@app.get("/api/digests/{isoweek}", response_model=DigestDetailResponse)
 async def get_digest(isoweek: str) -> dict[str, Any]:
     if not re.match(r"^\d{4}-W\d{2}$", isoweek):
         raise HTTPException(400, "isoweek must look like YYYY-Www (e.g. 2026-W17)")
