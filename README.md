@@ -8,6 +8,9 @@ Independent maritime OSINT dashboard for industrial krill, whaling, and IUU fish
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue)](requirements-core.txt)
 [![Node](https://img.shields.io/badge/node-20%2B-green)](web/package.json)
+![Scope](https://img.shields.io/badge/scope-OSINT-purple)
+![Domain](https://img.shields.io/badge/domain-maritime-1F6FEB)
+![Scoring](https://img.shields.io/badge/scoring-CCAMLR%20CM%2010--04%2F06%2F07%2F09-orange)
 
 ![Landing page in dark mode showing the fan project banner, hero, sources strip, featured CPWF video, mission tiles, and methodology](docs/screenshots/landing-fr.png)
 
@@ -21,6 +24,14 @@ Four campaigns share one pipeline.
 - West Africa. Chinese and Russian super-trawlers in the Senegal, Mauritania, and Guinea EEZs.
 
 The tool ingests public AIS, Global Fishing Watch encounters and gaps, and official registries. It flags vessels that cross protected-area boundaries, runs a six-signal transhipment scorer over rolling encounters, and publishes the result on a French and English Next.js dashboard.
+
+## Where to look first
+
+Three files carry most of the technical signal:
+
+- [`calibration.md`](calibration.md) : frozen scoring weights v0.4.2 with per-signal justification against CM 10-09 / 10-04 / 10-06 and a validation case set.
+- [`INVESTIGATOR_PLAYBOOK.md`](INVESTIGATOR_PLAYBOOK.md) : three worked walkthroughs for CPWF analysts (Monday triage, encounter deep dive, dossier prep).
+- `python main.py --mode transhipment-review --since 7d` : generates the weekly investigator HTML report. Self-contained, send by email, print to A4, archive next to an investigation.
 
 ## Screens
 
