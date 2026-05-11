@@ -110,17 +110,24 @@ Pydantic model in `src/incidents.py`, surfaced as a new
 `web/lib/api-types.ts` now carries field-level types for both arrays —
 ``components["schemas"]["Incident"]`` includes the literal-union
 ``incident_type`` enum and the ``HIGH | MEDIUM | LOW`` confidence
-enum. Web-side consumers (`IncidentList`, `VesselIncidentsTab`)
-still import the hand-rolled `Incident` from `@/lib/krill-watch` —
-those callsites read `.source_urls.length`/`.map` and `.tags.length`
-unguarded, and the schema declares both arrays optional. Leaving the
-web alias for a separate pass once the consumers are hardened with
-``?? []`` defaults.
+enum.
 
-🔜 **Held back from this wave on purpose:**
+✅ **Fifth wave landed on the web side (2026-05-11).** `Incident` in
+`@/lib/krill-watch` is now an alias over the schema. Two consumers
+(`IncidentList`, `VesselIncidentsTab`) had to add `?? []` defaults on
+`source_urls` and `tags` reads because Pydantic's default-factory
+serialised those fields as `string[] | undefined` in the JSON Schema.
+The same four `?? []` callsites also keep the prior runtime behaviour
+when an older client/cached payload omits the keys entirely. tsc clean,
+136 vitest pass; smoke-tested both /en and /fr vessel-detail — the
+3 documented incidents on Antarctic Endurance still render with their
+FR translations, tags and source links.
 
-- Web-side `Incident` alias (see above) — needs a callsite audit
-  first.
+With wave 5 in, the only remaining hand-rolled types in
+`@/lib/krill-watch` are `VesselSanctionsResponse` and the operator-
+background payload — both still emitted from routes whose response is
+declared as a plain `dict[str, Any]` server-side. Migrating those
+needs a separate Pydantic-model pass.
 
 The remaining endpoints (sanctions, operator-background, FIRMS,
 transhipments, auto-incidents, digests, contributions) keep

@@ -104,10 +104,10 @@ export function VesselIncidentsTab({ incidents, locale }: Props) {
                 <p className="text-xs leading-relaxed text-[color:var(--color-text-muted)]">
                   {inc.summary}
                 </p>
-                {inc.source_urls.length > 0 ? (
+                {(inc.source_urls ?? []).length > 0 ? (
                   <div className="text-[0.65rem] font-mono uppercase tracking-wider text-[color:var(--color-text-muted)]">
                     {t.sources}:{" "}
-                    {inc.source_urls.map((u, i) => (
+                    {(inc.source_urls ?? []).map((u, i) => (
                       <React.Fragment key={u}>
                         {i > 0 ? " · " : null}
                         <a

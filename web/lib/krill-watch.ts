@@ -64,21 +64,12 @@ export async function fetchLivePositions(): Promise<LivePosition[]> {
 
 export type VesselEvent = components["schemas"]["VesselEventModel"];
 
-export type Incident = {
-  id: string;
-  date: string;
-  vessel_slug: string | null;
-  incident_type: string;
-  title: string;
-  summary: string;
-  /** Optional French translation. When present, /fr renders this instead of `title`. */
-  title_fr?: string | null;
-  /** Optional French translation. When present, /fr renders this instead of `summary`. */
-  summary_fr?: string | null;
-  source_urls: string[];
-  confidence: "HIGH" | "MEDIUM" | "LOW" | string;
-  tags: string[];
-};
+// Curated incident shape mirrored from src/incidents.py. The schema
+// exposes literal-union ``incident_type`` and ``confidence`` enums, and
+// declares ``source_urls``/``tags`` as optional (Pydantic ``default_factory``
+// surfaces in JSON Schema as a default, which openapi-typescript treats as
+// optional). Consumers guard those reads with ``?? []``.
+export type Incident = components["schemas"]["Incident"];
 
 export type VesselDetail = {
   // STACK_NOTES priority #1 wave 3 (2026-05-11): summary now reuses the

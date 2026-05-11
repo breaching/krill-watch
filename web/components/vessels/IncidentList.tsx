@@ -76,9 +76,9 @@ export function IncidentList({ incidents, locale }: Props) {
             <p className="text-sm text-[color:var(--color-text-muted)] mt-2 leading-relaxed">
               {summary}
             </p>
-            {inc.tags.length > 0 && (
+            {(inc.tags ?? []).length > 0 && (
               <ul className="flex flex-wrap gap-1.5 mt-3">
-                {inc.tags.map((tag) => (
+                {(inc.tags ?? []).map((tag) => (
                   <li
                     key={tag}
                     className="text-[0.65rem] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-[color:var(--color-surface-2)] text-[color:var(--color-text-muted)]"
@@ -88,12 +88,12 @@ export function IncidentList({ incidents, locale }: Props) {
                 ))}
               </ul>
             )}
-            {inc.source_urls.length > 0 && (
+            {(inc.source_urls ?? []).length > 0 && (
               <p className="mt-3 text-xs">
                 <span className="font-mono uppercase tracking-wider text-[color:var(--color-text-muted)] mr-2">
-                  {t.incidentSourcesLabel} ({inc.source_urls.length})
+                  {t.incidentSourcesLabel} ({(inc.source_urls ?? []).length})
                 </span>
-                {inc.source_urls.map((url, i) => (
+                {(inc.source_urls ?? []).map((url, i) => (
                   <a
                     key={url}
                     href={url}
