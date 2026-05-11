@@ -59,7 +59,7 @@ jobs:
             --out "output/weekly_review_$(date -u +%Y-W%V).html"
 
       - name: Upload report as artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: weekly-transhipment-review
           path: output/weekly_review_*.html
